@@ -3,3 +3,4 @@ android/dist/
 *.apk
 *.p12
 __pycache__/
+!download/TradingDesk.apk

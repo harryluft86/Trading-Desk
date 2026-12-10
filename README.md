@@ -4,6 +4,12 @@ Acht KI-Agenten (Scanner, News, Trader, Skeptiker, Risiko, Exit, Prognose, Progn
 
 **Keine Anlageberatung.** Die Urteile sind eine Auswertung fester Regeln, die Simulation ist ein Backtest.
 
+## Android-App herunterladen
+
+**[TradingDesk.apk](https://github.com/harryluft86/Trading-Desk/raw/main/download/TradingDesk.apk)** (Version 1.0, ab Android 7)
+
+Aufs Handy laden, antippen und die Installation aus dieser Quelle erlauben. Die App holt beim Öffnen die neuesten Daten.
+
 ## Aufbau
 
 | Ordner | Inhalt |
