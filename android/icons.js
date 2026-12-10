@@ -3,9 +3,10 @@
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const out = process.argv[2] || 'res-png';
+const big = process.argv[3] === '--big'; // 1024er-Varianten für Expo
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage();
-  const res = await pg.evaluate(() => {
+  const res = await pg.evaluate((big) => {
     const make = (size, mode) => {
       const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d');
       const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
@@ -23,8 +24,8 @@ const out = process.argv[2] || 'res-png';
       g.strokeStyle = '#e07b18'; g.lineWidth = 6; g.lineCap = 'round'; g.setLineDash([12, 10]); g.beginPath(); g.moveTo(44, 206); g.lineTo(212, 206); g.stroke();
       return c.toDataURL('image/png');
     };
-    return { legacy: make(192, 'legacy'), fg: make(432, 'fg'), bg: make(432, 'bg') };
-  });
+    return big ? { legacy: make(1024, 'legacy'), fg: make(1024, 'fg'), bg: make(1024, 'bg') } : { legacy: make(192, 'legacy'), fg: make(432, 'fg'), bg: make(432, 'bg') };
+  }, big);
   fs.mkdirSync(out, { recursive: true });
   for (const [k, v] of Object.entries(res)) fs.writeFileSync(path.join(out, `ic_${k}.png`), Buffer.from(v.split(',')[1], 'base64'));
   await b.close(); console.log('icons ok');
