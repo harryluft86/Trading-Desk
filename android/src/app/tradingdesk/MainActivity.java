@@ -30,7 +30,7 @@ import java.util.zip.GZIPInputStream;
 
 /**
  * Trading Desk als Android-App.
- * Die Seite (index.html, engine.js) liegt in der APK. Die Tagesdaten (d.json, h.json)
+ * Die Seite (index.html, engine.js) liegt in der APK. Die Tagesdaten (d.json, h.json, u.json)
  * kommen aus einem öffentlichen GitHub-Repo, werden lokal zwischengespeichert und
  * fallen ohne Netz auf den letzten Stand bzw. den mitgelieferten Stand zurück.
  */
@@ -116,7 +116,7 @@ public class MainActivity extends Activity {
             if (path.equals("/")) path = "/index.html";
             String name = path.substring(1);
             try {
-                if (name.equals("d.json") || name.equals("h.json")) return json(name);
+                if (name.equals("d.json") || name.equals("h.json") || name.equals("u.json")) return json(name);
                 if (name.equals("index.html")) return asset(name, "text/html");
                 if (name.equals("engine.js")) return asset(name, "text/javascript");
             } catch (IOException e) { /* fällt unten durch */ }

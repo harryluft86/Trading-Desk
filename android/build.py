@@ -209,7 +209,7 @@ def main():
     for k, f in (('legacy', 'ic_launcher.png'), ('fg', 'ic_launcher_foreground.png'), ('bg', 'ic_launcher_background.png')):
         files.append(('res/mipmap-xxxhdpi-v4/' + f, open(os.path.join(png, f'ic_{k}.png'), 'rb').read(), True))
     files.append(('res/mipmap-anydpi-v26/ic_launcher.xml', adaptive_icon(), False))
-    for f in ('index.html', 'engine.js', 'd.json', 'h.json'):
+    for f in ('index.html', 'engine.js', 'd.json', 'h.json', 'u.json'):
         files.append(('assets/www/' + f, open(os.path.join(a.www, f), 'rb').read(), False))
     unsigned = os.path.join(w, 'unsigned.apk')
     write_zip(unsigned, files)

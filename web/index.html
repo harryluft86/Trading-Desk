@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <title>Trading Desk</title>
-<meta name="claude:search" content="Ein Trading-Desk mit acht KI-Agenten (Scanner, News, Trader, Skeptiker, Risiko, Exit, Prognose, Prognose-Skeptiker) plus Besitzer und Berater, die über halten oder verkaufen entscheiden, die in einem Gruppenchat über Krypto, US- und DAX-Aktien und ETFs diskutieren und kaufen, warten oder lassen abstimmen. Der Skeptiker prüft Kurse, Nachrichten und Reddit-Trends doppelt, der Prognose-Skeptiker prüft Analysten-Kursziele und Prognosen doppelt. Reiter für eine tägliche Übersicht nach kaufen, warten und nicht kaufen, Chart mit Kennzahlen, Chat, Analyse-Board, Quellen und eine Simulation, die mit frei wählbarem Betrag nachrechnet, was aus dem Geld geworden wäre. Heller Look mit Pixel-Robotern, ähnlich einem Backtester oder Paper-Trading-Tool.">
+<meta name="claude:search" content="Ein Trading-Desk mit acht KI-Agenten (Scanner, News, Trader, Skeptiker, Risiko, Exit, Prognose, Prognose-Skeptiker) plus Besitzer und Berater, die über halten oder verkaufen entscheiden, die in einem Gruppenchat über Krypto, US- und DAX-Aktien und ETFs diskutieren und kaufen, warten oder lassen abstimmen. Der Skeptiker prüft Kurse, Nachrichten und Reddit-Trends doppelt, der Prognose-Skeptiker prüft Analysten-Kursziele und Prognosen doppelt. Reiter für eine tägliche Übersicht nach kaufen, warten und nicht kaufen, Chart mit Kennzahlen, Chat, Analyse-Board, Quellen und eine Simulation, die mit frei wählbarem Betrag nachrechnet, was aus dem Geld geworden wäre. Dazu Suche in rund 400 Aktien und Kryptowährungen mit Watchlist, ein lokal gespeichertes Depot, Chart von heute bis fünf Jahre und ein Hell-Dunkel-Schalter. Look einer Handy-App mit Pixel-Robotern, ähnlich einem Backtester oder Paper-Trading-Tool.">
 <style>
 /* VOICE work: a money tool, calm and exact, with the six agents as its only characters
    IDEA the trading desk from the video, organised like a trading app: tabs for chart, chat, board, sources, simulation
@@ -132,8 +132,8 @@ table{border-collapse:collapse;width:100%;font-size:15px}
 th{font-size:13px;font-weight:500;color:var(--mut);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 td.r,th.r{text-align:right}
-#board tbody tr{cursor:pointer}
-#board tbody tr:hover,#board tbody tr.sel{background:var(--pan)}
+#boardTbl tbody tr{cursor:pointer}
+#boardTbl tbody tr:hover,#boardTbl tbody tr.sel{background:var(--pan)}
 .tag{display:inline-block;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:600;color:#fff}
 .tag.kaufen{background:var(--buy)}.tag.warten{background:#b08a10}.tag.lassen{background:var(--no)}
 .vdots{display:inline-flex;gap:3px}.vdots i{width:10px;height:10px;border-radius:3px;border:2px solid}
@@ -226,7 +226,7 @@ select,input[type=number],input[type=date],input[type=text],input[type=search]{b
 .bub.check{border:0;background:color-mix(in srgb,var(--sk) 14%,var(--pan2))}
 .divd{border:0;background:var(--pan2)}
 table{font-size:15px}th{border-bottom:.5px solid var(--line)}td{border-bottom:.5px solid var(--line)}
-#board tbody tr:hover,#board tbody tr.sel{background:var(--pan2)}
+#boardTbl tbody tr:hover,#boardTbl tbody tr.sel{background:var(--pan2)}
 .ptrack{border:0;background:var(--fill)}
 /* Entscheidungskarte: dunkle "Wallet"-Karte, abgerundet wie iOS */
 .decide{border-radius:20px;background:#1c1c1e;box-shadow:0 10px 30px rgb(0 0 0/.12)}
@@ -265,8 +265,16 @@ table{font-size:15px}th{border-bottom:.5px solid var(--line)}td{border-bottom:.5
   #filt,#sumFilt{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   #filt .chip,#sumFilt .chip{flex:none}
   .stack tr{padding-inline:4px}
-  .card.chat{border-radius:14px}
-  .msgs{height:calc(100svh - var(--tabh) - 300px);min-height:320px}
+  .card.chat{border-radius:14px;overflow:clip}
+  .msgs{height:calc(100svh - var(--tabh) - 330px);min-height:240px}
+  /* Chat: Vorschläge in einer Zeile, Eingabe immer über der Reiter-Leiste */
+  .hint{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-top:4px}
+  .hint span,.hint button{flex:none;white-space:nowrap}
+  .send{position:sticky;bottom:var(--tabh);z-index:5;background:var(--pan)}
+  /* Tastatur offen: Reiter-Leiste ausblenden, damit sie nichts überdeckt */
+  body.kb .tabs{display:none}
+  body.kb{padding-bottom:8px}
+  body.kb .send{bottom:0}
   /* Meinung eines Agenten als Bottom Sheet */
   #opinion.opinion{position:fixed;left:0;right:0;bottom:0;z-index:30;max-height:72svh;overflow-y:auto;overscroll-behavior:contain;
     border:0;border-radius:16px 16px 0 0;background:var(--pan);color:var(--ink);padding:22px 18px calc(18px + env(safe-area-inset-bottom));
@@ -278,23 +286,150 @@ table{font-size:15px}th{border-bottom:.5px solid var(--line)}td{border-bottom:.5
 }
 @keyframes sheet{from{transform:translateY(100%)}}
 @media (prefers-reduced-motion:reduce){#opinion.opinion{animation:none}}
+/* Prognose-Reiter */
+.plistc{padding:0;overflow:hidden}
+.prow2{display:grid;gap:6px;width:100%;text-align:left;background:none;border:0;border-bottom:.5px solid var(--line);padding:14px 16px;font:inherit;color:inherit;cursor:pointer}
+.prow2:last-child{border-bottom:0}.prow2:hover,.prow2:focus-visible{background:var(--pan2)}
+.prow2 .t{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.prow2 .t b{font-size:17px}
+.prow2 .w{font-size:14px;color:var(--mut);line-height:1.4}.prow2 .w b{color:var(--ink)}
+.prow2 .pv{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pbar{position:relative;height:14px;border-radius:7px;background:var(--fill);margin-top:4px}
+.pbar i{position:absolute;top:0;bottom:0}
+.pbar .ps{background:color-mix(in srgb,var(--mut) 30%,transparent);border-radius:7px}
+.pbar .pa{background:color-mix(in srgb,#e07b18 38%,transparent);top:3px;bottom:3px;border-radius:4px}
+.pbar .pt{width:3px;margin-left:-1.5px;background:#e07b18;top:-3px;bottom:-3px;border-radius:2px}
+.pbar .pc{width:12px;height:12px;margin-left:-6px;top:1px;border-radius:50%;background:var(--acc);border:2px solid var(--pan)}
+.pscale{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
+.lg{display:inline-block;width:14px;height:8px;border-radius:3px;vertical-align:middle;margin-right:2px}
+.lg-a{background:color-mix(in srgb,#e07b18 38%,transparent)}.lg-t{width:3px;background:#e07b18}.lg-s{background:color-mix(in srgb,var(--mut) 30%,transparent)}.lg-c{width:8px;border-radius:50%;background:var(--acc)}
+#progKpi .k{background:var(--pan)}
+#progFilt{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#progFilt .chip{flex:none}
+@media (max-width:760px){.tabs{grid-template-columns:repeat(7,minmax(0,1fr))}.tabs a{font-size:10px}.ti{width:23px;height:23px}}
+/* Kopf: Suche, Aktualisieren, Hell/Dunkel */
+:root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
+.srch{position:relative;display:flex;align-items:center;flex:1 1 260px}
+.srch>.ti{position:absolute;left:11px;color:var(--mut);pointer-events:none}
+.srch input{width:100%;padding-left:36px}
+.fres{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:40;background:var(--pan);border-radius:14px;box-shadow:0 12px 40px rgb(0 0 0/.22),0 0 0 .5px var(--line);max-height:min(70vh,460px);overflow-y:auto;padding:4px}
+.fr{display:grid;gap:2px;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:9px 12px;font:inherit;color:inherit;cursor:pointer}
+.fr b{font-size:16px}.fr .fn{color:var(--mut);font-size:14px}.fr span{font-size:13px;color:var(--mut)}.fr i.tag{font-style:normal;font-size:12px;padding:1px 8px;margin-left:2px}
+.fr[aria-selected=true],.fr:hover{background:var(--pan2)}.fr.wish b{color:var(--acc)}
+.tbtns{display:flex;gap:8px;align-items:center}
+.ibtn{display:inline-flex;align-items:center;gap:6px;border:0;background:var(--fill);color:var(--acc);border-radius:99px;min-height:40px;padding:0 14px;font-weight:600;font-size:14px}
+.ibtn:disabled{opacity:.6}.ibtn.spin .ti{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.mseg button{min-width:40px;padding:6px 10px;display:inline-flex;align-items:center;justify-content:center}.mseg .ti{width:17px;height:17px}
+.addbtn{border:0;background:var(--acc);color:#fff;border-radius:99px;min-height:32px;padding:0 12px;font-weight:600;font-size:13px;cursor:pointer}
+.crbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:10px}
+.uninote{background:color-mix(in srgb,var(--acc) 10%,var(--pan));border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+/* Depot */
+.dform{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px}
+.pbtn{border:0;background:var(--acc);color:#fff;border-radius:12px;min-height:46px;padding:0 20px;font-weight:600;font-size:16px}
+.chip.sm{min-height:34px;font-size:13px;padding:4px 12px}.warnb{background:var(--no)!important;color:#fff!important}
+.prow2.dep{cursor:default}.prow2.dep:hover{background:none}
+.wbar{display:block;height:5px;border-radius:3px;background:var(--fill);overflow:hidden}.wbar i{display:block;height:100%;background:var(--acc);border-radius:3px}
+.empty{display:grid;gap:4px;padding:22px 18px;text-align:center}.empty span{color:var(--mut);font-size:14px}
+.privacy p{margin:6px 0 0;font-size:14px;color:var(--mut)}.privacy h3{margin:0}
+textarea{width:100%;border:0;background:var(--pan2);border-radius:10px;padding:10px 12px;font:13px/1.4 ui-monospace,Menlo,monospace;color:inherit;resize:vertical}
+#backup .field{margin-top:10px;display:grid;gap:8px;justify-items:start}
+.orow{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:.5px solid var(--line)}.orow:last-child{border-bottom:0}
+.orow .oi{width:1.6em;text-align:right;color:var(--mut);font-size:13px;flex:none}.orow .on{flex:1 1 auto}.orow .oa{display:flex;gap:6px;flex:none;align-items:center}
+.ib{width:36px;height:36px;border:0;border-radius:50%;background:var(--fill);color:var(--ink);font-size:16px}.ib:disabled{opacity:.3}
+#hidList .orow{padding-inline:0}
+/* Toast und Mehr-Blatt */
+.toast{position:fixed;left:50%;bottom:calc(var(--tabh) + 16px);transform:translateX(-50%);z-index:50;background:light-dark(#1c1c1e,#f2f2f7);color:light-dark(#fff,#000);border-radius:14px;padding:11px 16px;font-size:14px;max-width:min(92vw,480px);box-shadow:0 8px 30px rgb(0 0 0/.25)}
+.morebtn{display:none}
+.more{position:fixed;inset:0;z-index:35;background:rgb(0 0 0/.35)}
+.msheet{position:absolute;left:0;right:0;bottom:0;background:var(--pan);border-radius:16px 16px 0 0;padding:14px 10px calc(14px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;animation:sheet .24s cubic-bezier(.2,.8,.2,1) both}
+.msheet a{display:grid;justify-items:center;gap:6px;padding:12px 4px;border-radius:12px;color:var(--ink);text-decoration:none;font-size:13px;font-weight:500}.msheet a:hover{background:var(--pan2)}.msheet .ti{width:28px;height:28px;color:var(--acc)}
+@media (max-width:760px){
+  .tabs{grid-template-columns:repeat(5,minmax(0,1fr))!important}.tabs a.mx{display:none}
+  .morebtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:48px;border:0;background:none;color:var(--mut);font:500 10.5px var(--sans);padding:2px 0}
+  .morebtn.cur{color:var(--acc)}
+  .tabs a{font-size:10.5px}.ti{width:25px;height:25px}
+  .srch{order:-1;flex-basis:100%}
+  .tbtns{justify-content:space-between}
+  .orow{flex-wrap:wrap}.orow .on{flex-basis:calc(100% - 2.6em)}.orow .oa{margin-left:auto}
+}
+@media (min-width:761px){.more{display:none!important}}
+/* Kopf: kompakt, nur was der Reiter braucht */
+.hdr{display:grid!important;gap:10px!important;padding-top:calc(env(safe-area-inset-top) + 16px);padding-bottom:12px}
+.htop{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hdr .brand{flex-wrap:nowrap}.hdr .sub{margin:0}
+.hbtns{display:flex;gap:8px;align-items:center;flex:none}
+.cbtn{width:40px;height:40px;border-radius:99px;border:0;background:var(--fill);color:var(--acc);display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0;font-weight:600;font-size:14px;cursor:pointer}
+.cbtn .ti{width:20px;height:20px}.cbtn.wide{width:auto;padding:0 14px}.cbtn:disabled{opacity:.6}.cbtn.spin .ti{animation:spin 1s linear infinite}
+#findBtn{display:none}
+.hrow2{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hrow2 .srch{flex:1 1 300px}
+.ctx{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+body:not([data-r=chart]):not([data-r=chat]):not([data-r=quellen]) .ctx{display:none}
+body:not([data-r=chart]):not([data-r=chat]):not([data-r=quellen]) .strip{display:none}
+@media (max-width:760px){
+  .hdr{padding-top:calc(env(safe-area-inset-top) + 10px);padding-bottom:8px;gap:8px!important}
+  .hdr h1{font-size:26px}
+  .hdr #crew{display:none}body[data-r=heute] .hdr #crew{display:block;flex-basis:auto}
+  .hdr .brand{flex-direction:column;align-items:flex-start;gap:4px}
+  body:not([data-r=heute]) .hdr .sub{display:none}.hdr .sub{font-size:13px}
+  #findBtn{display:inline-flex}.cbtn.wide{width:40px;padding:0}.cbtn.wide span{display:none}
+  .hrow2{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+  .hdr .srch{display:none}.hdr.so .srch{display:flex}
+  .ctx{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}.ctx .seg{display:flex}.ctx .seg button{flex:1;min-height:34px}
+  body:not([data-r=chart]):not([data-r=chat]):not([data-r=quellen]) .bar{position:static;background:none;border:0}
+  body:not([data-r=chart]):not([data-r=chat]):not([data-r=quellen]) .bar .wrap{padding:0}
+}
+
+/* Werte-Auswahl als eigenes Fenster: farbig und bearbeitbar */
+.pickbtn{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 12px;border:0;border-radius:12px;background:var(--fill,var(--pan2));color:var(--ink);font:inherit;font-size:16px;text-align:left;cursor:pointer}
+.pickbtn .plab{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pickbtn .plab .tag{font-size:12px;padding:2px 8px;margin-left:6px;vertical-align:1px}
+.pickbtn .ti{width:18px;height:18px;color:var(--mut);flex:none}
+.pdot{width:10px;height:10px;border-radius:50%;background:var(--mut);flex:none}
+.pdot.kaufen,.prow.kaufen::before{background:var(--buy)}.pdot.warten,.prow.warten::before{background:#c79a12}.pdot.lassen,.prow.lassen::before{background:var(--no)}
+.pwrap[hidden]{display:none!important}
+.pwrap{position:fixed;inset:0;z-index:40;background:rgb(0 0 0/.4);display:flex;align-items:flex-start;justify-content:center;padding:70px 16px 16px}
+.psheet{width:min(560px,100%);max-height:calc(100svh - 90px);display:flex;flex-direction:column;background:var(--pan);color:var(--ink);border-radius:16px;box-shadow:0 20px 50px rgb(0 0 0/.35);overflow:hidden}
+.phead{display:flex;align-items:center;gap:10px;padding:16px 16px 10px}.phead>div{flex:1}.phead b{font-size:18px}
+.ptools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:0 16px 10px}
+.chip.sm{min-height:30px;font-size:12.5px;padding:3px 10px}.padd{color:var(--acc)}
+.plist{overflow-y:auto;overscroll-behavior:contain;padding:0 8px 12px}
+.pgh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 8px 6px;font-size:13px;font-weight:600;color:var(--mut);position:sticky;top:0;background:var(--pan);z-index:1}
+.pgh .cnt{font-weight:600;border-radius:99px;padding:1px 8px;font-size:12px}
+.cnt.kaufen{color:var(--buy);background:color-mix(in srgb,var(--buy) 15%,transparent)}.cnt.warten{color:#b08a10;background:color-mix(in srgb,#c79a12 16%,transparent)}.cnt.lassen{color:var(--no);background:color-mix(in srgb,var(--no) 14%,transparent)}
+.prow{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:8px 10px 8px 18px;border:0;border-radius:12px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.prow::before{content:"";position:absolute;left:6px;top:10px;bottom:10px;width:4px;border-radius:4px;background:var(--line)}
+button.prow:hover{background:var(--pan2)}.prow[aria-current=true]{background:color-mix(in srgb,var(--acc) 13%,transparent)}
+.prow .pn{flex:1;min-width:0}.prow .pn b{font-size:16px}.prow .pn span{display:block;color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prow .tag{font-size:12.5px;padding:3px 9px;flex:none}.prow .tag small{font-weight:500;opacity:.85;margin-left:3px}
+.prow .pa{display:flex;gap:4px;flex:none}
+.prow .warnb{color:#fff;background:var(--no)}
+.pnote{padding:0 16px 14px;margin:0}
+@media (max-width:760px){
+  .pwrap{align-items:flex-end;padding:0}
+  .psheet{width:100%;max-height:86svh;border-radius:16px 16px 0 0;padding-bottom:env(safe-area-inset-bottom);animation:sheet .24s cubic-bezier(.2,.8,.2,1) both}
+}
 </style>
 </head>
 <body>
-<header class="wrap">
-  <div>
+<header class="wrap hdr" id="hdr">
+  <div class="htop">
     <div class="brand"><span id="crew"></span><h1>Trading Desk</h1></div>
-    <p class="sub" id="sub">Acht Agenten, Besitzer und Berater in einem Gruppenchat. Kursdaten werden geladen …</p>
+    <div class="hbtns">
+      <button type="button" class="cbtn" id="findBtn" aria-label="Suchen" aria-expanded="false" aria-controls="srch"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/></svg></button>
+      <button type="button" class="cbtn wide" id="reload" title="Neuesten Datenstand laden" aria-label="Aktualisieren"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/></svg><span>Aktualisieren</span></button>
+      <button type="button" class="cbtn" id="modeBtn" aria-label="Darstellung: wie das System"></button>
+      <button type="button" class="appbtn" id="appBtn" hidden><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="1.5" y="2.5" width="15" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 16.5h6M9 13.5v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Als App installieren</span></button>
+    </div>
   </div>
-  <div class="ctrl">
-    <div class="seg" role="group" aria-label="Zeitrahmen"><button id="tf-d" aria-pressed="true">Tageskerzen</button><button id="tf-h" aria-pressed="false">Stundenkerzen</button></div>
-    <select id="pick" aria-label="Wert wählen"></select>
-    <button type="button" class="appbtn" id="appBtn" hidden><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="1.5" y="2.5" width="15" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 16.5h6M9 13.5v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Als App installieren</span></button>
+  <p class="sub" id="sub">Acht Agenten, Besitzer und Berater in einem Gruppenchat. Kursdaten werden geladen …</p>
+  <div class="hrow2">
+    <div class="srch" id="srch"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/></svg><input type="search" id="find" placeholder="Aktie oder Krypto suchen" autocomplete="off" spellcheck="false" aria-label="Aktie oder Krypto suchen" aria-controls="findRes" aria-expanded="false"><div class="fres" id="findRes" role="listbox" aria-label="Suchergebnisse" hidden></div></div>
+    <div class="ctx"><button type="button" class="pickbtn" id="pickBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="pickSheet"><i class="pdot"></i><span class="plab" id="pickLab">Wert wählen</span><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><select id="pick" hidden aria-hidden="true" tabindex="-1"></select></div>
   </div>
 </header>
 <div class="bar"><div class="wrap">
-  <div class="strip"><b id="aName">–</b><span class="num" id="aPx"></span><span class="num" id="aChg"></span><span id="aTag"></span></div>
-  <nav class="tabs" aria-label="Bereiche"><a href="#heute"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/></svg><span>Übersicht</span></a><a href="#chart"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16"/><path d="M8 15l4-5 3 3 5-6"/></svg><span>Chart</span></a><a href="#chat"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4 3v-3H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg><span>Chat</span></a><a href="#board"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span>Board</span></a><a href="#quellen"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/><path d="M8.5 11l2 2 3.5-4"/></svg><span>Quellen</span></a><a href="#sim"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h12"/><circle cx="18" cy="7" r="2"/></svg><span>Simulation</span></a></nav>
+  <div class="strip"><b id="aName">–</b><span class="num" id="aPx"></span><span class="num" id="aChg"></span><span id="aTag"></span><button type="button" class="addbtn" id="addBtn" hidden>+ Zu meinen Werten</button></div>
+  <nav class="tabs" aria-label="Bereiche"><a href="#heute"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/></svg><span>Übersicht</span></a><a href="#chart"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16"/><path d="M8 15l4-5 3 3 5-6"/></svg><span>Chart</span></a><a href="#chat"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4 3v-3H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg><span>Chat</span></a><a href="#depot"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18"/></svg><span>Depot</span></a><a href="#prognose" class="mx"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16"/><path d="M4 15l5-5 4 3 4-6"/><path d="M17 4l3 3-3 3" fill="none"/><circle cx="20" cy="7" r=".5"/></svg><span>Prognose</span></a><a href="#board" class="mx"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span>Board</span></a><a href="#quellen" class="mx"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/><path d="M8.5 11l2 2 3.5-4"/></svg><span>Quellen</span></a><a href="#sim" class="mx"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h12"/><circle cx="18" cy="7" r="2"/></svg><span>Simulation</span></a><button type="button" id="moreBtn" class="morebtn" aria-haspopup="dialog" aria-expanded="false"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Mehr</span></button></nav>
 </div></div>
 
 <main class="wrap">
@@ -309,12 +444,53 @@ table{font-size:15px}th{border-bottom:.5px solid var(--line)}td{border-bottom:.5
 <section class="panel" id="p-chart" aria-label="Chart" hidden>
   <div class="two">
     <div class="card pad">
-      <div class="fig"><svg id="chart" role="img" aria-label="Kerzenchart des gewählten Werts"></svg></div>
-      <div class="legend"><span><i style="border-color:#13a37f"></i>EMA 20</span><span><i style="border-color:#8a8f98;border-top-style:dashed"></i>EMA 50</span><span><i style="border-color:#2f6fe4;border-top-style:dashed"></i>Einstieg</span><span><i style="border-color:#d4553f;border-top-style:dashed"></i>Stopp</span><span><i style="border-color:#13a37f;border-top-style:dashed"></i>Ziel</span><span>▲▼ frühere Desk-Trades</span></div>
+      <div class="crbar"><div class="seg" id="crSeg" role="group" aria-label="Zeitraum"><button type="button" data-r="heute" aria-pressed="false">Heute</button><button type="button" data-r="monat" aria-pressed="false">Monat</button><button type="button" data-r="jahr" aria-pressed="true">Jahr</button><button type="button" data-r="5j" aria-pressed="false">5 Jahre</button></div><span class="mut small" id="crNote"></span></div>
+      <div class="uninote" id="uniNote" hidden></div>
+      <div class="fig"><svg id="chartSvg" role="img" aria-label="Kerzenchart des gewählten Werts"></svg></div>
+      <div class="legend"><span><i style="border-color:#13a37f"></i>EMA 20</span><span><i style="border-color:#8a8f98;border-top-style:dashed"></i>EMA 50</span><span><i style="border-color:#2f6fe4;border-top-style:dashed"></i>Einstieg</span><span><i style="border-color:#d4553f;border-top-style:dashed"></i>Stopp</span><span><i style="border-color:#13a37f;border-top-style:dashed"></i>Ziel</span><span><i style="border-color:#e07b18;border-top-style:dashed"></i>Kursziel Analysten</span><span><i style="border-color:#e07b18;border-top-width:8px;opacity:.35"></i>Prognose-Spanne 1 Monat</span></div>
     </div>
     <div class="decide" id="decide"></div>
   </div>
   <div class="card pad kz" id="deep"></div>
+</section>
+
+<section class="panel" id="p-prognose" aria-label="Prognose" hidden>
+  <div class="sechead"><div><h2 id="progTitle">Prognosen</h2><p>Was Analysten erwarten und was die Statistik hergibt, für alle Werte nebeneinander. Prognose (Agent 7) sammelt Kursziele, Analystenaktionen und Ausblick-Meldungen, der Prognose-Skeptiker (Agent 8) prüft jede Zahl bei einer zweiten Quelle. Ein Tipp auf einen Wert öffnet ihn im Chart.</p></div></div>
+  <div class="kgrid" id="progKpi"></div>
+  <div class="tools" id="progFilt"><button class="chip" data-f="tgt" aria-pressed="true">Mit Kursziel</button><button class="chip" data-f="ver" aria-pressed="false">Doppelt bestätigt</button><button class="chip" data-f="agree" aria-pressed="false">Desk und Analysten einig</button><button class="chip" data-f="clash" aria-pressed="false">Widerspruch</button><button class="chip" data-f="all" aria-pressed="false">Alle Werte</button></div>
+  <div class="card plistc" id="progList"></div>
+  <p class="note"><span class="lg lg-a"></span> Spanne der Analysten-Kursziele (12 Monate), <span class="lg lg-t"></span> mittleres Kursziel, <span class="lg lg-s"></span> statistische Spanne für einen Monat (68 %), <span class="lg lg-c"></span> aktueller Kurs. Kursziele sind Meinungen von Analysten, die Spanne ist eine Rechnung aus der bisherigen Schwankung, beides keine Garantie und keine Anlageberatung.</p>
+</section>
+
+<section class="panel" id="p-depot" aria-label="Depot" hidden>
+  <div class="sechead"><div><h2 id="depTitle">Mein Depot</h2><p id="depSub">Deine Bestände fließen in den Besitzer-Agenten ein: Der Besitzer bist du. Der Berater prüft jede Position.</p></div>
+    <div class="seg" id="depSeg" role="group" aria-label="Ansicht"><button type="button" data-v="bestand" aria-pressed="true">Bestand</button><button type="button" data-v="werte" aria-pressed="false">Meine Werte</button></div></div>
+  <div id="depBestand" class="panel">
+    <div class="kgrid" id="depKpi"></div>
+    <div class="card plistc" id="depList"></div>
+    <form class="card form" id="depForm" autocomplete="off">
+      <h3 id="depFormT">Position hinzufügen</h3>
+      <div class="dform">
+        <div class="field"><label for="dSym">Wert</label><select id="dSym"></select></div>
+        <div class="field"><label for="dQty">Stück</label><input type="number" id="dQty" min="0" step="any" inputmode="decimal" placeholder="z. B. 10"></div>
+        <div class="field"><label for="dPx" id="dPxL">Kaufkurs</label><input type="number" id="dPx" min="0" step="any" inputmode="decimal" placeholder="Kurs je Stück"></div>
+        <div class="field"><label for="dDate">Kaufdatum</label><input type="date" id="dDate"></div>
+      </div>
+      <p class="note" id="dHint">Fehlt ein Wert? Über die Suche oben findest du ihn und nimmst ihn in deine Werte auf. Ohne Kaufkurs nimmt der Desk den Eröffnungskurs am Kaufdatum.</p>
+      <div class="tools"><button type="submit" class="pbtn" id="dSave">Speichern</button><button type="button" class="chip" id="dCancel" hidden>Abbrechen</button></div>
+    </form>
+    <div class="card pad privacy"><h3>Wo deine Daten liegen</h3><p>Bestände, Reihenfolge und ausgeblendete Werte speichert nur dieses Gerät: im Speicher dieses Browsers bzw. der Trading-Desk-App. Sie liegen nicht in Git und nicht bei Anthropic und bleiben bei neuen Versionen und App-Updates erhalten. Weg sind sie nur, wenn du die App deinstallierst, ihre Daten löschst oder die Browserdaten löschst. Handy und PC haben getrennte Speicher; zum Sichern oder Übertragen gibt es unten die Sicherung.</p><p id="watchPriv">Nur die Kürzel deiner Watchlist (ohne Stückzahlen oder Kurse) liegen zusätzlich in deinem Claude-Konto, damit der Abendlauf sie mit Nachrichten und Analystenzahlen laden kann.</p>
+      <details id="backup"><summary>Sichern und übertragen</summary>
+        <div class="field"><button type="button" class="chip" id="bkMake">Sicherung erzeugen</button><textarea id="bkOut" rows="4" readonly aria-label="Sicherung" hidden></textarea><button type="button" class="chip" id="bkCopy" hidden>Kopieren</button></div>
+        <div class="field"><label for="bkIn">Sicherung einfügen</label><textarea id="bkIn" rows="4" placeholder="Text der Sicherung hier einfügen"></textarea><button type="button" class="chip" id="bkLoad">Wiederherstellen</button><span class="mut small" id="bkMsg" role="status"></span></div>
+      </details></div>
+  </div>
+  <div id="depWerte" class="panel" hidden>
+    <div class="tools" id="ordTools"><span class="mut small">Sortieren:</span><button type="button" class="chip" data-o="az">A–Z</button><button type="button" class="chip" data-o="desk">Desk-Urteil</button><button type="button" class="chip" data-o="cls">Klasse</button><button type="button" class="chip" data-o="reset">Ursprünglich</button></div>
+    <div class="card plistc" id="ordList"></div>
+    <details class="card pad" id="hidBox"><summary id="hidSum">Gelöscht</summary><div id="hidList"></div></details>
+    <p class="note">Mit den Pfeilen änderst du die Reihenfolge in der Auswahlliste und im Board („Eigene Reihenfolge“). Löschen entfernt einen Wert aus allen Listen; du kannst ihn unten oder über die Suche zurückholen. Neue Werte findest du über die Suche oben.</p>
+  </div>
 </section>
 
 <section class="panel" id="p-chat" aria-label="Chat" hidden>
@@ -330,10 +506,10 @@ table{font-size:15px}th{border-bottom:.5px solid var(--line)}td{border-bottom:.5
 <section class="panel" id="p-board" aria-label="Board" hidden>
   <div class="sechead">
     <div><h2 id="boardTitle">Analyse-Board</h2><p>Alle Werte, dieselben acht Agenten, inklusive Quellenprüfung beider Skeptiker, dazu das Urteil von Besitzer und Berater zum Bestand. Ein Klick auf eine Zeile holt den Wert in den Chart.</p></div>
-    <div class="tools"><input type="search" id="q" placeholder="Wert suchen" aria-label="Wert suchen"><select id="sort" aria-label="Sortierung"><option value="score">Desk-Score</option><option value="chg">Veränderung</option><option value="buzz">Reddit-Buzz</option><option value="news">Bestätigte Meldungen</option><option value="up">Kursziel-Potenzial</option><option value="name">Name</option></select></div>
+    <div class="tools"><input type="search" id="q" placeholder="Wert suchen" aria-label="Wert suchen"><select id="sort" aria-label="Sortierung"><option value="score">Desk-Score</option><option value="chg">Veränderung</option><option value="buzz">Reddit-Buzz</option><option value="news">Bestätigte Meldungen</option><option value="up">Kursziel-Potenzial</option><option value="name">Name</option><option value="own">Eigene Reihenfolge</option></select></div>
   </div>
   <div class="tools" id="filt"><button class="chip" data-f="all" aria-pressed="true">Alle</button><button class="chip" data-f="Krypto" aria-pressed="false">Krypto</button><button class="chip" data-f="US-Aktie" aria-pressed="false">US-Aktien</button><button class="chip" data-f="DE-Aktie" aria-pressed="false">DAX-Aktien</button><button class="chip" data-f="ETF" aria-pressed="false">ETFs &amp; Index</button><button class="chip" data-f="kaufen" aria-pressed="false">Nur Kaufsignale</button></div>
-  <div class="scroll"><table id="board" class="stack"><thead><tr><th>Wert</th><th class="r">Kurs</th><th class="r">Veränd.</th><th>Desk</th><th>Stimmen</th><th>Quellen</th><th>Bestand</th><th class="r">Stopp</th><th class="r">Ziel</th><th class="r">Desk-Bilanz</th></tr></thead><tbody></tbody></table></div>
+  <div class="scroll"><table id="boardTbl" class="stack"><thead><tr><th>Wert</th><th class="r">Kurs</th><th class="r">Veränd.</th><th>Desk</th><th>Stimmen</th><th>Quellen</th><th>Bestand</th><th class="r">Stopp</th><th class="r">Ziel</th><th class="r">Desk-Bilanz</th></tr></thead><tbody></tbody></table></div>
 </section>
 
 <section class="panel" id="p-quellen" aria-label="Quellen" hidden>
@@ -367,6 +543,14 @@ table{font-size:15px}th{border-bottom:.5px solid var(--line)}td{border-bottom:.5
 </section>
 </main>
 
+<div class="pwrap" id="pickSheet" hidden><div class="psheet" role="dialog" aria-modal="true" aria-labelledby="pickH">
+  <div class="phead"><div><b id="pickH">Meine Werte</b><div class="mut small" id="pickSum"></div></div><button type="button" class="chip" id="pickEdit" aria-pressed="false">Bearbeiten</button><button type="button" class="ib" id="pickX" aria-label="Schließen">✕</button></div>
+  <div class="ptools" id="pickTools" hidden><span class="mut small">Sortieren:</span><button type="button" class="chip sm" data-po="desk">Nach Urteil</button><button type="button" class="chip sm" data-po="az">A–Z</button><button type="button" class="chip sm" data-po="cls">Nach Klasse</button><button type="button" class="chip sm" data-po="reset">Zurücksetzen</button><button type="button" class="chip sm padd" id="pickAdd">+ Wert hinzufügen</button></div>
+  <div class="plist" id="pickList"></div>
+  <p class="mut small pnote" id="pickNote" hidden>Gelöschte Werte holst du im Depot unter „Meine Werte“ zurück.</p>
+</div></div>
+<div class="more" id="moreSheet" hidden><div class="msheet" role="dialog" aria-label="Weitere Bereiche"><a href="#prognose"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16"/><path d="M4 15l5-5 4 3 4-6"/><path d="M17 4l3 3-3 3" fill="none"/><circle cx="20" cy="7" r=".5"/></svg><span>Prognose</span></a><a href="#board"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Board</a><a href="#quellen"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/><path d="M8.5 11l2 2 3.5-4"/></svg>Quellen</a><a href="#sim"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h12"/><circle cx="18" cy="7" r="2"/></svg>Simulation</a></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <script src="engine.js"></script>
 <script>
 {
@@ -386,8 +570,8 @@ const SH = {
 const av = (id, s = 32) => { const a = AG[id], g = SH[a.shape]; let r = ''; g.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.') r += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${ch === 'x' ? a.c : ch === 'w' ? '#fff' : '#1b1b1f'}"/>`; })); return `<svg width="${s}" height="${s * .8}" viewBox="0 0 10 8" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`; };
 
 let store = {}; try { store = JSON.parse(localStorage.getItem('desk2') || '{}'); } catch (e) { }
-const S = Object.assign({ tf: 'd', sym: null, amount: 1000, cur: 'EUR', mode: 'follow', set: 'all', range: 365, sizing: 'auto', fee: 0.1, trade: 0, own: '', filt: 'all', sort: 'score', q: '', sumF: 'all', pos: {} }, store);
-const save = () => { try { localStorage.setItem('desk2', JSON.stringify({ tf: S.tf, sym: S.sym, amount: S.amount, cur: S.cur, mode: S.mode, set: S.set, range: S.range, sizing: S.sizing, fee: S.fee, filt: S.filt, sort: S.sort, sumF: S.sumF, pos: S.pos })); } catch (e) { } };
+const S = Object.assign({ tf: 'd', sym: null, amount: 1000, cur: 'EUR', mode: 'follow', set: 'all', range: 365, sizing: 'auto', fee: 0.1, trade: 0, own: '', filt: 'all', sort: 'score', q: '', sumF: 'all', pos: {}, theme: 'auto', cr: 'jahr', hide: [], watch: [], order: [], depV: 'bestand' }, store);
+const save = () => { try { localStorage.setItem('desk2', JSON.stringify({ tf: S.tf, sym: S.sym, amount: S.amount, cur: S.cur, mode: S.mode, set: S.set, range: S.range, sizing: S.sizing, fee: S.fee, filt: S.filt, sort: S.sort, sumF: S.sumF, pos: S.pos, theme: S.theme, cr: S.cr, hide: S.hide, watch: S.watch, order: S.order, depV: S.depV, progF: S.progF })); } catch (e) { } };
 let D = null; const T = {}; let hLoading = null; let route = 'heute';
 
 const nf = (v, d) => v.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -571,7 +755,7 @@ function playDesk(force) {
 
 let sample = null;
 try { window.claude?.use?.('sample').then(s => { sample = s; }).catch(() => { }); } catch (e) { }
-function ranked() { return Object.values(per()).map(p => ({ p, ...nowOf(p.a.s) })).filter(z => z.now).sort((x, y) => y.now.score - x.now.score || y.now.buys - x.now.buys); }
+function ranked() { return Object.values(per()).filter(p => mine(p.a.s)).map(p => ({ p, ...nowOf(p.a.s) })).filter(z => z.now).sort((x, y) => y.now.score - x.now.score || y.now.buys - x.now.buys); }
 function localReply(q) {
   const { now: n, sk, fc } = nowOf(S.sym), a = P(S.sym).a; if (!n) return [['SKEPSIS', 'Für diesen Wert reicht die Historie nicht für ein Urteil.']];
   const L = Object.fromEntries(lines(n, a, sk, fc).map(([k, v, c]) => [c ? (k === 'PSKEP' ? 'PCHECK' : 'CHECK') : k, v])); q = q.toLowerCase();
@@ -608,10 +792,11 @@ $('#hints').addEventListener('click', e => { if (e.target.tagName === 'BUTTON') 
 /* ---------- Kerzenchart ---------- */
 function drawPrice(svg, a, tf, o) {
   const W = svg.clientWidth, H = svg.clientHeight; if (!W || !H) return;
-  const b = a[tf], i1 = o.to ?? b.length - 1, n = Math.max(20, Math.min(o.n || 999, Math.floor((W - 70) / 7))), i0 = Math.max(0, o.from ?? i1 - n + 1);
-  const ml = 6, mr = 74, mt = 12, mb = 24, pw = W - ml - mr, ph = H - mt - mb, cnt = i1 - i0 + 1, cw = pw / cnt;
+  const b = a[tf], i1 = o.to ?? b.length - 1, n = o.from != null ? Infinity : Math.max(20, Math.min(o.n || 999, Math.floor((W - 70) / 7))), i0 = Math.max(0, o.from ?? i1 - n + 1), fu = o.fut ? Math.max(3, o.fut.bars || Math.round((i1 - i0 + 1) * .22)) : 0;
+  const ml = 6, mr = 74, mt = 12, mb = 24, pw = W - ml - mr, ph = H - mt - mb, cnt = i1 - i0 + 1, cw = pw / (cnt + fu);
   let lo = Infinity, hi = -Infinity; for (let i = i0; i <= i1; i++) { lo = Math.min(lo, b[i][3]); hi = Math.max(hi, b[i][2]); }
   for (const l of o.lines || []) { lo = Math.min(lo, l.y); hi = Math.max(hi, l.y); }
+  if (o.fut) { lo = Math.min(lo, o.fut.lo); hi = Math.max(hi, o.fut.hi); }
   const pad = (hi - lo) * .06 || hi * .01; lo -= pad; hi += pad;
   const X = i => ml + (i - i0 + .5) * cw, Y = v => mt + (hi - v) / (hi - lo) * ph;
   let s = '';
@@ -619,11 +804,16 @@ function drawPrice(svg, a, tf, o) {
   for (let v = Math.ceil(lo / st) * st; v <= hi; v += st) s += `<line x1="${ml}" x2="${ml + pw}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/>` + (busy.some(y => Math.abs(y - Y(v)) < 20) ? '' : `<text x="${W - mr + 8}" y="${Y(v) + 4}">${fp(v)}</text>`);
   if (o.zone) s += `<rect x="${X(o.zone[0]) - cw / 2}" y="${mt}" width="${(o.zone[1] - o.zone[0] + 1) * cw}" height="${ph}" fill="${o.zone[2]}" opacity=".12"/>`;
   if (o.ind) for (const [k, c, d] of [['ema50', '#8a8f98', '4 3'], ['ema20', '#13a37f', '']]) { let p = ''; for (let i = i0; i <= i1; i++) p += (p ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(o.ind[k][i]).toFixed(1); s += `<path d="${p}" fill="none" stroke="${c}" stroke-width="1.5" stroke-dasharray="${d}"/>`; }
-  for (let i = i0; i <= i1; i++) { const [, op, h, l, c] = b[i], col = c >= op ? 'var(--up)' : 'var(--dn)', w = Math.max(1, cw * .62); s += `<line x1="${X(i)}" x2="${X(i)}" y1="${Y(h)}" y2="${Y(l)}" stroke="${col}"/><rect x="${X(i) - w / 2}" y="${Math.min(Y(op), Y(c))}" width="${w}" height="${Math.max(1, Math.abs(Y(op) - Y(c)))}" fill="${col}"/>`; }
+  if (o.fut) { const f = o.fut, x0 = X(i1), x1 = ml + (cnt + fu - .5) * cw, c0 = b[i1][4];
+    s += `<line x1="${x0 + cw / 2}" x2="${x0 + cw / 2}" y1="${mt}" y2="${mt + ph}" stroke="var(--line)" stroke-dasharray="2 3"/><path d="M${x0} ${Y(c0)}L${x1} ${Y(f.hi)}L${x1} ${Y(f.lo)}Z" fill="#e07b18" opacity=".14"/><path d="M${x0} ${Y(c0)}L${x1} ${Y(f.hi)}M${x0} ${Y(c0)}L${x1} ${Y(f.lo)}" stroke="#e07b18" stroke-width="1" stroke-dasharray="3 3" fill="none" opacity=".7"/>`;
+    if (f.tgt) s += `<circle cx="${x1}" cy="${Y(f.tgt)}" r="4.5" fill="#e07b18" stroke="var(--pan)" stroke-width="2"/>`; }
+  if (cw < 2.6) { let p = ''; for (let i = i0; i <= i1; i++) p += (p ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(b[i][4]).toFixed(1); const up = b[i1][4] >= b[i0][4] ? 'var(--up)' : 'var(--dn)'; s += `<path d="${p}L${X(i1).toFixed(1)} ${mt + ph}L${X(i0).toFixed(1)} ${mt + ph}Z" fill="${up}" opacity=".09"/><path d="${p}" fill="none" stroke="${up}" stroke-width="1.6" stroke-linejoin="round"/>`; }
+  else for (let i = i0; i <= i1; i++) { const [, op, h, l, c] = b[i], col = c >= op ? 'var(--up)' : 'var(--dn)', w = Math.max(1, cw * .62); s += `<line x1="${X(i)}" x2="${X(i)}" y1="${Y(h)}" y2="${Y(l)}" stroke="${col}"/><rect x="${X(i) - w / 2}" y="${Math.min(Y(op), Y(c))}" width="${w}" height="${Math.max(1, Math.abs(Y(op) - Y(c)))}" fill="${col}"/>`; }
   const used = [];
   for (const l of o.lines || []) { let y = Y(l.y); while (used.some(u => Math.abs(u - y) < 16)) y += 16; used.push(y); s += `<line x1="${l.x0 != null ? X(l.x0) : ml}" x2="${ml + pw}" y1="${Y(l.y)}" y2="${Y(l.y)}" stroke="${l.c}" stroke-width="1.5" stroke-dasharray="5 4"/><rect x="${W - mr + 2}" y="${y - 9}" width="${mr - 4}" height="18" rx="4" fill="${l.c}"/><text x="${W - mr + 6}" y="${y + 4}" style="fill:#fff">${fp(l.y)}</text>`; }
   for (const m of o.marks || []) { if (m.i < i0 || m.i > i1) continue; const up = m.t === 'in', y = up ? Y(b[m.i][3]) + 12 : Y(b[m.i][2]) - 12, c = up ? 'var(--up)' : 'var(--dn)'; s += `<path d="M${X(m.i) - 5} ${up ? y + 7 : y - 7}L${X(m.i) + 5} ${up ? y + 7 : y - 7}L${X(m.i)} ${y}Z" fill="${c}"/>`; if (m.label) s += `<text x="${X(m.i)}" y="${up ? y + 20 : y - 11}" text-anchor="middle" style="fill:${c};font-weight:600">${m.label}</text>`; }
-  const lab = W < 520 ? 3 : 5; for (let k = 0; k < lab; k++) { const i = Math.round(i0 + (cnt - 1) * (k + .5) / lab); s += `<text x="${X(i)}" y="${H - 6}" text-anchor="middle">${fdate(b[i][0], tf, true)}</text>`; }
+  const lab = W < 520 ? 3 : 5, span = b[i1][0] - b[i0][0], fl = t => { const d = new Date(t * 1000); return span < 1.5 * 86400 ? d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : span > 420 * 86400 ? d.toLocaleDateString('de-DE', { month: '2-digit', year: '2-digit' }) : tf === 'h' && span < 9 * 86400 ? d.toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit' }) + ' h' : d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }); };
+  for (let k = 0; k < lab; k++) { const i = Math.round(i0 + (cnt - 1) * (k + .5) / lab); s += `<text x="${X(i)}" y="${H - 6}" text-anchor="middle">${fl(b[i][0])}</text>`; }
   svg.innerHTML = s;
 }
 let chartDraw = () => { }; const chartRO = new ResizeObserver(() => chartDraw());
@@ -633,14 +823,17 @@ function renderStrip() {
   const p = P(S.sym), a = p.a, b = a[S.tf], last = b[b.length - 1], prev = b[b.length - 2], { now: n } = nowOf(S.sym), chg = last[4] / prev[4] - 1;
   $('#aName').textContent = `${disp(a)} · ${a.n}`; $('#aPx').textContent = fpc(last[4], a);
   const ch = $('#aChg'); ch.textContent = pct(chg, 2) + (S.tf === 'h' ? ' Std.' : ' Tag'); ch.className = 'num ' + sgn(chg);
+  $('#addBtn').hidden = mine(S.sym);
   $('#aTag').innerHTML = n ? `<span class="tag ${n.d}">${n.d}</span>` : '<span class="mut small">zu wenig Historie</span>';
 }
 function renderChart() {
   const p = P(S.sym), a = p.a, { now: n, sk, fc } = nowOf(S.sym);
-  const marks = []; p.trades.forEach(t => { marks.push({ i: t.ei, t: 'in' }); if (!t.open) marks.push({ i: t.xi, t: 'out' }); });
   const ln = !n || n.d === 'lassen' ? [] : [{ y: n.c, c: '#2f6fe4' }, { y: n.stop, c: '#d4553f' }, { y: n.target, c: '#13a37f' }];
   const pt = fc?.prog?.tgt; if (n && pt && pt > n.c * .7 && pt < n.c * 1.45 && (fc.prog.cur || a.cur) === a.cur) ln.push({ y: pt, c: '#e07b18' });
-  chartDraw = () => drawPrice($('#chart'), a, S.tf, { n: 120, ind: p.ind, lines: ln, marks }); chartDraw(); chartRO.disconnect(); chartRO.observe($('#chart'));
+  const V = chartView(a), same = V.tf === S.tf, bd = fc?.prog?.band, fut = n && bd && V.tf !== 'h' ? { lo: bd.lo, hi: bd.hi, days: bd.days, bars: V.tf === 'w' ? Math.round(bd.days / 5) : bd.days, tgt: ln.some(l => l.c === '#e07b18') ? pt : null } : null;
+  [...$('#crSeg').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.r === V.r)); $('#crNote').textContent = V.note || '';
+  $('#uniNote').hidden = !a.uni || mine(a.s); $('#uniNote').innerHTML = a.uni ? `<b>${esc(disp(a))} aus dem Suchverzeichnis.</b> Bewertet nur aus dem Kursverlauf eines Jahres; Nachrichten, Quellenprüfung und Analysten kommen dazu, wenn du den Wert zu deinen Werten nimmst und der Abendlauf ihn voll geladen hat. <button type="button" class="addbtn" data-add="${esc(a.s)}">+ Zu meinen Werten</button>` : '';
+  chartDraw = () => drawPrice($('#chartSvg'), a, V.tf, { from: V.from, to: V.to, ind: same ? p.ind : null, lines: ln, fut }); chartDraw(); chartRO.disconnect(); chartRO.observe($('#chartSvg'));
   if (!n) { $('#decide').innerHTML = '<div class="dh"><span>Für ein Urteil braucht der Desk mindestens 60 Kerzen Historie.</span></div>'; $('#deep').innerHTML = ''; return; }
   const tile = (id, lab, col) => `<button type="button" class="vote" data-ag="${id}" aria-pressed="${opSel === id}" aria-controls="opinion" style="--agc:${AG[id].c}">${av(id, 30)}<span>${AG[id].name}</span><b style="color:${col}">${lab}</b></button>`;
   $('#decide').innerHTML = `<div class="dh"><span>Desk-Entscheidung · ${esc(disp(a))} · ${n.buys} von ${A.length} dafür</span><span>${esc(fdate(n.t))}</span></div>
@@ -691,7 +884,8 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && opSel) { opSel = nu
 
 function holdBlock(a) {
   const h = holdOf(a.s); if (!h) return '';
-  const d0 = a.d[0][0], d1 = a.d.at(-1)[0], cur = a.s === '^GDAXI' ? 'Pkt.' : sy(a.cur);
+  const d0 = a.d[0][0], d1 = a.d.at(-1)[0], cur = a.s === '^GDAXI' ? 'Pkt.' : sy(a.cur), q = S.pos[a.s];
+  if (q?.qty > 0) return `<div class="hold"><div class="dh"><span>In deinem Depot: ${nf(q.qty, q.qty % 1 ? 2 : 0)} Stück seit ${new Date(a.d[h.pos.i0][0] * 1000).toLocaleDateString('de-DE')} zu ${fp(h.pos.px)} ${cur}</span></div><p class="hnote">Besitzer (du): <b style="color:${ACTC[h.owner.act]}">${h.owner.act}</b> · Berater: <b style="color:${ACTC[h.adv.act]}">${h.adv.act}</b> · ${pct(h.ctx.gain)} seit Kauf · ${h.adv.act === 'verkaufen' ? `Stopp ${fp(h.ctx.trail)} unterschritten` : `Stopp-Empfehlung ${fp(h.adv.stop)}`}. <a href="#depot">Im Depot bearbeiten</a> · <a href="#chat">Begründung im Chat</a></p></div>`;
   return `<div class="hold"><div class="dh"><span>Wenn du ${esc(disp(a))} schon besitzt${S.tf === 'h' ? ' (auf Tagesbasis)' : ''}</span></div>
   <div class="hrow"><label>Gekauft am<input type="date" id="posDate" value="${h.pos.date}" min="${iso(d0)}" max="${iso(d1)}"></label><label>zum Kurs (${cur})<input type="number" id="posPx" step="any" min="0" value="${+h.pos.px.toPrecision(6)}"></label>${h.pos.custom ? '<button type="button" id="posReset">zurücksetzen</button>' : ''}</div>
   <p class="hnote">Besitzer: <b style="color:${ACTC[h.owner.act]}">${h.owner.act}</b> · Berater: <b style="color:${ACTC[h.adv.act]}">${h.adv.act}</b> · ${pct(h.ctx.gain)} seit Kauf · ${h.adv.act === 'verkaufen' ? `Stopp ${fp(h.ctx.trail)} unterschritten` : `Stopp-Empfehlung ${fp(h.adv.stop)}`} · ${h.adv.agree === 'no' ? 'Berater widerspricht' : h.adv.agree === 'partly' ? 'teilweise einig' : 'beide einig'}${h.pos.custom ? '' : ' · Kauf vor drei Monaten angenommen'}. <a href="#chat">Begründung im Chat</a></p></div>`;
@@ -729,6 +923,46 @@ function progHtml(fc, a, full) {
   return kz + none + chk + cons + acts + guid + (full ? '<p class="note">Konsens-Kursziele: per Websuche aus den genannten Seiten übernommen, mit Stand laut Seite. Analystenaktionen und Ausblick: automatisch aus Schlagzeilen der Yahoo-Finance-Nachrichtensuche erkannt, das kann einzelne Meldungen falsch zuordnen. Kursziele sind Meinungen von Analysten, keine Garantie.</p>' : '');
 }
 
+/* ---------- Prognose-Reiter ---------- */
+function progRange(fc) {
+  const pr = fc.prog, cv = pr.cons || [], ts = [];
+  cv.forEach(x => { if (x.lo) ts.push(x.lo); if (x.hi) ts.push(x.hi); ts.push(x.target); });
+  (pr.bts || []).forEach(x => ts.push(x.to));
+  return ts.length >= 2 ? { lo: Math.min(...ts), hi: Math.max(...ts) } : null;
+}
+function progRow(z) {
+  const a = z.p.a, n = z.now, fc = z.fc, pr = fc.prog, ps = fc.pskep, b = pr.band, rg = progRange(fc), cur = pr.cur || a.cur, same = cur === a.cur, has = !isNaN(pr.tgt ?? NaN);
+  const vals = [n.c, b.lo, b.hi].concat(same && has ? [pr.tgt] : [], same && rg ? [rg.lo, rg.hi] : []), lo = Math.min(...vals), hi = Math.max(...vals), w = hi - lo || 1, x = v => ((v - lo) / w * 100).toFixed(1);
+  const bar = `<div class="pbar" aria-hidden="true"><i class="ps" style="left:${x(b.lo)}%;width:${x(b.hi) - x(b.lo)}%"></i>${same && rg ? `<i class="pa" style="left:${x(rg.lo)}%;width:${Math.max(.8, x(rg.hi) - x(rg.lo))}%"></i>` : ''}${same && has ? `<i class="pt" style="left:${x(pr.tgt)}%"></i>` : ''}<i class="pc" style="left:${x(n.c)}%"></i></div>
+    <div class="pscale num"><span>${fp(lo)}</span><span>${fp(hi)}</span></div>`;
+  const vlab = ps.verified ? '<span class="badge ok">2× bestätigt</span>' : ps.why === 'contra' ? '<span class="badge bad">Quellen widersprechen sich</span>' : ps.why === 'stale' ? '<span class="badge warn">veraltet</span>' : has ? '<span class="badge warn">nicht doppelt bestätigt</span>' : '';
+  const up = pr.acts ? pr.acts.filter(q => q.t > D.generated - 30 * 86400 && (q.dir === 'raise' || q.dir === 'up')).length : 0, dn = pr.acts ? pr.acts.filter(q => q.t > D.generated - 30 * 86400 && (q.dir === 'cut' || q.dir === 'down')).length : 0;
+  const tline = has ? `Kursziel <b class="num">${fp(pr.tgt)} ${sy(cur)}</b> <b class="num ${sgn(pr.up)}">${pct(pr.up, 0)}</b> · ${pr.tsrc === 'cons' ? `Konsens aus ${pr.cons.length} Quelle${pr.cons.length > 1 ? 'n' : ''}` : `Ziele von ${pr.bts.length} Analysten${pr.bts.length > 1 ? 'häusern' : 'haus'}`}` : (pr.why === 'nocover' ? 'Keine Analystenabdeckung, nur Statistik' : 'Noch kein Kursziel in den Quellen');
+  const agree = pr.vote === 0 ? '' : (pr.vote === 1) === (n.d === 'kaufen') ? '' : pr.vote === 1 && n.d === 'lassen' ? '<span class="badge warn">Analysten positiv, Desk dagegen</span>' : pr.vote === -1 && n.d === 'kaufen' ? '<span class="badge warn">Desk kauft, Analysten skeptisch</span>' : '';
+  return `<button class="prow2" data-s="${esc(a.s)}"><span class="t"><b>${esc(disp(a))}</b> <span class="mut small">${esc(a.n)}</span><span class="tag ${n.d}" style="margin-left:auto">${n.d}</span></span>
+    <span class="w">${tline}${up || dn ? ` · Analysten 30 T.: <span class="up">▲${up}</span> <span class="dn">▼${dn}</span>` : ''}${pr.gnet ? ` · Ausblick <span class="${pr.gnet > 0 ? 'up' : 'dn'}">${pr.gnet > 0 ? '▲' : '▼'}</span>` : ''}</span>
+    ${bar}<span class="w">Statistisch in ${b.days} Tagen ${fp(b.lo)} – ${fp(b.hi)} ${sy(a.cur)} · Kurs ${fp(n.c)}${!same && has ? ` · Kursziel in ${sy(cur)}, nicht im Balken` : ''}</span>
+    <span class="pv">${vlab}${agree}<span class="mut small">Prognose: <b style="color:${VC[pr.vote]}">${VL[pr.vote]}</b> · Skeptiker: <b style="color:${VC[ps.vote]}">${VL[ps.vote]}</b></span></span></button>`;
+}
+function renderProg() {
+  const all = ranked().filter(z => z.fc), st = all.filter(z => z.p.a.k === 'US-Aktie' || z.p.a.k === 'DE-Aktie');
+  const has = z => !isNaN(z.fc.prog.tgt ?? NaN), tg = all.filter(has), ver = tg.filter(z => z.fc.pskep.verified);
+  const ups = ver.map(z => z.fc.prog.up).sort((x, y) => x - y), med = ups.length ? ups[ups.length >> 1] : NaN;
+  const r30 = all.reduce((s, z) => s + (z.fc.prog.rev || 0), 0);
+  const agreeF = z => z.fc.prog.vote !== 0 && ((z.fc.prog.vote === 1 && z.now.d === 'kaufen') || (z.fc.prog.vote === -1 && z.now.d === 'lassen'));
+  const clashF = z => (z.fc.prog.vote === 1 && z.now.d === 'lassen') || (z.fc.prog.vote === -1 && z.now.d === 'kaufen') || z.fc.pskep.why === 'contra';
+  $('#progTitle').textContent = `Prognosen: ${tg.length} von ${st.length} Aktien mit Kursziel`;
+  $('#progKpi').innerHTML = `<div class="k"><span>Mit Kursziel</span><b>${tg.length}</b><em>von ${st.length} Aktien</em></div><div class="k"><span>Doppelt bestätigt</span><b>${ver.length}</b><em>vom Prognose-Skeptiker</em></div><div class="k"><span>Mittleres Potenzial</span><b class="${sgn(med)}">${pct(med, 0)}</b><em>der bestätigten Ziele</em></div><div class="k"><span>Analysten 30 Tage</span><b class="${sgn(r30)}">${r30 > 0 ? '+' : ''}${r30}</b><em>Anhebungen minus Senkungen</em></div><div class="k"><span>Einig mit dem Desk</span><b>${all.filter(agreeF).length}</b><em>${all.filter(clashF).length} mit Widerspruch</em></div>`;
+  const F = { tgt: has, ver: z => z.fc.pskep.verified, agree: agreeF, clash: clashF, all: () => true }[S.progF || 'tgt'] || has;
+  const rows = all.filter(F).sort((x, y) => (y.fc.pskep.verified - x.fc.pskep.verified) || ((has(y) ? y.fc.prog.up : -9) - (has(x) ? x.fc.prog.up : -9)));
+  [...$('#progFilt').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.f === (S.progF || 'tgt')));
+  $('#progList').innerHTML = rows.length ? rows.map(progRow).join('') : '<p class="mut" style="padding:14px;margin:0">Kein Wert passt zu diesem Filter.</p>';
+}
+$('#p-prognose').addEventListener('click', e => {
+  const f = e.target.closest('#progFilt [data-f]'); if (f) { S.progF = f.dataset.f; renderProg(); return; }
+  const it = e.target.closest('[data-s]'); if (it) { select(it.dataset.s, false); location.hash = 'chart'; }
+});
+
 /* ---------- Übersicht ---------- */
 const DN = { kaufen: 'Kaufen', warten: 'Warten', lassen: 'Nicht kaufen' };
 function reasons(n, fc) {
@@ -748,7 +982,7 @@ function reasons(n, fc) {
 function sumItem(z) {
   const n = z.now, a = z.p.a, r = reasons(n, z.fc);
   const why = n.d === 'kaufen' ? 'Dafür: ' + r.pro.slice(0, 3).join(', ') : n.d === 'lassen' ? 'Dagegen: ' + r.con.slice(0, 3).join(', ') : (r.pro.length ? 'Dafür: ' + r.pro.slice(0, 2).join(', ') + ' · ' : '') + 'Dagegen: ' + (r.con.slice(0, 2).join(', ') || 'zu wenig Ja-Stimmen');
-  return `<button class="sitem" data-s="${esc(a.s)}"><span class="t"><b>${esc(disp(a))}${z.prev && z.prev !== n.d ? `<span class="new" title="vorher: ${DN[z.prev]}">neu</span>` : ''}</b><span class="num">${fpc(n.c, a)} <span class="${sgn(n.chg)}">${pct(n.chg)}</span></span></span><span class="w"><span class="num" style="color:var(--ink)">${n.buys}/${A.length} Ja</span> · ${esc(a.n)} · ${esc(why)}</span>${(h => h ? `<span class="hl"><span>${av('OWNER', 18)} Besitzer <b style="color:${ACTC[h.owner.act]}">${h.owner.act}</b></span><span>${av('ADVISOR', 18)} Berater <b style="color:${ACTC[h.adv.act]}">${h.adv.act}</b></span></span>` : '')(holdOf(a.s))}</button>`;
+  return `<button class="sitem" data-s="${esc(a.s)}"><span class="t"><b>${esc(disp(a))}${z.prev && z.prev !== n.d ? `<span class="new" title="vorher: ${DN[z.prev]}">neu</span>` : ''}</b><span class="num">${fpc(n.c, a)} <span class="${sgn(n.chg)}">${pct(n.chg)}</span></span></span><span class="w"><span class="num" style="color:var(--ink)">${n.buys}/${A.length} Ja</span> · ${esc(a.n)} · ${esc(why)}${pBadge(z.fc) ? ' ' + pBadge(z.fc) : ''}</span>${(h => h ? `<span class="hl"><span>${av('OWNER', 18)} Besitzer <b style="color:${ACTC[h.owner.act]}">${h.owner.act}</b></span><span>${av('ADVISOR', 18)} Berater <b style="color:${ACTC[h.adv.act]}">${h.adv.act}</b></span></span>` : '')(holdOf(a.s))}</button>`;
 }
 function renderSum() {
   const all = ranked().filter(z => S.sumF === 'all' || z.p.a.k === S.sumF), last = Math.max(...all.map(z => z.now.t), 0);
@@ -780,14 +1014,14 @@ function renderBoard() {
   const q = S.q.toLowerCase();
   let rows = all.filter(z => (S.filt === 'all' || z.p.a.k === S.filt || (S.filt === 'kaufen' && z.now.d === 'kaufen')) && (!q || disp(z.p.a).toLowerCase().includes(q) || z.p.a.n.toLowerCase().includes(q)));
   const nn = z => z.sk.checks.find(c => c.k === 'news')?.okN.length || 0, bz = z => buzzOf(z.p.a)?.n || 0;
-  if (S.sort === 'chg') rows.sort((x, y) => y.now.chg - x.now.chg); else if (S.sort === 'buzz') rows.sort((x, y) => bz(y) - bz(x) || y.now.score - x.now.score); else if (S.sort === 'news') rows.sort((x, y) => nn(y) - nn(x)); else if (S.sort === 'name') rows.sort((x, y) => disp(x.p.a).localeCompare(disp(y.p.a))); else if (S.sort === 'up') { const u = z => { const v = z.fc?.prog?.up; return v == null || isNaN(v) ? -Infinity : v; }; rows.sort((x, y) => u(y) - u(x)); }
-  $('#board tbody').innerHTML = rows.map(z => {
+  if (S.sort === 'chg') rows.sort((x, y) => y.now.chg - x.now.chg); else if (S.sort === 'buzz') rows.sort((x, y) => bz(y) - bz(x) || y.now.score - x.now.score); else if (S.sort === 'news') rows.sort((x, y) => nn(y) - nn(x)); else if (S.sort === 'name') rows.sort((x, y) => disp(x.p.a).localeCompare(disp(y.p.a))); else if (S.sort === 'own') rows.sort((x, y) => ordOf(x.p.a.s) - ordOf(y.p.a.s)); else if (S.sort === 'up') { const u = z => { const v = z.fc?.prog?.up; return v == null || isNaN(v) ? -Infinity : v; }; rows.sort((x, y) => u(y) - u(x)); }
+  $('#boardTbl tbody').innerHTML = rows.map(z => {
     const n = z.now, a = z.p.a, tr = z.p.trades.filter(t => !t.open), w = tr.filter(t => t.x > t.e).length, avg = tr.length ? tr.reduce((s, t) => s + t.x / t.e - 1, 0) / tr.length : 0;
     return `<tr data-s="${esc(a.s)}" class="${a.s === S.sym ? 'sel' : ''}" tabindex="0"><td data-l="Wert"><b>${esc(disp(a))}</b> <span class="mut small">${esc(a.n)}</span></td><td class="r num" data-l="Kurs">${fpc(n.c, a)}</td><td class="r num ${sgn(n.chg)}" data-l="Veränd.">${pct(n.chg)}</td><td data-l="Desk"><span class="tag ${n.d}">${n.d}</span></td><td data-l="Stimmen"><span class="vdots" title="${n.buys} dafür, ${n.nos} dagegen">${A.map(g => `<i style="border-color:${g.c};background:${n.v[g.id] === 1 ? g.c : 'transparent'};opacity:${n.v[g.id] === -1 ? .35 : 1}"></i>`).join('')}</span></td><td data-l="Quellen">${srcBadges(z.sk, z.fc)}</td><td data-l="Bestand">${(h => h ? `<span class="badge" style="border-color:${ACTC[h.owner.act]}" title="Besitzer">Besitzer: ${h.owner.act}</span> <span class="badge" style="border-color:${ACTC[h.adv.act]};font-weight:600" title="Berater">Berater: ${h.adv.act}</span>` : '–')(holdOf(a.s))}</td><td class="r num" data-l="Stopp">${n.d === 'lassen' ? '–' : fp(n.stop)}</td><td class="r num" data-l="Ziel">${n.d === 'lassen' ? '–' : fp(n.target)}</td><td class="r small" data-l="Desk-Bilanz"><span class="num">${tr.length} Trades · ${tr.length ? Math.round(w / tr.length * 100) : 0} % · </span><span class="num ${sgn(avg)}">Ø ${pct(avg)}</span></td></tr>`;
   }).join('') || '<tr><td colspan="10" class="mut">Kein Wert passt zu Suche und Filter.</td></tr>';
 }
-$('#board').addEventListener('click', e => { const tr = e.target.closest('tr[data-s]'); if (tr) { select(tr.dataset.s, false); location.hash = 'chart'; } });
-$('#board').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.closest('tr[data-s]')?.click(); });
+$('#boardTbl').addEventListener('click', e => { const tr = e.target.closest('tr[data-s]'); if (tr) { select(tr.dataset.s, false); location.hash = 'chart'; } });
+$('#boardTbl').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.closest('tr[data-s]')?.click(); });
 $('#filt').addEventListener('click', e => { const f = e.target.dataset.f; if (!f) return; S.filt = f; [...$('#filt').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.f === f)); renderBoard(); save(); });
 $('#q').addEventListener('input', e => { S.q = e.target.value; renderBoard(); });
 $('#sort').addEventListener('change', e => { S.sort = e.target.value; renderBoard(); save(); });
@@ -814,7 +1048,7 @@ $('#srcReddit').addEventListener('click', e => { const g = e.target.dataset.go; 
 /* ---------- Simulation ---------- */
 const RANGES = { d: [[30, '1 Monat'], [91, '3 Monate'], [182, '6 Monate'], [365, '1 Jahr'], [730, '2 Jahre']], h: [[7, '1 Woche'], [14, '2 Wochen'], [30, '1 Monat'], [60, '2 Monate']] };
 const GROUPS = { all: 'Alle Werte', Krypto: 'Alle Krypto', 'US-Aktie': 'Alle US-Aktien', 'DE-Aktie': 'Alle DAX-Aktien', ETF: 'Alle ETFs & Index' };
-function symsOf(set) { const as = Object.values(per()).map(p => p.a); return set === 'all' ? as.map(a => a.s) : GROUPS[set] ? as.filter(a => a.k === set).map(a => a.s) : [set]; }
+function symsOf(set) { const as = Object.values(per()).map(p => p.a).filter(a => mine(a.s)); return set === 'all' ? as.map(a => a.s) : GROUPS[set] ? as.filter(a => a.k === set).map(a => a.s) : [set]; }
 let eqDraw = () => { }; const eqRO = new ResizeObserver(() => eqDraw());
 function drawEq(svg, curve, amt) {
   const W = svg.clientWidth, H = svg.clientHeight; if (!W || !H || curve.length < 2) { svg.innerHTML = ''; return; }
@@ -833,7 +1067,7 @@ function drawEq(svg, curve, amt) {
 const stat = (l, v, c = '') => `<div class="stat"><span>${l}</span><b class="${c}">${v}</b></div>`;
 function firstClosed(sym) { const k = (P(sym)?.trades || []).slice().reverse().findIndex(t => !t.open); return k < 0 ? 0 : k; }
 function renderSimControls() {
-  const as = Object.values(per()).map(p => p.a);
+  const as = Object.values(per()).map(p => p.a).filter(a => mine(a.s) || a.s === S.sym);
   if (S.mode === 'single' && (GROUPS[S.set] || !P(S.set))) S.set = S.sym;
   if (S.mode === 'follow' && !GROUPS[S.set] && !P(S.set)) S.set = 'all';
   $('#set').innerHTML = (S.mode === 'follow' ? Object.entries(GROUPS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('') : '') + Object.keys(CLS).map(k => `<optgroup label="${CLS[k]}">${as.filter(a => a.k === k).map(a => `<option value="${esc(a.s)}">${esc(disp(a))} · ${esc(a.n)}</option>`).join('')}</optgroup>`).join('');
@@ -900,25 +1134,28 @@ $('#own').addEventListener('change', e => { S.own = e.target.value; renderSim();
 $('#simform').addEventListener('submit', e => e.preventDefault());
 
 /* ---------- Reiter & Steuerung ---------- */
-const TABS = ['heute', 'chart', 'chat', 'board', 'quellen', 'sim'];
+const TABS = ['heute', 'chart', 'chat', 'depot', 'prognose', 'board', 'quellen', 'sim'];
 function render() {
   if (!D) return; renderStrip();
-  if (route === 'heute') renderSum(); else if (route === 'chart') renderChart(); else if (route === 'board') renderBoard(); else if (route === 'quellen') renderSources(); else if (route === 'sim') sim(); else if (route === 'chat') playDesk();
+  if (route === 'heute') renderSum(); else if (route === 'chart') renderChart(); else if (route === 'prognose') renderProg(); else if (route === 'depot') renderDepot(); else if (route === 'board') renderBoard(); else if (route === 'quellen') renderSources(); else if (route === 'sim') sim(); else if (route === 'chat') playDesk();
 }
 function go() {
+  const prev = route;
   route = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'heute';
   TABS.forEach(t => { $('#p-' + t).hidden = t !== route; });
   document.querySelectorAll('.tabs a').forEach(a => { if (a.getAttribute('href') === '#' + route) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  document.body.dataset.r = route; if (prev !== route && document.body.dataset.r0) scrollTo(0, 0); document.body.dataset.r0 = '1';
+  $('#moreBtn').classList.toggle('cur', ['prognose', 'board', 'quellen', 'sim'].includes(route)); moreOpen(false);
   render();
 }
 addEventListener('hashchange', go);
 function select(sym, play) {
-  if (!P(sym)) return; S.sym = sym; $('#pick').value = sym;
+  if (!P(sym)) return; S.sym = sym; $('#pick').value = sym; pickLabel();
   if (S.mode === 'single') { S.set = sym; S.trade = firstClosed(sym); }
   render(); if (play && route === 'chat') playDesk(true); save();
 }
-async function loadJson(url, label) {
-  const r = await fetch(url); if (!r.ok) throw new Error(r.status);
+async function loadJson(url, label, opt) {
+  const r = await fetch(url, opt); if (!r.ok) throw new Error(r.status);
   const rd = r.body.getReader(), parts = []; let got = 0;
   for (; ;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; $('#sub').textContent = `${label} … ${nf(got / 1048576, 1)} MB`; }
   return JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));
@@ -930,7 +1167,7 @@ async function setTf(tf) {
     catch (e) { $('#sub').textContent = 'Stundenkerzen konnten nicht geladen werden.'; hLoading = null; return; }
     subline();
   }
-  S.tf = tf; $('#tf-d').setAttribute('aria-pressed', tf === 'd'); $('#tf-h').setAttribute('aria-pressed', tf === 'h');
+  S.tf = tf;
   if (!P(S.sym)) S.sym = ranked()[0].p.a.s;
   if (S.mode === 'single') S.trade = firstClosed(S.set);
   fillPick(); render(); if (route === 'chat') playDesk(true); save();
@@ -939,14 +1176,61 @@ async function setTf(tf) {
 const MARK = { kaufen: '▲', warten: '●', lassen: '▼' };
 function fillPick() {
   const lab = S.tf === 'h' ? 'Stundenkerze' : 'Tageskerze';
-  $('#pick').innerHTML = Object.keys(CLS).map(k => {
-    const as = D.assets.filter(a => a.k === k && P(a.s)), nk = as.filter(a => nowOf(a.s).now?.d === 'kaufen').length;
-    return `<optgroup label="${CLS[k]} · ${nk} × kaufen">${as.map(a => { const n = nowOf(a.s).now; return `<option value="${esc(a.s)}">${esc(disp(a))} · ${esc(a.n)} — ${n ? `${MARK[n.d]} ${n.d} ${n.buys}/${A.length}` : 'kein Urteil'}</option>`; }).join('')}</optgroup>`;
+  const all = Object.values(per()).map(p => p.a), cur = P(S.sym)?.a;
+  $('#pick').innerHTML = (cur && !mine(cur.s) ? `<optgroup label="Aus der Suche"><option value="${esc(cur.s)}">${esc(disp(cur))} · ${esc(cur.n)}</option></optgroup>` : '') + Object.keys(CLS).map(k => {
+    const as = all.filter(a => a.k === k && mine(a.s)).sort((x, y) => ordOf(x.s) - ordOf(y.s)), nk = as.filter(a => nowOf(a.s).now?.d === 'kaufen').length;
+    return as.length ? `<optgroup label="${CLS[k]} · ${nk} × kaufen">${as.map(a => { const n = nowOf(a.s).now; return `<option value="${esc(a.s)}">${esc(disp(a))} · ${esc(a.n)} — ${n ? `${MARK[n.d]} ${n.d} ${n.buys}/${A.length}` : 'kein Urteil'}</option>`; }).join('')}</optgroup>` : '';
   }).join('');
   $('#pick').value = S.sym; $('#pick').title = `Urteil der Agenten zur letzten ${lab}`;
+  pickLabel(); if (!$('#pickSheet').hidden) renderPickList();
 }
-$('#tf-d').onclick = () => setTf('d'); $('#tf-h').onclick = () => setTf('h');
 $('#pick').addEventListener('change', e => select(e.target.value, true));
+/* ---------- Werte-Auswahl: farbiges Fenster mit Bearbeiten ---------- */
+let pEdit = false;
+function pickLabel() {
+  const a = P(S.sym)?.a; if (!a) return; const n = nowOf(a.s).now;
+  $('#pickBtn').querySelector('.pdot').className = 'pdot ' + (n?.d || '');
+  $('#pickLab').innerHTML = `<b>${esc(disp(a))}</b> · ${esc(a.n)}${n ? `<span class="tag ${n.d}">${n.d} ${n.buys}/${A.length}</span>` : ''}`;
+}
+function renderPickList() {
+  const all = Object.values(per()).map(p => p.a), cur = P(S.sym)?.a, L = myOrder(), dv = { kaufen: 0, warten: 0, lassen: 0 };
+  L.forEach(a => { const d = nowOf(a.s).now?.d; if (d) dv[d]++; });
+  $('#pickSum').textContent = `${L.length} Werte · ${dv.kaufen} kaufen · ${dv.warten} warten · ${dv.lassen} lassen`;
+  $('#pickEdit').textContent = pEdit ? 'Fertig' : 'Bearbeiten'; $('#pickEdit').setAttribute('aria-pressed', String(pEdit));
+  $('#pickTools').hidden = !pEdit; $('#pickNote').hidden = !pEdit;
+  const row = (a, i, n, edit) => {
+    const v = nowOf(a.s).now, tag = v ? `<span class="tag ${v.d}">${v.d}<small>${v.buys}/${A.length}</small></span>` : '<span class="mut small">kein Urteil</span>';
+    const body = `<span class="pn"><b>${esc(disp(a))}</b><span>${esc(a.n)}</span></span>`;
+    if (!edit) return `<button type="button" class="prow ${v?.d || ''}" data-ps="${esc(a.s)}" aria-current="${a.s === S.sym}">${body}${tag}</button>`;
+    return `<div class="prow ${v?.d || ''}">${body}${tag}<span class="pa"><button type="button" class="ib" data-pmv="-1" data-s="${esc(a.s)}" aria-label="${esc(disp(a))} nach oben" ${i ? '' : 'disabled'}>↑</button><button type="button" class="ib" data-pmv="1" data-s="${esc(a.s)}" aria-label="${esc(disp(a))} nach unten" ${i < n - 1 ? '' : 'disabled'}>↓</button><button type="button" class="ib" data-prm="${esc(a.s)}" aria-label="${esc(disp(a))} löschen">✕</button></span></div>`;
+  };
+  let h = '';
+  if (!pEdit && cur && !mine(cur.s)) h += `<div class="pgh">Aus der Suche</div>` + row(cur, 0, 1, false);
+  if (pEdit) h += L.map((a, i) => row(a, i, L.length, true)).join('');
+  else h += Object.keys(CLS).map(k => {
+    const as = all.filter(a => a.k === k && mine(a.s)).sort((x, y) => ordOf(x.s) - ordOf(y.s)); if (!as.length) return '';
+    const c = { kaufen: 0, warten: 0, lassen: 0 }; as.forEach(a => { const d = nowOf(a.s).now?.d; if (d) c[d]++; });
+    return `<div class="pgh">${CLS[k]}${['kaufen', 'warten', 'lassen'].filter(d => c[d]).map(d => `<span class="cnt ${d}">${c[d]} ${d}</span>`).join('')}</div>` + as.map(a => row(a, 0, 0, false)).join('');
+  }).join('');
+  $('#pickList').innerHTML = h || '<p class="mut" style="padding:12px">Keine Werte. Über die Suche fügst du welche hinzu.</p>';
+}
+function pickOpen(v) {
+  $('#pickSheet').hidden = !v; $('#pickBtn').setAttribute('aria-expanded', String(v));
+  if (v) { pEdit = false; renderPickList(); requestAnimationFrame(() => { const c = $('#pickList [aria-current=true]'); c?.scrollIntoView({ block: 'center' }); (c || $('#pickX')).focus({ preventScroll: true }); }); }
+  else $('#pickBtn').focus({ preventScroll: true });
+}
+$('#pickBtn').addEventListener('click', () => pickOpen(true));
+$('#pickX').addEventListener('click', () => pickOpen(false));
+$('#pickEdit').addEventListener('click', () => { pEdit = !pEdit; renderPickList(); });
+$('#pickAdd').addEventListener('click', () => { pickOpen(false); if (window.matchMedia('(max-width:760px)').matches) srchOpen(true); else $('#find').focus(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#pickSheet').hidden) pickOpen(false); });
+$('#pickSheet').addEventListener('click', e => {
+  if (e.target.id === 'pickSheet') return pickOpen(false);
+  const ps = e.target.closest('[data-ps]'); if (ps) { pickOpen(false); select(ps.dataset.ps, true); return; }
+  const mv = e.target.closest('[data-pmv]'); if (mv) { const s = mv.dataset.s, d = +mv.dataset.pmv; moveOrd(s, d); renderPickList(); $(`#pickList [data-pmv="${d}"][data-s="${CSS.escape(s)}"]`)?.focus(); return; }
+  const o = e.target.closest('[data-po]'); if (o) { sortOrd(o.dataset.po); renderPickList(); return; }
+  const rm = e.target.closest('[data-prm]'); if (rm) { const s = rm.dataset.prm; if (rm.dataset.sure) { removeMine(s); fillPick(); renderWerte(); render(); toast(`${s.replace(/\.DE$/, '')} gelöscht. Im Depot unter „Meine Werte“ holst du ihn zurück.`); } else { rm.dataset.sure = '1'; rm.textContent = 'Löschen?'; rm.classList.add('warnb'); rm.style.width = 'auto'; rm.style.padding = '0 10px'; } return; }
+});
 
 $('#crew').innerHTML = ALL.map(a => av(a.id, 24)).join(' ');
 $('#dots').innerHTML = ALL.map(a => `<i style="background:${a.c}" title="${a.name}"></i>`).join('');
@@ -954,18 +1238,262 @@ const RULES = { SCAN: 'Stimmt bei Ausbrüchen über das 20er-Hoch und Volumen ü
 $('#roster').innerHTML = ALL.map(a => `<div class="agent">${av(a.id, 44)}<div><b style="color:${a.c}">${a.name}</b><p>${RULES[a.id]}</p></div></div>`).join('');
 
 async function boot() {
-  try { D = await loadJson('d.json', 'Lade Kurse und Quellen'); T.d = Desk.prepare(D.assets, 'd'); }
+  try { D = await loadJson('d.json', 'Lade Kurse und Quellen'); syncSets(); await attachWatched(); rebuild(); }
   catch (e) { $('#sub').textContent = 'Kursdaten konnten nicht geladen werden. Bitte Seite neu laden.'; return; }
   subline();
   $('#amount').value = S.amount; $('#fee').value = S.fee; $('#sizing').value = S.sizing; $('#sort').value = S.sort;
   [...$('#filt').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.f === S.filt));
   [...$('#sumFilt').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.f === S.sumF));
-  const tf = S.tf; S.tf = 'd';
-  if (!S.sym || !P(S.sym)) S.sym = ranked()[0].p.a.s;
-  fillPick();
-  if (tf === 'h') await setTf('h');
+  S.tf = 'd'; // Bewertung immer auf Tageskerzen; Stundenkerzen gibt es im Chart unter „Heute“
+  if (!S.sym || !P(S.sym) || !mine(S.sym)) S.sym = ranked()[0].p.a.s;
+  fillPick(); dbSync();
   go();
 }
+/* ---------- Meine Werte: Liste, Reihenfolge, Löschen, Watchlist ---------- */
+let DS = new Set(), U = null, uLoading = null; const XA = {};
+const watched = s => S.watch.some(w => w.s === s);
+function mine(s) { return !S.hide.includes(s) && (DS.has(s) || watched(s)); }
+function ordOf(s) { const i = S.order.indexOf(s); if (i >= 0) return i; const j = D.assets.findIndex(a => a.s === s); return 1e4 + (j < 0 ? 5e3 : j); }
+function syncSets() { DS = new Set(D.assets.map(a => a.s)); }
+async function loadU() {
+  if (U) return U;
+  uLoading = uLoading || fetch('u.json').then(r => r.ok ? r.json() : Promise.reject(new Error(r.status)));
+  try { U = await uLoading; U.assets.forEach(a => { a.uni = true; }); } catch (e) { uLoading = null; throw e; }
+  return U;
+}
+function rebuild() {
+  const extra = Object.values(XA).filter(a => !DS.has(a.s));
+  T.d = Desk.prepare(D.assets.concat(extra), 'd');
+}
+async function attachWatched() {
+  const need = S.watch.filter(w => !DS.has(w.s) && !XA[w.s]); if (!need.length) return false;
+  try { await loadU(); } catch (e) { return false; }
+  let got = false; for (const w of need) { const a = U.assets.find(x => x.s === w.s); if (a) { XA[a.s] = a; got = true; } }
+  return got;
+}
+function addMine(a) {
+  S.hide = S.hide.filter(x => x !== a.s);
+  if (!DS.has(a.s) || D.assets.find(x => x.s === a.s)?.watch) { if (!watched(a.s)) { const w = { s: a.s, k: a.k, n: a.n, t: Date.now() }; S.watch.push(w); dbSet(w); } }
+  if (a.uni) XA[a.s] = a;
+  save(); toast(`${disp(a)} steht jetzt in deinen Werten.` + (DS.has(a.s) ? '' : ' Nachrichten und Analysten kommen mit dem nächsten Abendlauf dazu.'));
+}
+function removeMine(s) {
+  const w = S.watch.find(x => x.s === s); S.watch = S.watch.filter(x => x.s !== s); if (w || D.assets.find(x => x.s === s)?.watch) dbDel(s);
+  if (DS.has(s) && !S.hide.includes(s)) S.hide.push(s);
+  S.order = S.order.filter(x => x !== s);
+  if (S.sym === s) { const r = ranked()[0]; if (r) S.sym = r.p.a.s; }
+  save();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-add]'), sym = b?.dataset.add || (e.target.closest('#addBtn') ? S.sym : null); if (!sym) return;
+  const a = P(sym)?.a || T.d.per[sym]?.a; if (!a) return; addMine(a); fillPick(); render();
+});
+
+/* ---------- Watchlist im Claude-Konto (nur Kürzel), damit der Abendlauf sie voll lädt ---------- */
+let DB = null; const did = s => s.replace(/[^A-Za-z0-9]/g, '_');
+function dbSet(w) { if (DB) DB.collection('watch').doc(did(w.s)).set({ s: w.s, k: w.k, n: String(w.n || w.s).slice(0, 60), t: w.t || Date.now() }).catch(() => { }); }
+function dbDel(s) { if (DB) DB.collection('watch').doc(did(s)).delete().catch(() => { }); }
+async function dbSync() {
+  try {
+    const db = window.claude?.use ? await window.claude.use('db') : null; if (!db) return; DB = db;
+    const snap = await db.collection('watch').get(); if (snap.metadata?.fromCache) return;
+    const remote = snap.docs.map(d => d.data()).filter(w => w && typeof w.s === 'string' && CLS[w.k]);
+    let add = false;
+    for (const w of remote) if (!watched(w.s) && !S.hide.includes(w.s)) { S.watch.push({ s: w.s, k: w.k, n: String(w.n || w.s), t: w.t }); add = true; }
+    for (const w of S.watch) if (!remote.some(r => r.s === w.s)) dbSet(w);
+    if (add) { save(); if (await attachWatched()) rebuild(); fillPick(); render(); }
+  } catch (e) { }
+}
+
+/* ---------- Hell / Dunkel ---------- */
+const MODES = { auto: ['wie das System', '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>'], light: ['hell', '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'], dark: ['dunkel', '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'] };
+function applyTheme() {
+  const m = MODES[S.theme] ? S.theme : 'auto';
+  if (m === 'auto') delete document.documentElement.dataset.mode; else document.documentElement.dataset.mode = m;
+  const b = $('#modeBtn'); b.innerHTML = `<svg class="ti" viewBox="0 0 24 24" aria-hidden="true">${MODES[m][1]}</svg>`; b.setAttribute('aria-label', 'Darstellung: ' + MODES[m][0] + ' (tippen zum Wechseln)'); b.title = 'Darstellung: ' + MODES[m][0];
+}
+$('#modeBtn').addEventListener('click', () => { const k = Object.keys(MODES); S.theme = k[(k.indexOf(MODES[S.theme] ? S.theme : 'auto') + 1) % k.length]; applyTheme(); save(); toast('Darstellung: ' + MODES[S.theme][0]); });
+applyTheme();
+
+/* ---------- Toast ---------- */
+let toastT = 0;
+function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 4200); }
+
+/* ---------- Chart-Zeitraum ---------- */
+function chartView(a) {
+  let r = S.cr || 'jahr', note = '';
+  const last = (b, sec) => { const t1 = b[b.length - 1][0]; let i = b.length - 1; while (i > 0 && b[i - 1][0] > t1 - sec) i--; return i; };
+  if (r === 'heute') {
+    if (a.h?.length) { const b = a.h, dl = new Date(b[b.length - 1][0] * 1000).toDateString(); let i = b.length - 1; if (a.k === 'Krypto') i = Math.max(0, b.length - 24); else while (i > 0 && new Date(b[i - 1][0] * 1000).toDateString() === dl) i--; if (b.length - i < 4) i = Math.max(0, b.length - 8); return { r, tf: 'h', from: i, to: b.length - 1, note: a.k === 'Krypto' ? 'letzte 24 Stunden' : 'letzter Handelstag, Stundenkerzen' }; }
+    if (!DS.has(a.s)) { r = 'monat'; note = 'Für Werte aus dem Suchverzeichnis gibt es keine Stundenkerzen.'; }
+    else { loadH().then(() => { if (route === 'chart') renderChart(); }); r = 'monat'; note = 'Stundenkerzen werden geladen …'; }
+  }
+  if (r === 'monat') { if (S.tf === 'h' && a.h?.length) return { r, tf: 'h', from: last(a.h, 31 * 86400), to: a.h.length - 1, note }; return { r, tf: 'd', from: last(a.d, 31 * 86400), to: a.d.length - 1, note }; }
+  if (r === '5j') { if (a.w?.length) return { r, tf: 'w', from: 0, to: a.w.length - 1, note: 'Wochenkerzen' }; r = 'jahr'; note = a.uni ? '5 Jahre gibt es, sobald der Wert in deinen Werten steht und der Abendlauf ihn geladen hat.' : '5 Jahre kommen mit dem nächsten Abendlauf.'; }
+  return { r: S.cr === '5j' || S.cr === 'heute' ? S.cr : r, tf: 'd', from: last(a.d, 366 * 86400), to: a.d.length - 1, note };
+}
+$('#crSeg').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b) return; S.cr = b.dataset.r; renderChart(); save(); });
+async function loadH() {
+  if (D.assets.every(a => a.h)) return;
+  hLoading = hLoading || loadJson('h.json', 'Lade Stundenkerzen');
+  try { const h = await hLoading; const m = Object.fromEntries(h.assets.map(x => [x.s, x.h])); D.assets.forEach(a => { a.h = m[a.s]; }); subline(); }
+  catch (e) { hLoading = null; throw e; }
+}
+
+/* ---------- Suche ---------- */
+let fSel = -1, fItems = [];
+function findList(q) {
+  q = q.trim().toLowerCase(); if (!q) return [];
+  const pool = new Map(); Object.values(T.d.per).forEach(p => pool.set(p.a.s, p.a)); D.assets.forEach(a => pool.has(a.s) || pool.set(a.s, a)); (U?.assets || []).forEach(a => pool.has(a.s) || pool.set(a.s, a));
+  const sc = a => { const d = disp(a).toLowerCase(), n = (a.n || '').toLowerCase(); return d === q ? 0 : d.startsWith(q) ? 1 : n.startsWith(q) ? 2 : n.split(/[\s,.\-]+/).some(w => w.startsWith(q)) ? 3 : d.includes(q) || n.includes(q) ? 4 : 9; };
+  return [...pool.values()].map(a => [sc(a), a]).filter(x => x[0] < 9).sort((x, y) => x[0] - y[0] || (mine(y[1].s) - mine(x[1].s)) || disp(x[1].a || x[1]).localeCompare(disp(y[1]))).slice(0, 8).map(x => x[1]);
+}
+function renderFind() {
+  const q = $('#find').value, box = $('#findRes'), res = findList(q); fItems = res.map(a => ({ a }));
+  const raw = q.trim().toUpperCase().replace(/\s+/g, '');
+  if (raw && /^[A-Z0-9^][A-Z0-9.\-=^]{0,14}$/.test(raw) && !res.some(a => a.s === raw || disp(a) === raw)) {
+    if (/\.DE$/.test(raw)) fItems.push({ wish: raw, k: 'DE-Aktie' }); else { fItems.push({ wish: raw, k: 'US-Aktie' }); fItems.push({ wish: raw, k: 'Krypto' }); }
+  }
+  if (!q.trim()) { box.hidden = true; $('#find').setAttribute('aria-expanded', 'false'); return; }
+  fSel = Math.min(fSel, fItems.length - 1);
+  box.innerHTML = (fItems.length ? fItems.map((it, i) => {
+    if (it.wish) return `<button type="button" role="option" class="fr wish" data-i="${i}" aria-selected="${i === fSel}"><b>„${esc(it.wish)}“ als ${it.k === 'Krypto' ? 'Krypto' : 'Aktie/ETF'} vormerken</b><span>Nicht im Verzeichnis. Der Abendlauf lädt und bewertet den Wert, wenn es ihn bei ${it.k === 'Krypto' ? 'Binance' : 'Yahoo Finance'} gibt.</span></button>`;
+    const a = it.a, n = T.d.per[a.s] ? nowOf(a.s, 'd').now : null, m = mine(a.s);
+    return `<button type="button" role="option" class="fr" data-i="${i}" aria-selected="${i === fSel}"><b>${esc(disp(a))}</b> <span class="fn">${esc(a.n)}</span><span>${CLS[a.k] || a.k} · ${m ? 'in deinen Werten' : a.uni ? 'Suchverzeichnis' : 'gelöscht, wieder aufnehmbar'}${n ? ` · <i class="tag ${n.d}">${n.d}</i>` : ''}</span></button>`;
+  }).join('') : '') + (U ? '' : `<div class="fr mut small">${uLoading ? 'Suchverzeichnis wird geladen …' : 'Suchverzeichnis nicht verfügbar.'}</div>`);
+  box.hidden = false; $('#find').setAttribute('aria-expanded', 'true');
+}
+async function pickFind(i) {
+  const it = fItems[i]; if (!it) return;
+  $('#find').value = ''; $('#findRes').hidden = true; $('#find').setAttribute('aria-expanded', 'false'); $('#find').blur(); srchOpen(false);
+  if (it.wish) { if (!watched(it.wish)) { const w = { s: it.wish, k: it.k, n: it.wish, t: Date.now() }; S.watch.push(w); dbSet(w); save(); } toast(`${it.wish} ist vorgemerkt. Der Abendlauf um 22:40 Uhr lädt und bewertet ihn.`); S.depV = 'werte'; location.hash = 'depot'; if (route === 'depot') renderDepot(); return; }
+  const a = it.a;
+  if (!T.d.per[a.s]) { XA[a.s] = a; rebuild(); }
+  if (S.tf === 'h' && !T.h?.per[a.s]) await setTf('d');
+  select(a.s, false); fillPick(); location.hash = 'chart'; if (route === 'chart') renderChart();
+}
+$('#find').addEventListener('focus', () => { if (!U) loadU().then(() => { if (document.activeElement === $('#find')) renderFind(); }, () => renderFind()); });
+$('#find').addEventListener('input', () => { fSel = -1; renderFind(); });
+function srchOpen(v) { $('#hdr').classList.toggle('so', v); $('#findBtn').setAttribute('aria-expanded', String(v)); if (v) $('#find').focus(); }
+$('#findBtn').addEventListener('click', () => srchOpen(!$('#hdr').classList.contains('so')));
+$('#find').addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); fSel = Math.max(0, Math.min(fItems.length - 1, fSel + (e.key === 'ArrowDown' ? 1 : -1))); renderFind(); }
+  else if (e.key === 'Enter') { e.preventDefault(); pickFind(fSel < 0 ? 0 : fSel); }
+  else if (e.key === 'Escape') { $('#find').value = ''; renderFind(); srchOpen(false); }
+});
+$('#findRes').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) pickFind(+b.dataset.i); });
+document.addEventListener('click', e => { if (!e.target.closest('#srch') && !e.target.closest('#findBtn')) { if (!$('#find').value) srchOpen(false); $('#findRes').hidden = true; $('#find').setAttribute('aria-expanded', 'false'); } });
+
+/* ---------- Aktualisieren ---------- */
+$('#reload').addEventListener('click', async () => {
+  const b = $('#reload'); if (b.disabled) return; b.disabled = true; b.classList.add('spin');
+  try {
+    const old = D.generated, nd = await loadJson('d.json', 'Lade neuesten Datenstand', { cache: 'no-store' });
+    const hadH = !!T.h; D = nd; syncSets(); T.h = null; hLoading = null;
+    if (U) { U = null; uLoading = null; Object.keys(XA).forEach(k => delete XA[k]); try { await loadU(); } catch (e) { } }
+    await attachWatched(); Object.keys(XA).forEach(k => { const f = U?.assets.find(a => a.s === k); if (f) XA[k] = f; });
+    rebuild(); if (hadH || S.tf === 'h') { try { await loadH(); if (S.tf === 'h') T.h = Desk.prepare(D.assets, 'h'); } catch (e) { S.tf = 'd'; } }
+    if (!P(S.sym)) S.sym = ranked()[0].p.a.s;
+    subline(); fillPick(); played = ''; render();
+    const st = new Date(D.generated * 1000).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    toast(D.generated > old ? `Neuer Datenstand vom ${st} Uhr geladen.` : `Schon aktuell: Stand ${st} Uhr. Neue Kurse kommen mit dem Abendlauf um 22:40 Uhr.`);
+  } catch (e) { toast('Aktualisieren hat nicht geklappt. Bitte später noch einmal.'); subline(); }
+  b.disabled = false; b.classList.remove('spin');
+});
+
+/* ---------- Mehr-Blatt (Handy) ---------- */
+function moreOpen(v) { $('#moreSheet').hidden = !v; $('#moreBtn').setAttribute('aria-expanded', String(v)); }
+$('#moreBtn').addEventListener('click', () => moreOpen($('#moreSheet').hidden));
+$('#moreSheet').addEventListener('click', e => { if (e.target.closest('a') || e.target.id === 'moreSheet') moreOpen(false); });
+addEventListener('keydown', e => { if (e.key === 'Escape') moreOpen(false); });
+
+/* ---------- Depot ---------- */
+let depEdit = null;
+const fxNow = () => D.eurusd[D.eurusd.length - 1][1];
+const toCur = (v, from, t) => Desk.conv(v, from, S.cur, D.eurusd, t ?? D.eurusd[D.eurusd.length - 1][0]);
+function depRows() {
+  return Object.entries(S.pos).filter(([, q]) => q && q.qty > 0).map(([s, q]) => {
+    const p = T.d.per[s]; if (!p) return { s, q, miss: true };
+    const a = p.a, b = a.d, c = b[b.length - 1][4], c1 = b[b.length - 2]?.[4] ?? c, h = holdOf(s), cur = a.s === '^GDAXI' ? 'EUR' : a.cur;
+    const tb = b[h.pos.i0][0], val = toCur(q.qty * c, cur), cost = toCur(q.qty * h.pos.px, cur, tb), day = toCur(q.qty * (c - c1), cur);
+    return { s, q, a, h, c, val, cost, day, gain: val - cost };
+  });
+}
+function renderDepot() {
+  [...$('#depSeg').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.depV));
+  $('#depBestand').hidden = S.depV !== 'bestand'; $('#depWerte').hidden = S.depV !== 'werte';
+  if (S.depV === 'werte') return renderWerte();
+  const R = depRows(), ok = R.filter(r => !r.miss), V = ok.reduce((s, r) => s + r.val, 0), C = ok.reduce((s, r) => s + r.cost, 0), Dd = ok.reduce((s, r) => s + r.day, 0);
+  const sell = ok.filter(r => r.h.adv.act !== 'halten').length;
+  $('#depTitle').textContent = R.length ? `Mein Depot: ${money(V)}` : 'Mein Depot';
+  $('#depKpi').innerHTML = R.length ? `<div class="k"><span>Depotwert</span><b>${money(V)}</b><em>${ok.length} Position${ok.length === 1 ? '' : 'en'}</em></div><div class="k"><span>Gewinn / Verlust</span><b class="${sgn(V - C)}">${money(V - C)}</b><em class="${sgn(V - C)}">${pct(C ? V / C - 1 : 0)} auf ${money(C)} Einsatz</em></div><div class="k"><span>Seit gestern</span><b class="${sgn(Dd)}">${money(Dd)}</b><em>letzte Kerze</em></div><div class="k"><span>Berater rät</span><b style="color:${sell ? 'var(--no)' : 'var(--buy)'}">${sell ? sell + '× handeln' : 'alles halten'}</b><em>${sell ? 'verkaufen oder teilweise verkaufen' : 'keine Verkaufssignale'}</em></div>` : '';
+  $('#depList').innerHTML = R.length ? R.map(r => {
+    if (r.miss) return `<div class="prow2"><span class="t"><b>${esc(r.s)}</b><span class="mut small">noch keine Kursdaten</span><button type="button" class="chip sm" data-del="${esc(r.s)}" style="margin-left:auto">Entfernen</button></span><span class="w">${nf(r.q.qty, r.q.qty % 1 ? 2 : 0)} Stück. Kommt mit dem nächsten Abendlauf.</span></div>`;
+    const { a, h, q } = r, w = V ? r.val / V : 0, cur = a.s === '^GDAXI' ? 'Pkt.' : sy(a.cur);
+    return `<div class="prow2 dep"><span class="t"><b>${esc(disp(a))}</b> <span class="mut small">${esc(a.n)}</span><span class="num" style="margin-left:auto">${money(r.val)}</span></span>
+      <span class="w">${nf(q.qty, q.qty % 1 ? 2 : 0)} × ${fp(r.c)} ${cur} · gekauft ${new Date(a.d[h.pos.i0][0] * 1000).toLocaleDateString('de-DE')} zu ${fp(h.pos.px)} ${cur} · <b class="${sgn(r.gain)}">${money(r.gain)} (${pct(r.cost ? r.val / r.cost - 1 : 0)})</b></span>
+      <span class="wbar" aria-hidden="true"><i style="width:${(w * 100).toFixed(1)}%"></i></span>
+      <span class="pv">${av('OWNER', 20)}<span class="small">Besitzer (du): <b style="color:${ACTC[h.owner.act]}">${h.owner.act}</b></span>${av('ADVISOR', 20)}<span class="small">Berater: <b style="color:${ACTC[h.adv.act]}">${h.adv.act}</b>${h.adv.act === 'verkaufen' ? '' : ` · Stopp ${fp(h.adv.stop)}`}</span><span class="tag ${nowOf(a.s, 'd').now?.d || 'warten'}">Desk: ${nowOf(a.s, 'd').now?.d || '–'}</span></span>
+      <span class="pv"><button type="button" class="chip sm" data-open="${esc(a.s)}">Im Chart</button><button type="button" class="chip sm" data-edit="${esc(a.s)}">Bearbeiten</button><button type="button" class="chip sm" data-del="${esc(a.s)}">Entfernen</button></span></div>`;
+  }).join('') : '<div class="empty"><b>Noch keine Positionen.</b><span>Trag unten ein, was du besitzt. Dann urteilt der Besitzer-Agent mit deinen echten Zahlen, und der Berater prüft jede Position.</span></div>';
+  fillDepForm();
+}
+function fillDepForm() {
+  const as = Object.values(T.d.per).map(p => p.a).filter(a => mine(a.s) || S.pos[a.s]?.qty > 0).sort((x, y) => disp(x).localeCompare(disp(y)));
+  const sel = $('#dSym'), keep = depEdit || sel.value || S.sym;
+  sel.innerHTML = Object.keys(CLS).map(k => { const L = as.filter(a => a.k === k); return L.length ? `<optgroup label="${CLS[k]}">${L.map(a => `<option value="${esc(a.s)}">${esc(disp(a))} · ${esc(a.n)}</option>`).join('')}</optgroup>` : ''; }).join('');
+  if (as.some(a => a.s === keep)) sel.value = keep;
+  sel.disabled = !!depEdit; $('#depFormT').textContent = depEdit ? `${disp(T.d.per[depEdit].a)} bearbeiten` : 'Position hinzufügen'; $('#dCancel').hidden = !depEdit; $('#dSave').textContent = depEdit ? 'Änderung speichern' : 'Hinzufügen';
+  const a = T.d.per[sel.value]?.a; if (a) { $('#dPxL').textContent = `Kaufkurs in ${a.s === '^GDAXI' ? 'Punkten' : sy(a.cur)}`; $('#dDate').max = iso(a.d[a.d.length - 1][0]); }
+}
+$('#dSym').addEventListener('change', fillDepForm);
+$('#depForm').addEventListener('submit', e => {
+  e.preventDefault(); const s = $('#dSym').value, p = T.d.per[s]; if (!p) return;
+  const qty = parseFloat($('#dQty').value), px = parseFloat($('#dPx').value), date = $('#dDate').value;
+  if (!(qty > 0)) { toast('Bitte eine Stückzahl größer als 0 eingeben.'); $('#dQty').focus(); return; }
+  const q = { qty, date: date || iso(p.a.d[p.a.d.length - 1][0]) }; if (px > 0) q.px = px;
+  S.pos[s] = q; if (!mine(s)) addMine(p.a); clearHold(s); depEdit = null; $('#depForm').reset(); played = ''; save(); renderDepot(); toast(`${disp(p.a)} ist im Depot gespeichert.`);
+});
+$('#dCancel').addEventListener('click', () => { depEdit = null; $('#depForm').reset(); fillDepForm(); });
+$('#p-depot').addEventListener('click', e => {
+  const sg = e.target.closest('#depSeg [data-v]'); if (sg) { S.depV = sg.dataset.v; save(); renderDepot(); return; }
+  const op = e.target.closest('[data-open]'); if (op) { select(op.dataset.open, false); location.hash = 'chart'; return; }
+  const ed = e.target.closest('[data-edit]'); if (ed) { const s = ed.dataset.edit, q = S.pos[s]; depEdit = s; fillDepForm(); $('#dQty').value = q.qty; $('#dPx').value = q.px ?? ''; $('#dDate').value = q.date || ''; $('#depForm').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  const dl = e.target.closest('[data-del]'); if (dl) { if (dl.dataset.sure) { delete S.pos[dl.dataset.del]; clearHold(dl.dataset.del); played = ''; save(); renderDepot(); } else { dl.dataset.sure = '1'; dl.textContent = 'Wirklich entfernen?'; dl.classList.add('warnb'); } return; }
+  const mv = e.target.closest('[data-mv]'); if (mv) { moveOrd(mv.dataset.s, +mv.dataset.mv); return; }
+  const rm = e.target.closest('[data-rm]'); if (rm) { const s = rm.dataset.rm; if (rm.dataset.sure) { removeMine(s); fillPick(); renderWerte(); toast(`${s.replace(/\.DE$/, '')} gelöscht. Unten unter „Gelöscht“ kannst du ihn zurückholen.`); } else { rm.dataset.sure = '1'; rm.textContent = 'Löschen?'; rm.classList.add('warnb'); } return; }
+  const un = e.target.closest('[data-un]'); if (un) { S.hide = S.hide.filter(x => x !== un.dataset.un); const da = D.assets.find(a => a.s === un.dataset.un); if (da?.watch && !watched(da.s)) { const w = { s: da.s, k: da.k, n: da.n, t: Date.now() }; S.watch.push(w); dbSet(w); } save(); fillPick(); renderWerte(); return; }
+  const o = e.target.closest('#ordTools [data-o]'); if (o) { sortOrd(o.dataset.o); return; }
+});
+$('#bkMake').addEventListener('click', () => { const t = JSON.stringify({ app: 'trading-desk', v: 1, pos: S.pos, watch: S.watch, hide: S.hide, order: S.order }); $('#bkOut').value = t; $('#bkOut').hidden = false; $('#bkCopy').hidden = false; $('#bkOut').select(); });
+$('#bkCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('#bkOut').value); $('#bkMsg').textContent = 'Kopiert.'; } catch (e) { $('#bkOut').select(); $('#bkMsg').textContent = 'Bitte markierten Text selbst kopieren.'; } });
+$('#bkLoad').addEventListener('click', async () => {
+  let j; try { j = JSON.parse($('#bkIn').value); } catch (e) { $('#bkMsg').textContent = 'Das ist keine gültige Sicherung.'; return; }
+  if (!j || j.app !== 'trading-desk' || typeof j.pos !== 'object') { $('#bkMsg').textContent = 'Das ist keine Sicherung des Trading Desks.'; return; }
+  const pos = {}; for (const [s, q] of Object.entries(j.pos || {})) if (q && typeof q === 'object') pos[String(s).slice(0, 16)] = { qty: +q.qty || undefined, px: +q.px || undefined, date: /^\d{4}-\d{2}-\d{2}$/.test(q.date) ? q.date : undefined };
+  S.pos = pos; S.hide = (j.hide || []).filter(x => typeof x === 'string'); S.order = (j.order || []).filter(x => typeof x === 'string');
+  S.watch = (j.watch || []).filter(w => w && typeof w.s === 'string' && CLS[w.k]).map(w => ({ s: w.s.slice(0, 16), k: w.k, n: String(w.n || w.s).slice(0, 60), t: w.t })); S.watch.forEach(dbSet);
+  save(); await attachWatched(); rebuild(); fillPick(); $('#bkIn').value = ''; $('#bkMsg').textContent = 'Wiederhergestellt.'; renderDepot();
+});
+
+/* ---------- Meine Werte: Reihenfolge und Löschen ---------- */
+function myOrder() { return Object.values(T.d.per).map(p => p.a).filter(a => mine(a.s)).sort((x, y) => ordOf(x.s) - ordOf(y.s)); }
+function moveOrd(s, d) { const L = myOrder().map(a => a.s), i = L.indexOf(s), j = i + d; if (i < 0 || j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; S.order = L; save(); fillPick(); renderWerte(); requestAnimationFrame(() => document.querySelector(`[data-mv="${d}"][data-s="${CSS.escape(s)}"]`)?.focus()); }
+function sortOrd(k) {
+  const L = myOrder(), dv = { kaufen: 0, warten: 1, lassen: 2 };
+  if (k === 'reset') S.order = []; else S.order = L.slice().sort(k === 'az' ? (x, y) => disp(x).localeCompare(disp(y)) : k === 'cls' ? (x, y) => Object.keys(CLS).indexOf(x.k) - Object.keys(CLS).indexOf(y.k) || ordOf(x.s) - ordOf(y.s) : (x, y) => (dv[nowOf(x.s, 'd').now?.d] ?? 3) - (dv[nowOf(y.s, 'd').now?.d] ?? 3) || (nowOf(y.s, 'd').now?.score ?? -9) - (nowOf(x.s, 'd').now?.score ?? -9)).map(a => a.s);
+  save(); fillPick(); renderWerte();
+}
+function renderWerte() {
+  const L = myOrder(), pend = S.watch.filter(w => !T.d.per[w.s] && !S.hide.includes(w.s));
+  $('#depTitle').textContent = `Meine Werte: ${L.length}`;
+  $('#ordList').innerHTML = L.map((a, i) => { const n = nowOf(a.s, 'd').now; return `<div class="orow"><span class="oi">${i + 1}</span><span class="on"><b>${esc(disp(a))}</b> <span class="mut small">${esc(a.n)} · ${CLS[a.k]}${watched(a.s) ? ' · Watchlist' : ''}</span></span>${n ? `<span class="tag ${n.d}">${n.d}</span>` : ''}<span class="oa"><button type="button" class="ib" data-mv="-1" data-s="${esc(a.s)}" aria-label="${esc(disp(a))} nach oben" ${i ? '' : 'disabled'}>↑</button><button type="button" class="ib" data-mv="1" data-s="${esc(a.s)}" aria-label="${esc(disp(a))} nach unten" ${i < L.length - 1 ? '' : 'disabled'}>↓</button><button type="button" class="chip sm" data-rm="${esc(a.s)}">Löschen</button></span></div>`; }).join('')
+    + pend.map(w => `<div class="orow"><span class="oi">·</span><span class="on"><b>${esc(w.s.replace(/\.DE$/, ''))}</b> <span class="mut small">${CLS[w.k]} · wartet auf den Abendlauf</span></span><span class="oa"><button type="button" class="chip sm" data-rm="${esc(w.s)}">Löschen</button></span></div>`).join('');
+  const H = S.hide.map(s => D.assets.find(a => a.s === s)).filter(Boolean);
+  $('#hidBox').hidden = !H.length; $('#hidSum').textContent = `Gelöscht (${H.length})`;
+  $('#hidList').innerHTML = H.map(a => `<div class="orow"><span class="on"><b>${esc(disp(a))}</b> <span class="mut small">${esc(a.n)}</span></span><span class="oa"><button type="button" class="chip sm" data-un="${esc(a.s)}">Zurückholen</button></span></div>`).join('');
+}
+
 /* ---------- Desktop-App ----------
    Im Browser/Claude-Fenster: Knopf zum Installieren bzw. Öffnen.
    Im eigenen App-Fenster: Icon, Fenstergröße, Menü mit Tastenkürzeln und Dock-Zähler „kaufen“. */
@@ -1000,15 +1528,19 @@ async function desktopApp() {
   }
   dk.app.dock.setIcon(appIcon()).catch(e => console.error(e));
   dk.window.setOptions({ width: 1320, height: 880, minWidth: 380, minHeight: 560 }).catch(e => console.error(e));
-  const NAMES = { heute: 'Übersicht', chart: 'Chart', chat: 'Chat', board: 'Board', quellen: 'Quellen', sim: 'Simulation' };
+  const NAMES = { heute: 'Übersicht', chart: 'Chart', prognose: 'Prognose', depot: 'Depot', chat: 'Chat', board: 'Board', quellen: 'Quellen', sim: 'Simulation' };
   dk.Menu.setApplicationMenu([
     { role: 'editMenu' },
-    { label: 'Ansicht', submenu: [...TABS.map((t, i) => ({ label: NAMES[t] || t, accelerator: 'CmdOrCtrl+' + (i + 1), click: () => { location.hash = t; } })), { type: 'separator' }, { label: 'Tageskerzen', accelerator: 'CmdOrCtrl+D', click: () => setTf('d') }, { label: 'Stundenkerzen', accelerator: 'CmdOrCtrl+H', click: () => setTf('h') }, { type: 'separator' }, { label: 'Neu laden', accelerator: 'CmdOrCtrl+R', click: () => location.reload() }] }
+    { label: 'Ansicht', submenu: [...TABS.map((t, i) => ({ label: NAMES[t] || t, accelerator: 'CmdOrCtrl+' + (i + 1), click: () => { location.hash = t; } })),  { type: 'separator' }, { label: 'Neu laden', accelerator: 'CmdOrCtrl+R', click: () => location.reload() }] }
   ]).catch(e => console.error(e));
   try { const n = D ? D.assets.filter(a => P(a.s) && nowOf(a.s, 'd').now?.d === 'kaufen').length : 0; dk.app.dock.setBadge(n ? String(n) : '').catch(() => { }); } catch (e) { }
 }
 boot().finally(desktopApp);
 }
+(function(){const isTxt=e=>e&&(e.tagName==='TEXTAREA'||(e.tagName==='INPUT'&&!/^(checkbox|radio|button|submit|range|color|file)$/.test(e.type))||e.isContentEditable);
+document.addEventListener('focusin',e=>{if(isTxt(e.target))document.body.classList.add('kb');});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(!isTxt(document.activeElement))document.body.classList.remove('kb');},50));
+document.getElementById('send')?.addEventListener('submit',()=>setTimeout(()=>{const i=document.getElementById('say');if(document.activeElement===i)i.scrollIntoView({block:'nearest'});},60));})();
 </script>
 </body>
 </html>

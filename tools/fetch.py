@@ -1,6 +1,8 @@
 """Trading Desk – Datenabruf.
 Schreibt <out>/d.json (Tageskerzen, News, Kursprüfung, Reddit) und <out>/h.json (Stundenkerzen).
-Aufruf: python3 -I fetch.py <out-dir> [reddit.json] [forecast.json]
+Aufruf: python3 -I fetch.py <out-dir> [reddit.json] [forecast.json] [watch.json]
+watch.json: {"syms":[{"s":"AMD","k":"US-Aktie","n":"AMD"}, ...]} = Watchlist aus dem Dashboard, wird wie die festen Werte voll geladen.
+Zusätzlich <out>/u.json: Suchverzeichnis (rund 350 bekannte Werte, nur Tageskerzen eines Jahres).
 Quellen: Binance (Krypto), Yahoo Finance (Aktien, ETFs, News, Analysten-Schlagzeilen, zweiter Handelsplatz),
 optional Reddit-JSON und Analysten-Konsens-JSON (forecast.json, per Websuche gepflegt).
 """
@@ -41,6 +43,16 @@ def binance(sym, interval, limit):
     now_ms = time.time() * 1000  # nur abgeschlossene Kerzen (Schlusszeit r[6] liegt in der Vergangenheit)
     return [[int(r[0] / 1000), sig(float(r[1])), sig(float(r[2])), sig(float(r[3])), sig(float(r[4])), sig(float(r[7]), 4)] for r in out if r[6] < now_ms]
 
+def weekly(rows):
+    """Tageskerzen zu Wochenkerzen (Woche ab Montag 00:00 UTC)."""
+    out = []
+    for r in rows:
+        wk = (r[0] // 86400 + 3) // 7
+        if out and out[-1][6] == wk:
+            w = out[-1]; w[2] = max(w[2], r[2]); w[3] = min(w[3], r[3]); w[4] = r[4]; w[5] = sig((w[5] or 0) + (r[5] or 0), 4)
+        else: out.append([r[0], r[1], r[2], r[3], r[4], r[5], wk])
+    return [w[:6] for w in out]
+
 def yahoo(sym, rng, interval):
     j = get(f"{Y}/v8/finance/chart/{urllib.parse.quote(sym)}?range={rng}&interval={interval}")
     try:
@@ -53,6 +65,33 @@ def yahoo(sym, rng, interval):
         if None in (o, h, l, c): continue
         out.append([t, sig(o), sig(h), sig(l), sig(c), sig((v or 0) * c, 4)])
     return out, r.get("meta", {})
+
+# ---------- Suchverzeichnis: bekannte Werte, die nur bei einer Suche gebraucht werden ----------
+UNI_CRYPTO = "BCH XLM HBAR UNI APT ICP ETC FIL ATOM ARB OP INJ AAVE RENDER TAO WLD SEI TIA FET ALGO VET STX IMX GRT ENA ONDO PEPE SHIB BONK TRUMP JUP PENDLE CRV LDO MKR SAND MANA AXS EGLD THETA".split()
+CNAME = {"BCH": "Bitcoin Cash", "XLM": "Stellar", "HBAR": "Hedera", "UNI": "Uniswap", "APT": "Aptos", "ICP": "Internet Computer", "ETC": "Ethereum Classic", "FIL": "Filecoin", "ATOM": "Cosmos", "ARB": "Arbitrum", "OP": "Optimism", "INJ": "Injective", "AAVE": "Aave", "RENDER": "Render", "TAO": "Bittensor", "WLD": "Worldcoin", "SEI": "Sei", "TIA": "Celestia", "FET": "Artificial Superintelligence Alliance", "ALGO": "Algorand", "VET": "VeChain", "STX": "Stacks", "IMX": "Immutable", "GRT": "The Graph", "ENA": "Ethena", "ONDO": "Ondo", "PEPE": "Pepe", "SHIB": "Shiba Inu", "BONK": "Bonk", "TRUMP": "Official Trump", "JUP": "Jupiter", "PENDLE": "Pendle", "CRV": "Curve DAO", "LDO": "Lido DAO", "MKR": "Maker", "SAND": "The Sandbox", "MANA": "Decentraland", "AXS": "Axie Infinity", "EGLD": "MultiversX", "THETA": "Theta Network"}
+UNI_US = """ADBE ABNB ADI ADP AMAT AMGN ASML AZN BIIB BKNG BKR CDNS CEG CHTR CMCSA CPRT CRWD CSCO CSGP CSX CTAS CTSH DASH DDOG DXCM EA EXC FANG FAST FTNT GEHC GFS GILD HON IDXX ISRG KDP KHC KLAC LIN LRCX MAR MCHP MDB MDLZ MELI MNST MRVL NXPI ODFL ON ORLY PAYX PCAR PDD PEP PYPL QCOM REGN ROP ROST SBUX SNPS TEAM TMUS TTD TTWO TXN VRSK VRTX WBD WDAY XEL ZS
+ABBV ABT ACN AIG AMT AXP BAC BK BLK BMY BRK-B C CAT CB CI CL COP CVS CVX DE DHR DUK ELV EMR F FDX GD GE GM GS HD IBM JNJ KMI LMT LOW MCD MDT MET MMM MO MRK MS NEE NKE NOW PFE PG PGR PLD PM RTX SCHW SO SPGI T TGT TJX TMO UNP UPS USB VZ WFC
+SNOW NET RDDT RBLX DKNG AFRM U PINS SNAP LYFT ROKU ZM DOCU OKTA TWLO ETSY CHWY W SPOT SE NU BABA JD BIDU TSM SONY TM NVO SHEL BP RIVN LCID NIO XPEV LI F GRAB CVNA APP TOST DUOL ASTS OKLO SMR VST NRG CCJ ACHR JOBY QBTS RGTI MARA RIOT CLSK HUT IREN CORZ BITF GLXY CRCL BMNR BLK KKR APO BX""".split()
+UNI_DE = """ADS.DE BEI.DE BNR.DE CBK.DE CON.DE 1COV.DE DB1.DE DTG.DE EOAN.DE FRE.DE FME.DE HNR1.DE HEI.DE HEN3.DE MRK.DE MTX.DE P911.DE PAH3.DE QIA.DE RWE.DE SHL.DE SY1.DE VNA.DE ZAL.DE G1A.DE
+AIXA.DE AFX.DE BC8.DE COK.DE DWNI.DE EVK.DE EVT.DE FRA.DE FPE3.DE GXI.DE HAG.DE HFG.DE HOT.DE JEN.DE KGX.DE LEG.DE LHA.DE NEM.DE NDA.DE PUM.DE R3NK.DE RAA.DE RHK.DE SAX.DE SDF.DE SMHN.DE SRT3.DE TAG.DE TKA.DE TLX.DE TMV.DE UTDI.DE WAF.DE 8TRA.DE HLAG.DE IOS.DE S92.DE NA9.DE ELG.DE SIX2.DE""".split()
+UNI_ETF = "VOO VTI IWM DIA EEM VGK EWG EWJ TLT IEF SLV USO ARKK SMH XLK XLE XLF XLV XLI VNQ IBIT ETHA TQQQ SQQQ URA LIT ICLN".split()
+
+def universe(skip):
+    items = [(s, "Krypto") for s in UNI_CRYPTO] + [(s, "US-Aktie") for s in UNI_US] + [(s, "DE-Aktie") for s in UNI_DE] + [(s, "ETF") for s in UNI_ETF]
+    seen, todo = set(skip), []
+    for s, k in items:
+        if s not in seen: seen.add(s); todo.append((s, k))
+    def one(x):
+        s, k = x
+        if k == "Krypto":
+            d = binance(s, "1d", 400); n, cur = CNAME.get(s, s), "USD"
+        else:
+            d, m = yahoo(s, "1y", "1d"); n = m.get("shortName") or m.get("longName") or s; cur = m.get("currency", "USD")
+        d = [[r[0], sig(r[1], 5), sig(r[2], 5), sig(r[3], 5), sig(r[4], 5), sig(r[5], 3)] for r in d[-260:]]
+        return {"s": s, "n": n, "k": k, "cur": cur, "d": d}
+    with ThreadPoolExecutor(6) as ex:
+        res = list(ex.map(one, todo))
+    return [a for a in res if len(a["d"]) >= 60 and a["cur"] in ("USD", "EUR")]
 
 # ---------- Nachrichten ----------
 STOP = set("""the and for with from that this into over after about their will have has are was were more than what when which while your stock stocks shares share market markets price prices
@@ -268,14 +307,23 @@ def main():
     out_dir = sys.argv[1]; os.makedirs(out_dir, exist_ok=True)
     reddit_file = sys.argv[2] if len(sys.argv) > 2 else None
     fc_file = sys.argv[3] if len(sys.argv) > 3 else None
+    watch_file = sys.argv[4] if len(sys.argv) > 4 else None
     assets = [{"s": s, "n": n, "k": "Krypto", "cur": "USD"} for s, n in CRYPTO] + [{"s": s, "n": n, "k": "US-Aktie"} for s, n in US] + \
              [{"s": s, "n": n, "k": "DE-Aktie"} for s, n in DE] + [{"s": s, "n": n, "k": "ETF"} for s, n in ETF]
+    have = {a["s"] for a in assets}
+    if watch_file and os.path.exists(watch_file):
+        for w in (json.load(open(watch_file)).get("syms") or [])[:40]:
+            s, k = str(w.get("s", "")).upper().strip(), w.get("k")
+            if not re.fullmatch(r"[A-Z0-9^][A-Z0-9.\-=^]{0,14}", s) or s in have or k not in ("Krypto", "US-Aktie", "DE-Aktie", "ETF"): continue
+            have.add(s); assets.append({"s": s, "n": str(w.get("n") or s)[:60], "k": k, "cur": "USD", "watch": True})
     def load(a):
         if a["k"] == "Krypto":
-            a["d"] = binance(a["s"], "1d", 730); a["h"] = binance(a["s"], "1h", 1440)
+            d = binance(a["s"], "1d", 1830); a["h"] = binance(a["s"], "1h", 1440); keep = 730
         else:
-            a["d"], m = yahoo(a["s"], "2y", "1d"); a["h"], _ = yahoo(a["s"], "60d", "1h")
+            d, m = yahoo(a["s"], "5y", "1d"); a["h"], _ = yahoo(a["s"], "60d", "1h"); keep = 504
             a["cur"] = m.get("currency", "USD"); a["ex"] = m.get("fullExchangeName", "")
+            if a.get("watch") and (m.get("shortName") or m.get("longName")): a["n"] = m.get("shortName") or m.get("longName")
+        a["w"] = [[r[0], sig(r[1], 5), sig(r[2], 5), sig(r[3], 5), sig(r[4], 5), sig(r[5], 3)] for r in weekly(d)]; a["d"] = d[-keep:]
         a["news"] = news(a["s"], a["n"], a["k"])
         a["fc"] = analyst(a["s"], a["n"], a["k"], a["d"][-1][4] if a["d"] else None)
         print(a["s"], len(a["d"]), len(a["h"]), len(a["news"]), file=sys.stderr)
@@ -296,10 +344,12 @@ def main():
     gen = int(time.time())
     cons = json.load(open(fc_file)) if fc_file and os.path.exists(fc_file) else None
     daily = {"generated": gen, "eurusd": [[r[0], r[4]] for r in fx], "reddit": rd, "cons": cons,
-             "assets": [{k: a[k] for k in ("s", "n", "k", "cur", "d", "news", "ver", "fc")} for a in assets]}
+             "assets": [dict({k: a[k] for k in ("s", "n", "k", "cur", "d", "w", "news", "ver", "fc")}, **({"watch": True} if a.get("watch") else {})) for a in assets]}
     hourly = {"generated": gen, "assets": [{"s": a["s"], "h": a["h"]} for a in assets]}
     json.dump(daily, open(os.path.join(out_dir, "d.json"), "w"), separators=(",", ":"), ensure_ascii=False)
     json.dump(hourly, open(os.path.join(out_dir, "h.json"), "w"), separators=(",", ":"))
-    print("ok", len(assets), "assets", file=sys.stderr)
+    uni = universe(have)
+    json.dump({"generated": gen, "assets": uni}, open(os.path.join(out_dir, "u.json"), "w"), separators=(",", ":"), ensure_ascii=False)
+    print("ok", len(assets), "assets", len(uni), "universe", file=sys.stderr)
 
 main()
