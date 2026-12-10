@@ -2,31 +2,32 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <title>Trading Desk</title>
 <meta name="claude:search" content="Ein Trading-Desk mit acht KI-Agenten (Scanner, News, Trader, Skeptiker, Risiko, Exit, Prognose, Prognose-Skeptiker) plus Besitzer und Berater, die über halten oder verkaufen entscheiden, die in einem Gruppenchat über Krypto, US- und DAX-Aktien und ETFs diskutieren und kaufen, warten oder lassen abstimmen. Der Skeptiker prüft Kurse, Nachrichten und Reddit-Trends doppelt, der Prognose-Skeptiker prüft Analysten-Kursziele und Prognosen doppelt. Reiter für eine tägliche Übersicht nach kaufen, warten und nicht kaufen, Chart mit Kennzahlen, Chat, Analyse-Board, Quellen und eine Simulation, die mit frei wählbarem Betrag nachrechnet, was aus dem Geld geworden wäre. Heller Look mit Pixel-Robotern, ähnlich einem Backtester oder Paper-Trading-Tool.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
 <style>
 /* VOICE work: a money tool, calm and exact, with the six agents as its only characters
    IDEA the trading desk from the video, organised like a trading app: tabs for chart, chat, board, sources, simulation
    PICTURE the selected chart with entry, stop, target and the six-vote decision card beside it
-   COLOUR white ground, near-black ink; each agent keeps its colour; teal buy, amber wait, red pass
-   TYPE Geist for everything, Geist Mono only for prices and tickers
-   LAYOUT header, sticky asset strip with tabs, one panel at a time; phone: tabs scroll sideways, panels stack */
+   COLOUR system grouped grey ground, white cards (black/graphite in dark mode); each agent keeps its colour; teal buy, amber wait, red pass
+   TYPE the phone's system font everywhere, tabular figures for prices
+   LAYOUT like a native phone app: large title, grouped cards, bottom tab bar on phones,
+          agent opinion as bottom sheet; desktop keeps the tabs on top as a segmented control */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1012);--ink:light-dark(#15171a,#ececee);--mut:light-dark(#62666d,#9a9ea6);--pan:light-dark(#f5f5f2,#17181b);--pan2:light-dark(#ffffff,#1d1e22);--line:light-dark(#e2e2dc,#2b2c31);--buy:#13a37f;--wait:#c99a14;--no:#d4553f;--up:light-dark(#139a6a,#2fbf86);--dn:light-dark(#d4553f,#e36c57);--acc:light-dark(#2f6fe4,#6b9bff);--sk:#7a4fe0}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 [hidden]{display:none!important}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip}
 .wrap{max-width:1320px;margin:0 auto;padding-inline:max(4vw,16px)}
 h1,h2,h3{letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}
 h1{font-size:clamp(28px,3.6vw,40px);font-weight:700}
 h2{font-size:clamp(22px,2.6vw,30px);font-weight:650}
 h3{font-size:18px;font-weight:650}
-.num{font-family:"Geist Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums;white-space:nowrap}
 .mut{color:var(--mut)}.small{font-size:14px}
 a{color:var(--acc)}
 button,select,input{font:inherit;color:inherit}
@@ -39,7 +40,7 @@ header.wrap{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;justi
 .ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;padding:3px;background:var(--pan)}
 .seg button{border:0;background:none;padding:8px 13px;border-radius:9px;min-height:40px;font-size:15px;color:var(--mut)}
-.appbtn{border:1px solid var(--line);background:var(--pan);color:var(--ink);border-radius:12px;padding:0 14px;min-height:46px;font:600 15px Geist,system-ui,sans-serif;display:inline-flex;align-items:center;gap:8px;cursor:pointer}.appbtn:hover{background:var(--pan2)}.appbtn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}.appbtn svg{flex:none}
+.appbtn{border:1px solid var(--line);background:var(--pan);color:var(--ink);border-radius:12px;padding:0 14px;min-height:46px;font:600 15px var(--sans);display:inline-flex;align-items:center;gap:8px;cursor:pointer}.appbtn:hover{background:var(--pan2)}.appbtn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}.appbtn svg{flex:none}
 .seg button[aria-pressed=true]{background:var(--pan2);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgb(0 0 0/.12)}
 select,input[type=number],input[type=date],input[type=text],input[type=search]{border:1px solid var(--line);background:var(--pan2);border-radius:10px;padding:9px 12px;min-height:44px;font-size:16px}
 .bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
@@ -57,7 +58,7 @@ main{padding-block:20px 48px}
 .pad{padding:18px}
 .fig{position:relative;min-height:360px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
-svg text{font:12px "Geist Mono",monospace;fill:var(--mut)}
+svg text{font:12px var(--num);fill:var(--mut)}
 .legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mut);margin-top:10px}
 .legend i{display:inline-block;width:14px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
 .decide{background:#17181b;color:#f1f1f3;border-radius:18px;padding:16px;display:grid;gap:14px}
@@ -93,7 +94,7 @@ button.vote{font:inherit;color:inherit;cursor:pointer;transition:border-color .1
 .range i{position:absolute;top:-5px;width:4px;height:22px;background:var(--ink);border-radius:2px;transform:translateX(-2px)}
 .kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:8px}
 .k{background:var(--pan2);border:1px solid var(--line);border-radius:12px;padding:9px 11px}
-.k span{display:block;font-size:13px;color:var(--mut)}.k b{font:500 16px "Geist Mono",monospace;white-space:nowrap}.k em{display:block;font-style:normal;font-size:13px;color:var(--mut)}
+.k span{display:block;font-size:13px;color:var(--mut)}.k b{font:500 16px var(--num);white-space:nowrap}.k em{display:block;font-style:normal;font-size:13px;color:var(--mut)}
 .chat{display:flex;flex-direction:column;overflow:hidden;max-width:900px;width:100%;margin:0 auto}
 .chhead{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);background:var(--pan2)}
 .chhead b{font-size:18px}
@@ -101,7 +102,7 @@ button.vote{font:inherit;color:inherit;cursor:pointer;transition:border-color .1
 .msgs{height:min(64vh,680px);overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px;background:var(--pan2)}
 .msg{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;animation:pop .28s ease-out both}
 .msg .who{font-size:13px;font-weight:600;display:flex;gap:8px;align-items:baseline}
-.msg .who time{font:400 12px "Geist Mono",monospace;color:var(--mut)}
+.msg .who time{font:400 12px var(--num);color:var(--mut)}
 .bub{background:var(--pan);border:1px solid var(--line);border-radius:4px 14px 14px 14px;padding:8px 12px;margin-top:3px;font-size:15px;line-height:1.45;overflow-wrap:anywhere;white-space:pre-line}
 .bub.check{border-color:color-mix(in srgb,var(--sk) 45%,var(--line));background:color-mix(in srgb,var(--sk) 7%,var(--pan))}
 .msg.me{grid-template-columns:minmax(0,1fr)}
@@ -153,7 +154,7 @@ td.r,th.r{text-align:right}
 .sumcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
 @media (max-width:900px){.sumcols{grid-template-columns:minmax(0,1fr)}}
 .scol{padding:14px;display:grid;gap:8px;border-top:5px solid}.scol.kaufen{border-top-color:var(--buy)}.scol.warten{border-top-color:var(--wait)}.scol.lassen{border-top-color:var(--no)}
-.scol h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0;font-size:19px}.scol h3 span{font:500 15px "Geist Mono",monospace;color:var(--mut)}
+.scol h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0;font-size:19px}.scol h3 span{font:500 15px var(--num);color:var(--mut)}
 .scol>p{margin:0 0 4px;font-size:13px;color:var(--mut)}
 .sitem{display:grid;gap:3px;text-align:left;background:var(--pan2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;font:inherit;color:inherit;cursor:pointer}
 .sitem:hover,.sitem:focus-visible{border-color:var(--ink)}
@@ -169,20 +170,114 @@ td.r,th.r{text-align:right}
 .field{display:grid;gap:6px}
 .field>label,.field>.lab{font-size:14px;font-weight:600}
 .amt{display:flex;gap:8px}
-.amt input{flex:1;font:600 22px "Geist Mono",monospace;min-height:52px}
+.amt input{flex:1;font:600 22px var(--num);min-height:52px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{border:1px solid var(--line);background:var(--pan2);border-radius:10px;padding:8px 12px;min-height:40px;font-size:15px}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
 .res{padding:18px;display:grid;gap:14px}
-.big{font:600 clamp(38px,6.5vw,64px)/1 "Geist Mono",monospace;letter-spacing:-.03em;white-space:nowrap}
+.big{font:600 clamp(38px,6.5vw,64px)/1 var(--num);letter-spacing:-.03em;white-space:nowrap}
 .delta{font-size:18px;font-weight:500}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px}
 .stat{background:var(--pan2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.stat span{display:block;font-size:13px;color:var(--mut)}.stat b{font:500 18px "Geist Mono",monospace;white-space:nowrap}
+.stat span{display:block;font-size:13px;color:var(--mut)}.stat b{font:500 18px var(--num);white-space:nowrap}
 .note{font-size:13px;color:var(--mut);margin:0}
 summary{cursor:pointer;font-weight:600;padding:8px 0}
 @media (max-width:960px){.two,.sim{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){.fig{min-height:300px}.bar .wrap{gap:4px}.strip b{font-size:17px}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 4px;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);text-align:left;flex:none}.msgs{height:62vh}}
+/* ===== Handy-App-Design: Systemschrift, gruppierte Karten, Reiter unten, Bottom Sheet ===== */
+:root{--sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--num:var(--sans);
+  --bg:light-dark(#f2f2f7,#000000);--pan:light-dark(#ffffff,#1c1c1e);--pan2:light-dark(#f2f2f7,#2c2c2e);--ink:light-dark(#000000,#ffffff);
+  --mut:light-dark(#6c6c70,#98989f);--line:light-dark(#dcdce1,#38383a);--fill:light-dark(rgb(118 118 128/.12),rgb(118 118 128/.24));
+  --acc:light-dark(#007aff,#0a84ff);--bar:light-dark(rgb(249 249 249/.86),rgb(22 22 24/.86));--tabh:0px}
+body{-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;letter-spacing:-.005em}
+.num,.k b,.stat b,.big,.amt input,.scol h3 span,.msg .who time{font-variant-numeric:tabular-nums}
+svg text{font-family:var(--sans);font-variant-numeric:tabular-nums}
+h1{font-size:34px;font-weight:700;letter-spacing:.01em;line-height:1.15}
+h2{font-size:28px;font-weight:700;letter-spacing:.005em}
+h3{font-size:17px;font-weight:600;letter-spacing:-.01em}
+header.wrap{padding-top:calc(env(safe-area-inset-top) + 18px);align-items:flex-end}
+.sub{font-size:15px}
+/* Karten wie gruppierte Listen */
+.card{border:0;border-radius:14px;background:var(--pan)}
+.k,.stat,.cl,.agent,.sitem{border:0;border-radius:12px;background:var(--pan2)}
+.sitem:hover,.sitem:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.hsum{border:0;background:var(--pan);border-radius:14px}
+.scol{border-top:0;position:relative;padding-top:16px}
+.scol::before{content:"";position:absolute;left:14px;right:14px;top:0;height:4px;border-radius:0 0 4px 4px;background:var(--buy)}
+.scol.warten::before{background:var(--wait)}.scol.lassen::before{background:var(--no)}
+.smore{border:0;background:var(--fill);color:var(--acc);font-weight:600}
+/* Segmente, Chips, Felder wie native Bedienelemente */
+.seg{border:0;background:var(--fill);border-radius:9px;padding:2px}
+.seg button{border-radius:7px;min-height:36px;font-size:14px;color:var(--ink);padding:6px 14px}
+.seg button[aria-pressed=true]{background:light-dark(#fff,#636366);box-shadow:0 3px 8px rgb(0 0 0/.12),0 0 0 .5px rgb(0 0 0/.04)}
+select,input[type=number],input[type=date],input[type=text],input[type=search]{border:0;background:var(--fill);border-radius:10px}
+.card select,.card input[type=number],.card input[type=date],.card input[type=text]{background:var(--pan2)}
+.chip,.hint button,.chg button{border:0;background:var(--fill);color:var(--ink);border-radius:99px}
+.chip[aria-pressed=true],.chips button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:transparent}
+.chips button{border:0;background:var(--pan2)}
+.appbtn{border:0;background:var(--fill);color:var(--acc);border-radius:99px;min-height:40px;font-weight:600}.appbtn:hover{background:var(--fill);filter:brightness(.96)}
+.send{border-top:.5px solid var(--line);background:var(--pan)}
+.send input{border-radius:99px;background:var(--pan2)}
+.send button{background:var(--acc);color:#fff;border-radius:99px}
+.chhead{background:var(--pan);border-bottom:.5px solid var(--line)}
+.msgs,.hint{background:var(--pan)}
+.bub{border:0;background:var(--pan2);border-radius:6px 18px 18px 18px}
+.msg.me .bub{border-radius:18px 6px 18px 18px}
+.bub.check{border:0;background:color-mix(in srgb,var(--sk) 14%,var(--pan2))}
+.divd{border:0;background:var(--pan2)}
+table{font-size:15px}th{border-bottom:.5px solid var(--line)}td{border-bottom:.5px solid var(--line)}
+#board tbody tr:hover,#board tbody tr.sel{background:var(--pan2)}
+.ptrack{border:0;background:var(--fill)}
+/* Entscheidungskarte: dunkle "Wallet"-Karte, abgerundet wie iOS */
+.decide{border-radius:20px;background:#1c1c1e;box-shadow:0 10px 30px rgb(0 0 0/.12)}
+.vote{border-color:transparent;background:#2c2c2e;border-radius:12px}
+.pill{background:#2c2c2e}
+.hrow input,.hrow button{border-color:#48484a}
+/* Ansicht oben (Desktop/Tablet): Reiter als Segmente */
+.bar{border-bottom:.5px solid var(--line);background:var(--bar);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px)}
+.tabs{background:var(--fill);border-radius:10px;padding:2px;gap:2px}
+.tabs a{min-height:36px;padding:6px 12px;border-radius:8px;color:var(--ink);font-size:14px;font-weight:500}
+.tabs a[aria-current=page]{background:light-dark(#fff,#636366);color:var(--ink);box-shadow:0 3px 8px rgb(0 0 0/.12)}
+.tabs a:hover:not([aria-current]){background:transparent;color:var(--acc)}
+.ti{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* Handy: Reiter-Leiste unten, große Überschrift, Bottom Sheet */
+@media (max-width:760px){
+  :root{--tabh:calc(56px + env(safe-area-inset-bottom))}
+  body{padding-bottom:calc(var(--tabh) + 8px)}
+  .wrap{padding-inline:16px}
+  header.wrap{display:grid;gap:12px;padding-bottom:10px}
+  header .ctrl{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+  header .seg{display:flex}header .seg button{flex:1}
+  #pick{width:100%}
+  .bar{backdrop-filter:none;-webkit-backdrop-filter:none;background:color-mix(in srgb,var(--bg) 94%,transparent)}
+  .bar .wrap{padding-block:10px}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding:6px 4px env(safe-area-inset-bottom);border-radius:0;
+    background:var(--bar);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--line);overflow:visible}
+  .tabs a{flex-direction:column;gap:2px;min-height:48px;padding:2px 0;font-size:10.5px;font-weight:500;color:var(--mut);justify-content:center;border-radius:0;background:none!important;box-shadow:none!important;letter-spacing:0}
+  .tabs a span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tabs a[aria-current=page]{color:var(--acc)}
+  .ti{width:25px;height:25px;stroke-width:1.7}
+  .tabs a[aria-current=page] .ti{stroke-width:2.2}
+  main{padding-block:14px 24px}
+  .panel{gap:14px}
+  h2{font-size:28px}
+  .sechead .tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px;width:calc(100% + 32px)}
+  #filt,#sumFilt{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  #filt .chip,#sumFilt .chip{flex:none}
+  .stack tr{padding-inline:4px}
+  .card.chat{border-radius:14px}
+  .msgs{height:calc(100svh - var(--tabh) - 300px);min-height:320px}
+  /* Meinung eines Agenten als Bottom Sheet */
+  #opinion.opinion{position:fixed;left:0;right:0;bottom:0;z-index:30;max-height:72svh;overflow-y:auto;overscroll-behavior:contain;
+    border:0;border-radius:16px 16px 0 0;background:var(--pan);color:var(--ink);padding:22px 18px calc(18px + env(safe-area-inset-bottom));
+    box-shadow:0 -8px 40px rgb(0 0 0/.25),0 0 0 100vmax rgb(0 0 0/.35);animation:sheet .26s cubic-bezier(.2,.8,.2,1) both}
+  #opinion.opinion::before{content:"";position:absolute;top:7px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:var(--line)}
+  #opinion.opinion p{color:var(--ink);font-size:15px}
+  #opinion.opinion .oh span,#opinion.opinion .ox{color:var(--mut)}
+  #opinion.opinion .ox{background:var(--fill);border-radius:50%;width:30px;height:30px;min-width:30px;min-height:30px;font-size:18px}
+}
+@keyframes sheet{from{transform:translateY(100%)}}
+@media (prefers-reduced-motion:reduce){#opinion.opinion{animation:none}}
 </style>
 </head>
 <body>
@@ -199,7 +294,7 @@ summary{cursor:pointer;font-weight:600;padding:8px 0}
 </header>
 <div class="bar"><div class="wrap">
   <div class="strip"><b id="aName">–</b><span class="num" id="aPx"></span><span class="num" id="aChg"></span><span id="aTag"></span></div>
-  <nav class="tabs" aria-label="Bereiche"><a href="#heute">Übersicht</a><a href="#chart">Chart</a><a href="#chat">Chat</a><a href="#board">Board</a><a href="#quellen">Quellen</a><a href="#sim">Simulation</a></nav>
+  <nav class="tabs" aria-label="Bereiche"><a href="#heute"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/></svg><span>Übersicht</span></a><a href="#chart"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16"/><path d="M8 15l4-5 3 3 5-6"/></svg><span>Chart</span></a><a href="#chat"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4 3v-3H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg><span>Chat</span></a><a href="#board"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span>Board</span></a><a href="#quellen"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/><path d="M8.5 11l2 2 3.5-4"/></svg><span>Quellen</span></a><a href="#sim"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h12"/><circle cx="18" cy="7" r="2"/></svg><span>Simulation</span></a></nav>
 </div></div>
 
 <main class="wrap">
@@ -590,6 +685,9 @@ $('#decide').addEventListener('click', e => {
   const b = e.target.closest('[data-ag]'); if (!b) return;
   opSel = opSel === b.dataset.ag ? null : b.dataset.ag; renderOpinion();
 });
+// Auf dem Handy ist die Meinung ein Bottom Sheet: Tippen daneben oder Esc schließt es.
+document.addEventListener('click', e => { if (opSel && matchMedia('(max-width:760px)').matches && !e.target.closest('#opinion,[data-ag]')) { opSel = null; renderOpinion(); } }, true);
+addEventListener('keydown', e => { if (e.key === 'Escape' && opSel) { opSel = null; renderOpinion(); } });
 
 function holdBlock(a) {
   const h = holdOf(a.s); if (!h) return '';

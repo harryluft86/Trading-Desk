@@ -6,7 +6,7 @@ Acht KI-Agenten (Scanner, News, Trader, Skeptiker, Risiko, Exit, Prognose, Progn
 
 ## Android-App herunterladen
 
-**[TradingDesk.apk](https://github.com/harryluft86/Trading-Desk/raw/main/download/TradingDesk.apk)** (Version 1.0, ab Android 7)
+**[TradingDesk.apk](https://github.com/harryluft86/Trading-Desk/raw/main/download/TradingDesk.apk)** (Version 1.1, ab Android 7) – neues Design im Stil einer Handy-App: Reiter-Leiste unten, große Überschriften, Karten wie bei Android/iOS, Systemschrift, hell/dunkel nach Handy-Einstellung
 
 Aufs Handy laden, antippen und die Installation aus dieser Quelle erlauben. Die App holt beim Öffnen die neuesten Daten.
 
