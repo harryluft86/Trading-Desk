@@ -1,6 +1,6 @@
-# Trading Desk – Expo-App
+# Trading Desk – App für Android und iOS
 
-Native App (Android/iOS) für den Trading Desk, gebaut mit Expo SDK 58 und Expo Router.
+Der Trading Desk als App. Technisch gebaut mit Expo (SDK 58), dem Werkzeug aus den Expo-Skills.
 
 - **Heute** (nativ): Tagesurteile kaufen / warten / nicht kaufen, Änderungen seit gestern, Rat von Besitzer und Berater. Ziehen zum Aktualisieren.
 - **Desk** (DOM-Komponente): der bisherige Web-Desk mit Chart, Chat, Board, Quellen und Simulation.
