@@ -19,7 +19,7 @@ Aufs Handy laden, antippen und die Installation aus dieser Quelle erlauben. Die 
 | `web/` | Die Seite (`index.html`) und die Regel-Engine (`engine.js`) |
 | `tools/` | `fetch.py` holt Kurse (Binance, Yahoo), Schlagzeilen und Analystenaktionen; `reddit.json` und `forecast.json` sind die Snapshots für Reddit-Trends und Analysten-Konsens |
 | `android/` | Android-App (WebView-Hülle, ergibt `download/TradingDesk.apk`): `MainActivity.java`, Build-Skript `build.py`, Icon-Zeichner `icons.js`, Signierer `Sign.java` |
-| Branch `data` | Die täglichen Daten `d.json`, `h.json` und das Suchverzeichnis `u.json`. Wird jeden Abend um 22:40 Uhr (Berlin) überschrieben |
+| Branch `data` | Die täglichen Daten `d.json`, `h.json` und das Suchverzeichnis `u.json`. Wird jeden Abend um 22:40 Uhr (Berlin) von der GitHub Action `.github/workflows/data.yml` überschrieben (von Hand: Actions → Tagesdaten → Run workflow) |
 
 ## Daten aktualisieren
 

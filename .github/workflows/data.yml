@@ -1,0 +1,43 @@
+name: Tagesdaten
+
+# Lädt jeden Abend Kurse, Schlagzeilen und das Suchverzeichnis und legt sie
+# in den Branch data. Davon lädt die Android-App.
+on:
+  schedule:
+    - cron: "40 21 * * *"   # 22:40 Uhr Berlin (Winterzeit), 23:40 im Sommer
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tagesdaten
+  cancel-in-progress: false
+
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Daten laden
+        run: |
+          mkdir -p out
+          echo '{"syms":[]}' > watch.json
+          python3 -I tools/fetch.py out tools/reddit.json tools/forecast.json watch.json
+      - name: Prüfen
+        run: python3 -I tools/check_data.py out
+      - name: In den Branch data legen
+        run: |
+          mkdir pub && cp out/d.json out/h.json out/u.json pub/
+          cd pub
+          printf '# Tagesdaten\n\nWird jeden Abend automatisch überschrieben (ein einzelner Commit). Code liegt im Branch main.\n' > README.md
+          git init -q -b data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Daten $(date -u +%F)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" data
