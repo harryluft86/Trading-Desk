@@ -542,7 +542,12 @@ h1{font-size:28px;font-weight:700}h2{font-size:26px;font-weight:700}
 select,input[type=number],input[type=date],input[type=text],input[type=search],.pickbtn{background:var(--pan2)!important;border-radius:14px!important}
 .send button,.appbtn,.addbtn{background:var(--acc)!important;color:var(--onacc)!important;box-shadow:0 8px 22px color-mix(in srgb,var(--acc) 40%,transparent)!important;border-radius:14px!important}
 /* Reiter oben als Pillen */
-.bar{background:transparent!important;border-bottom:0!important;backdrop-filter:none!important}
+.bar{background:color-mix(in srgb,var(--bg) 82%,transparent)!important;border-bottom:1px solid var(--line)!important;backdrop-filter:blur(20px) saturate(140%)!important;-webkit-backdrop-filter:blur(20px) saturate(140%)!important}
+/* Fenster über dem Inhalt: deckend, damit nichts durchscheint */
+:root{--solid:light-dark(#ffffff,#17132b)}
+#opinion.opinion,.msheet,.psheet,.fres{background:var(--solid)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.pgh{background:var(--solid)!important}
+.send{background:var(--solid)!important}
 .tabs{background:var(--bar);border:1px solid var(--line);border-radius:18px;padding:4px;gap:2px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
 .tabs a{border-radius:14px;padding:8px 14px;color:var(--mut)}
 .tabs a[aria-current=page]{background:var(--acc)!important;color:var(--onacc)!important}
@@ -585,6 +590,8 @@ select,input[type=number],input[type=date],input[type=text],input[type=search],.
   .tabs a[aria-current=page] .ti{filter:none}
   .kpis b{font-size:30px}
   .strip #aPx{font-size:28px}
+  .bar{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:var(--bg)!important}
+  body:not([data-r=chart]):not([data-r=chat]):not([data-r=quellen]) .bar{background:none!important;border:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 }
 </style>
 </head>
