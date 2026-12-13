@@ -566,7 +566,7 @@ function offer(blob, name, info) {
   const url = URL.createObjectURL(blob), canShare = !S.downloads && navigator.canShare && navigator.canShare({ files: [new File([blob], name, { type: blob.type })] });
   $('#shB').innerHTML = `<p>Fertig: ${esc(info)}</p><div class="acts">
     ${S.downloads ? '<button class="btn primary" type="button" id="dSave">Speichern</button>' : `<a class="btn primary" id="dLink" href="${url}" download="${esc(name)}">Herunterladen</a>`}
-    ${canShare ? '<button class="btn ghost" type="button" id="dShare">Teilen oder in Fotos sichern</button>' : ''}</div><p class="small mut" id="dMsg"></p>`;
+    ${canShare ? '<button class="btn ghost" type="button" id="dShare">Teilen oder in Fotos sichern</button>' : ''}</div><p class="small mut" id="dMsg">${S.downloads ? '' : 'Startet der Download nicht, die Seite direkt im Browser öffnen.'}</p>`;
   const msg = t => { $('#dMsg').textContent = t; };
   if (S.downloads) $('#dSave').onclick = async () => {
     try { await S.downloads.save({ filename: name, data: blob }); msg('Gespeichert.'); }
@@ -708,7 +708,12 @@ window.TF = { S, uniforms, get R() { return R; }, fit };
 accent();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { accent(); req(); });
 new MutationObserver(() => { accent(); req(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-if (window.claude && typeof window.claude.use === 'function') window.claude.use('downloads').then(d => { S.downloads = d; }).catch(() => {});
+/* Speichern über die Plattform, falls die Seite als Artefakt läuft (dort sind normale Downloads gesperrt) */
+let dlTries = 0;
+(function dl() {
+  if (window.claude && typeof window.claude.use === 'function') { window.claude.use('downloads').then(d => { S.downloads = d; }).catch(() => {}); return; }
+  if (++dlTries < 20) setTimeout(dl, 500);
+})();
 if (!location.hash) history.replaceState(null, '', '#bearbeiten');
 route();
 gallery(); showItem();
