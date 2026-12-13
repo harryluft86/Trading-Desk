@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tiefenfarbe</title>
+<meta name="claude:search" content="Tiefenfarbe ist ein Unterwasser-Fotoeditor im Browser. Man lädt Fotos oder Videos hoch, die App analysiert Wasser, Wassersäule, Licht und das Motiv getrennt und korrigiert Farben, Belichtung und Dunst automatisch; danach lässt sich alles mit Reglern feinjustieren und exportieren. Dunkles Glas-Design mit Limette als Akzent, ähnlich Lightroom oder dive+ für Taucher.">
+<meta name="theme-color" content="#0b0914">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&family=Space+Grotesk:wght@500..700&display=swap">
+<link rel="stylesheet" href="aurora.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap bar">
+    <a class="brand" href="#medien" aria-label="Tiefenfarbe, zu den Medien">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38e1ff"/><stop offset="1" stop-color="#2a1d66"/></linearGradient></defs><rect width="32" height="32" rx="11" fill="url(#bg1)"/><path d="M7 19c3-4 6-4 9 0s6 4 9 0" fill="none" stroke="#c6ff3d" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="11" r="2.2" fill="#ff8a3d"/></svg>
+      <b>Tiefenfarbe</b>
+    </a>
+    <nav class="tabs" aria-label="Bereiche">
+      <a href="#medien" data-v="medien"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.6"/></svg><span>Medien</span></a>
+      <a href="#bearbeiten" data-v="bearbeiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Bearbeiten</span></a>
+      <a href="#analyse" data-v="analyse"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5M8.5 11h5M11 8.5v5"/></svg><span>Analyse</span></a>
+      <a href="#wissen" data-v="wissen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5c0-.8-.7-1.5-1.5-1.5H13v16h5.5c.8 0 1.5-.7 1.5-1.5z"/></svg><span>Wissen</span></a>
+    </nav>
+    <button class="btn primary upl" type="button" data-act="upload"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg><span>Hochladen</span></button>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- Medien -->
+  <section class="view" id="v-medien" hidden>
+    <div class="drop card" id="drop">
+      <div class="dropt">
+        <h1>Unterwasserfotos, die wieder Farbe haben</h1>
+        <p class="mut">Fotos und Videos hochladen. Jedes Bild wird einzeln analysiert: Wasser, Wassersäule, Licht und Trübung, und getrennt davon das Motiv. Erst dann wird korrigiert. Danach lässt sich jeder Wert von Hand nachstellen.</p>
+        <div class="acts"><button class="btn primary" type="button" data-act="upload">Fotos oder Videos wählen</button><button class="btn ghost" type="button" data-act="demo">Beispielbild laden</button></div>
+        <p class="small mut">JPEG, PNG, WebP, HEIC (in Safari), RAW-Vorschau (DNG, CR2, NEF, ARW, ORF …), MP4, MOV, WebM. Alles bleibt auf deinem Gerät.</p>
+      </div>
+    </div>
+    <div class="ghead"><h2>Deine Medien</h2><button class="btn ghost" type="button" data-act="zip" id="zipBtn" hidden>Alle Fotos als ZIP</button></div>
+    <div class="gal" id="gal"></div>
+    <p class="mut small" id="galEmpty">Noch nichts hochgeladen. Ziehe Dateien hierher oder tippe auf „Hochladen“.</p>
+  </section>
+
+  <!-- Bearbeiten -->
+  <section class="view" id="v-bearbeiten" hidden>
+    <div class="ed">
+      <div class="stage">
+        <div class="frame" id="frame">
+          <canvas id="cv" aria-label="Vorschau"></canvas>
+          <div class="splitl" id="splitl" hidden><span>Vorher</span><span>Nachher</span></div>
+          <div class="busy" id="busy" hidden><span class="spin"></span><span id="busyT">Analysiere …</span></div>
+        </div>
+        <div class="tools">
+          <button class="ibtn" type="button" id="bCmp" aria-pressed="false" title="Vorher/Nachher-Vergleich" aria-label="Vorher/Nachher-Vergleich"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M12 2v20"/></svg></button>
+          <button class="ibtn" type="button" id="bHold" title="Gedrückt halten: Original" aria-label="Gedrückt halten zeigt das Original"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          <button class="ibtn" type="button" id="bMask" aria-pressed="false" title="Motivmaske zeigen" aria-label="Motivmaske zeigen"><svg viewBox="0 0 24 24"><path d="M12 3c5 0 9 4 9 9s-4 9-9 9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" stroke="none" opacity=".5"/></svg></button>
+          <button class="ibtn" type="button" id="bTap" aria-pressed="false" title="Motiv antippen: hinzufügen oder entfernen" aria-label="Motiv antippen"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+          <span class="sp"></span>
+          <button class="ibtn" type="button" id="bUndo" title="Rückgängig" aria-label="Rückgängig"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+          <button class="ibtn" type="button" id="bRedo" title="Wiederholen" aria-label="Wiederholen"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+        </div>
+        <div class="vbar" id="vbar" hidden>
+          <button class="ibtn" type="button" id="bPlay" aria-label="Abspielen"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor"/></svg></button>
+          <input type="range" id="vPos" min="0" max="1000" value="0" aria-label="Position im Video">
+          <output id="vTime" class="num small mut">0:00</output>
+        </div>
+        <p class="hint small mut" id="tapHint" hidden>Tippe auf einen Bereich: Ist er Teil des Motivs, wird er entfernt, sonst hinzugefügt.</p>
+      </div>
+      <div class="side">
+        <div class="card stack sum">
+          <div class="ticker">
+            <span class="logo c3" id="sLogo">UW</span>
+            <span class="nm" id="sName">Kein Bild</span>
+            <span class="tg tag neu" id="sTag">–</span>
+            <span class="px small mut" id="sLine">Lade ein Foto oder Video hoch.</span>
+          </div>
+          <div class="seg" role="group" aria-label="Stil" id="style">
+            <button type="button" data-s="natur" aria-pressed="true">Natürlich</button><button type="button" data-s="brillant" aria-pressed="false">Brillant</button><button type="button" data-s="treu" aria-pressed="false">Wassertreu</button>
+          </div>
+          <div class="sl" id="strengthRow">
+            <label for="strength">Stärke der Automatik</label><output id="strengthO" class="num">100 %</output>
+            <input type="range" id="strength" min="0" max="1.5" step="0.01" value="1">
+          </div>
+        </div>
+        <div class="chips" id="panels" role="group" aria-label="Bereich">
+          <button class="chip" type="button" data-p="bild" aria-pressed="true">Bild</button>
+          <button class="chip" type="button" data-p="motiv" aria-pressed="false">Motiv</button>
+          <button class="chip" type="button" data-p="hg" aria-pressed="false">Hintergrund</button>
+          <button class="chip" type="button" data-p="farben" aria-pressed="false">Farben</button>
+          <button class="chip" type="button" data-p="det" aria-pressed="false">Details</button>
+        </div>
+        <div class="card" id="panel"></div>
+        <div class="acts">
+          <button class="btn ghost" type="button" data-act="reset">Alles auf Automatik</button>
+          <button class="btn primary" type="button" data-act="export" id="expBtn">Exportieren</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Analyse -->
+  <section class="view" id="v-analyse" hidden><div id="ana"></div></section>
+
+  <!-- Wissen -->
+  <section class="view" id="v-wissen" hidden><div id="wis"></div></section>
+</main>
+
+<div class="scrim" id="scrim" hidden>
+  <div class="sheet stack" role="dialog" aria-modal="true" aria-labelledby="shT">
+    <div class="shh"><h3 id="shT">Export</h3><button class="ibtn" type="button" id="shX" aria-label="Schließen">✕</button></div>
+    <div id="shB"></div>
+  </div>
+</div>
+<input type="file" id="file" accept="image/*,video/*,.dng,.cr2,.cr3,.nef,.nrw,.arw,.orf,.rw2,.raf,.pef,.srw,.heic,.heif" multiple hidden>
+
+<script src="analyze.js"></script>
+<script src="render.js"></script>
+<script src="io.js"></script>
+<script src="knowledge.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

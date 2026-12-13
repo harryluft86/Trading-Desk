@@ -12,6 +12,10 @@ Depot, Watchlist und Reihenfolge bleiben nur auf dem Handy gespeichert (nicht im
 
 Aufs Handy laden, antippen und die Installation aus dieser Quelle erlauben. Die App holt beim Öffnen die neuesten Daten.
 
+## Tiefenfarbe (Unterwasser-Fotoeditor)
+
+Im Ordner `tiefenfarbe/` liegt eine eigene Web-App für Unterwasser-Fotos und -Videos. Sie analysiert Szene und Motiv getrennt, korrigiert danach automatisch, und jeder Wert lässt sich nachstellen. Details stehen in [tiefenfarbe/README.md](tiefenfarbe/README.md).
+
 ## Aufbau
 
 | Ordner | Inhalt |
