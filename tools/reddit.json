@@ -1,10 +1,144 @@
-{"mode":"tracker","t":1796860800,
- "note":"Reddit selbst ist aus dieser Umgebung nicht abrufbar. Die Liste fasst zusammen, was öffentliche Reddit-Tracker und Berichte am 09.12.2026 laut Websuche zeigten.",
- "sources":[
-  {"id":"ape","name":"ApeWisdom","url":"https://apewisdom.io/wallstreetbets/","window":"r/wallstreetbets, letzte 24 Stunden","list":["NVDA","SPY","QQQ"],"extra":"NVDA führt mit 918 Erwähnungen; LULU mit dem größten prozentualen Anstieg.","up":["LULU"]},
-  {"id":"stn","name":"SellTheNews WSB-Tagesanalyse","url":"https://sellthenews.org/wsb/daily","window":"r/wallstreetbets Daily Discussion, 04.12.2026","list":["BTC","NVDA","MSTR","ANT","SOXL"],"extra":"Halbleiter: viel Diskussion, Stimmung eher bärisch."},
-  {"id":"bzg","name":"Benzinga","url":"https://www.benzinga.com/markets/equities/26/12/63900476/nvidia-anthropic-salesforce-and-more-5-stocks-investors-couldnt-stop-buzzing-about-this-week","window":"X und r/wallstreetbets, 30.11.–04.12.2026","list":["NVDA","MSTR","CRM","GOOGL","ANT"]},
-  {"id":"mtn","name":"MT Newswires (über SquawkNews)","url":"https://squawknews.com/news/1034270-social-buzz-wallstreetbets-stocks-decline-premarket-wednesday-lululemon-athletica-tesl","window":"r/wallstreetbets, 09.12.2026 vorbörslich","list":["AMD","AVGO","GOOGL","LULU","MSFT","MU","NVDA","TSLA"],"extra":"Meistdiskutierte Werte vorbörslich im Minus, LULU und TSLA schwächer erwartet."},
-  {"id":"alt","name":"AltIndex Reddit-Aktien","url":"https://altindex.com/reddit-stocks","window":"Reddit gesamt, Stand etwa 07.12.2026","list":["NVDA","TSLA","ANT","GOOGL","SPCX","GME","EBAY","META","MSTR","AAPL"],"extra":"Stark steigend: LAES (18 auf 231 Erwähnungen), PANW, IONQ.","up":["PANW","IONQ"]},
-  {"id":"altc","name":"AltIndex Reddit-Krypto","url":"https://altindex.com/reddit-cryptocurrencies","window":"Krypto-Subreddits, Stand etwa 06.12.2026","list":["BTC","ETH","SOL","XMR","LINK"],"extra":"Hyperliquid mit +100 % Erwähnungen in 24 Stunden."}
- ]}
+{
+ "mode": "tracker",
+ "t": 1797111744,
+ "note": "Reddit selbst ist aus dieser Umgebung nicht abrufbar. Die Liste fasst zusammen, was öffentliche Reddit-Tracker und Berichte bis 12.12.2026 laut Websuche zeigten.",
+ "sources": [
+  {
+   "id": "altw",
+   "name": "AltIndex WallStreetBets",
+   "url": "https://altindex.com/wallstreetbets",
+   "window": "r/wallstreetbets, Stand etwa 11.12.2026",
+   "list": [
+    "NVDA",
+    "ORCL",
+    "CRWV"
+   ],
+   "extra": "NVDA 1.683 Erwähnungen, ORCL 152 (bullisch), CRWV 53 (bärisch)."
+  },
+  {
+   "id": "swg",
+   "name": "SwaggyStocks WSB-Stimmung",
+   "url": "https://swaggystocks.com/dashboard/wallstreetbets/ticker-sentiment",
+   "window": "r/wallstreetbets, 10.12.2026",
+   "list": [
+    "NVDA",
+    "ANT",
+    "QQQ",
+    "MU",
+    "TSLA"
+   ],
+   "extra": "NVDA 2.043 Erwähnungen (61 % neutral), ANT 618 (eher bärisch); auch CPI-Daten viel diskutiert."
+  },
+  {
+   "id": "yolo",
+   "name": "YoloStocks",
+   "url": "https://yolostocks.live/",
+   "window": "r/wallstreetbets, 24 Stunden bis 09.12.2026 07:33 ET",
+   "list": [
+    "NVDA",
+    "SPY",
+    "QQQ",
+    "TSLA",
+    "VOO",
+    "AMD"
+   ],
+   "extra": "NVDA mit 3.217 Erwähnungen weit vorn."
+  },
+  {
+   "id": "ape",
+   "name": "ApeWisdom",
+   "url": "https://apewisdom.io/wallstreetbets/",
+   "window": "r/wallstreetbets, letzte 24 Stunden",
+   "list": [
+    "NVDA",
+    "SPY",
+    "QQQ"
+   ],
+   "extra": "NVDA führt mit 918 Erwähnungen; LULU mit dem größten prozentualen Anstieg.",
+   "up": [
+    "LULU"
+   ]
+  },
+  {
+   "id": "stn",
+   "name": "SellTheNews WSB-Tagesanalyse",
+   "url": "https://sellthenews.org/wsb/daily",
+   "window": "r/wallstreetbets Daily Discussion, 04.12.2026",
+   "list": [
+    "BTC",
+    "NVDA",
+    "MSTR",
+    "ANT",
+    "SOXL"
+   ],
+   "extra": "Halbleiter: viel Diskussion, Stimmung eher bärisch."
+  },
+  {
+   "id": "bzg",
+   "name": "Benzinga",
+   "url": "https://www.benzinga.com/markets/equities/26/12/63900476/nvidia-anthropic-salesforce-and-more-5-stocks-investors-couldnt-stop-buzzing-about-this-week",
+   "window": "X und r/wallstreetbets, 30.11.–04.12.2026",
+   "list": [
+    "NVDA",
+    "MSTR",
+    "CRM",
+    "GOOGL",
+    "ANT"
+   ]
+  },
+  {
+   "id": "mtn",
+   "name": "MT Newswires (über SquawkNews)",
+   "url": "https://squawknews.com/news/1042055-social-buzz-wallstreetbets-stocks-mostly-lower-pre-bell-thursday-broadcom-to-advance-a",
+   "window": "r/wallstreetbets, 10.12.2026 vorbörslich",
+   "list": [
+    "ADBE",
+    "AMD",
+    "AVGO",
+    "GME",
+    "GOOGL",
+    "MSFT",
+    "MU",
+    "NVDA"
+   ],
+   "extra": "Meistdiskutierte Werte vorbörslich überwiegend im Minus; AVGO fester, ADBE schwächer erwartet."
+  },
+  {
+   "id": "alt",
+   "name": "AltIndex Reddit-Aktien",
+   "url": "https://altindex.com/reddit-stocks",
+   "window": "Reddit gesamt, Stand etwa 07.12.2026",
+   "list": [
+    "NVDA",
+    "TSLA",
+    "ANT",
+    "GOOGL",
+    "SPCX",
+    "GME",
+    "EBAY",
+    "META",
+    "MSTR",
+    "AAPL"
+   ],
+   "extra": "Stark steigend: LAES (18 auf 231 Erwähnungen), PANW, IONQ.",
+   "up": [
+    "PANW",
+    "IONQ"
+   ]
+  },
+  {
+   "id": "altc",
+   "name": "AltIndex Reddit-Krypto",
+   "url": "https://altindex.com/reddit-cryptocurrencies",
+   "window": "Krypto-Subreddits, Stand etwa 06.12.2026",
+   "list": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "XMR",
+    "LINK"
+   ],
+   "extra": "Hyperliquid mit +100 % Erwähnungen in 24 Stunden."
+  }
+ ]
+}

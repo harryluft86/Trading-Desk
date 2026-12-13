@@ -1,69 +1,1590 @@
 {
-  "t": 1796947200,
-  "note": "Analysten-Konsens (12-Monats-Kursziel), per Websuche aus den Suchergebnis-Auszügen der genannten Seiten übernommen. date = Stand laut Seite; null = auf der Seite nicht datiert. Nicht für jede Aktie vorhanden; die Abendaufgabe ergänzt und erneuert je Lauf die ältesten Einträge.",
-  "per": {
-    "NVDA": {"cur": "USD", "t": 1796947200, "src": [
-      {"name": "StockAnalysis (S&P Global)", "url": "https://stockanalysis.com/stocks/NVDA/forecast", "date": "2026-12-03", "target": 239.11, "n": 63, "rating": "Buy", "lo": 130, "hi": 369},
-      {"name": "24/7 Wall St.", "url": "https://247wallst.com/investing/2026/12/03/the-gap-between-nvidia-and-its-competitors-is-getting-harder-to-ignore/", "date": "2026-12-03", "target": 242.43, "n": 59, "rating": "Buy"},
-      {"name": "Investing.com", "url": "https://au.investing.com/equities/nvidia-corp-consensus-estimates", "date": null, "target": 302.83, "n": 58, "rating": "Strong Buy", "lo": 180, "hi": 500}
-    ]},
-    "AAPL": {"cur": "USD", "t": 1796947200, "src": [
-      {"name": "Investing.com", "url": "https://www.investing.com/equities/apple-computer-inc-consensus-estimates", "date": "2026-08", "target": 320.89},
-      {"name": "Benzinga", "url": "https://www.benzinga.com/stock/AAPL/ratings", "date": null, "target": 334, "n": 29, "rating": "Buy"},
-      {"name": "MarketScreener", "url": "https://www.marketscreener.com/quote/stock/APPLE-INC-69454/consensus/", "date": null, "target": 347.36, "n": 44}
-    ]},
-    "AMZN": {"cur": "USD", "t": 1796947200, "src": [
-      {"name": "Investing.com", "url": "https://www.investing.com/equities/amazon-com-inc-consensus-estimates", "date": null, "target": 282.63, "n": 68, "rating": "Strong Buy"},
-      {"name": "StockAnalysis (S&P Global)", "url": "https://stockanalysis.com/stocks/AMZN/forecast", "date": "2026-04", "target": 278.82, "n": 45, "rating": "Strong Buy", "lo": 175, "hi": 325}
-    ]},
-    "V": {"cur": "USD", "t": 1796947200, "src": [
-      {"name": "StockAnalysis (S&P Global)", "url": "https://stockanalysis.com/stocks/V/forecast/", "date": "2026-06-02", "target": 398.74, "n": 38, "rating": "Strong Buy", "lo": 323, "hi": 450},
-      {"name": "Investing.com", "url": "https://ng.investing.com/equities/visa-inc-consensus-estimates", "date": null, "target": 400.81, "n": 40, "rating": "Strong Buy"},
-      {"name": "MarketScreener", "url": "https://www.marketscreener.com/VISA-INC-2277468/consensus/", "date": null, "target": 398.83, "n": 39, "lo": 330, "hi": 450}
-    ]},
-    "MA": {"cur": "USD", "t": 1796947200, "src": [
-      {"name": "MarketScreener", "url": "https://uk.marketscreener.com/quote/stock/MASTERCARD-INC-17163/consensus/", "date": "2026-10", "target": 676, "n": 40, "rating": "Buy", "lo": 550, "hi": 765},
-      {"name": "Investing.com", "url": "https://uk.investing.com/equities/mastercard-cl-a-consensus-estimates", "date": null, "target": 653.28, "n": 39, "rating": "Strong Buy", "lo": 550, "hi": 735}
-    ]},
-    "LLY": {"cur": "USD", "t": 1796947200, "src": [
-      {"name": "MarketScreener", "url": "https://in.marketscreener.com/quote/stock/ELI-LILLY-AND-COMPANY-13401/consensus/", "date": "2026-02", "target": 1214.34, "n": 31, "lo": 870, "hi": 1500},
-      {"name": "StockAnalysis (S&P Global)", "url": "https://stockanalysis.com/stocks/lly/forecast", "date": "2026-03", "target": 1182.42, "n": 19, "rating": "Buy"}
-    ]},
-    "KO": {"cur": "USD", "t": 1796947200, "src": [
-      {"name": "Investing.com", "url": "https://uk.investing.com/equities/coca-cola-co-consensus-estimates", "date": "2026-07", "target": 94.70, "n": 23, "rating": "Buy", "lo": 75, "hi": 104},
-      {"name": "MarketScreener", "url": "https://www.marketscreener.com/quote/stock/THE-COCA-COLA-COMPANY-4819/consensus/", "date": null, "target": 83.67, "n": 24}
-    ]},
-    "TSLA": {"cur": "USD", "t": 1796947200, "src": [
-      {"name": "Investing.com", "url": "https://ca.investing.com/equities/tesla-motors-consensus-estimates", "date": "2026-07-28", "target": 398.30, "n": 40, "rating": "Buy"},
-      {"name": "Benzinga", "url": "https://www.benzinga.com/quote/tsla/price-targets", "date": null, "target": 408, "n": 25},
-      {"name": "MarketScreener", "url": "https://ca.marketscreener.com/quote/stock/TESLA-INC-6344549/consensus/", "date": null, "target": 407.22, "n": 43},
-      {"name": "TipRanks", "url": "https://www.tipranks.com/stocks/tsla/forecast", "date": null, "target": 382.54, "n": 34, "lo": 19.05, "hi": 600}
-    ]},
-    "MSFT": {"cur": "USD", "t": 1796947200, "src": [
-      {"name": "Benzinga", "url": "https://jp.benzinga.com/quote/MSFT/price-targets", "date": "2026-11-27", "target": 621.23, "n": 29, "rating": "Buy", "lo": 500, "hi": 750},
-      {"name": "TipRanks", "url": "https://tipranks.com/stocks/msft/forecast", "date": null, "target": 634.87, "n": 32},
-      {"name": "MarketScreener", "url": "https://ca.marketscreener.com/quote/stock/MICROSOFT-CORPORATION-202449310/consensus/", "date": null, "target": 634, "n": 58, "lo": 440, "hi": 870},
-      {"name": "Investing.com", "url": "https://www.investing.com/equities/microsoft-corp-consensus-estimates", "date": null, "target": 589.90, "rating": "Strong Buy"}
-    ]},
-    "GOOGL": {"cur": "USD", "t": 1796947200, "src": [
-      {"name": "StockAnalysis (S&P Global)", "url": "https://www.stockanalysis.com/stocks/googl/forecast/", "date": "2026-09-14", "target": 428.07, "n": 63, "rating": "Strong Buy", "lo": 340, "hi": 515},
-      {"name": "Investing.com", "url": "https://www.investing.com/equities/google-inc-consensus-estimates", "date": null, "target": 428.12, "n": 54, "lo": 340, "hi": 515},
-      {"name": "Benzinga", "url": "https://www.benzinga.com/stock/GOOGL/ratings", "date": null, "target": 352.74, "n": 39}
-    ]},
-    "META": {"cur": "USD", "t": 1796947200, "src": [
-      {"name": "MarketScreener", "url": "https://www.marketscreener.com/quote/stock/META-PLATFORMS-INC-151856071/consensus/", "date": null, "target": 839.10, "n": 67, "hi": 1117},
-      {"name": "Investing.com", "url": "https://uk.investing.com/equities/facebook-inc-consensus-estimates", "date": null, "target": 855, "n": 65, "rating": "Buy"},
-      {"name": "TipRanks", "url": "https://tipranks.com/stocks/meta/forecast", "date": null, "target": 877},
-      {"name": "Benzinga", "url": "https://benzinga.com/stock/META/ratings", "date": null, "target": 781, "n": 35, "rating": "Buy"}
-    ]},
-    "SAP.DE": {"cur": "EUR", "t": 1796947200, "src": [
-      {"name": "aktien.guide", "url": "https://aktien.guide/kursziel/SAP-DE0007164600", "date": null, "target": 244.80, "n": 34, "rating": "Kaufen", "lo": 171.70, "hi": 304.50},
-      {"name": "Börse Express", "url": "https://www.boerse-express.com/analyse/sap-aktie-kaufen-oder-verkaufen", "date": null, "target": 187.50, "lo": 164, "hi": 215}
-    ]},
-    "ALV.DE": {"cur": "EUR", "t": 1796947200, "src": [
-      {"name": "Investing.com", "url": "https://de.investing.com/equities/allianz-ag-consensus-estimates", "date": null, "target": 423.83, "n": 17, "rating": "Buy", "lo": 325, "hi": 684},
-      {"name": "finanzen.net (via aktiencheck.de)", "url": "https://aktiencheck.de/artikel/allianz-aktie-prognose-jpmorgan-hebt-das-kursziel-auf-475-euro-bleibt-aber-bei", "date": "2026-11-19", "target": 471.75, "n": 9, "lo": 385, "hi": 684},
-      {"name": "Finanztrends (Börse Express)", "url": "https://www.finanztrends.de/news/allianz-aktie-kursziel-bei-41390-euro/", "date": null, "target": 413.90, "n": 18}
-    ]}
+ "t": 1797111744,
+ "note": "Analysten-Konsens (12-Monats-Kursziel), per Websuche aus den Suchergebnis-Auszügen der genannten Seiten übernommen. date = Stand laut Seite; null = auf der Seite nicht datiert. Nicht für jede Aktie vorhanden; die Abendaufgabe ergänzt und erneuert je Lauf die ältesten Einträge.",
+ "per": {
+  "NVDA": {
+   "cur": "USD",
+   "t": 1796947200,
+   "src": [
+    {
+     "name": "StockAnalysis (S&P Global)",
+     "url": "https://stockanalysis.com/stocks/NVDA/forecast",
+     "date": "2026-12-03",
+     "target": 239.11,
+     "n": 63,
+     "rating": "Buy",
+     "lo": 130,
+     "hi": 369
+    },
+    {
+     "name": "24/7 Wall St.",
+     "url": "https://247wallst.com/investing/2026/12/03/the-gap-between-nvidia-and-its-competitors-is-getting-harder-to-ignore/",
+     "date": "2026-12-03",
+     "target": 242.43,
+     "n": 59,
+     "rating": "Buy"
+    },
+    {
+     "name": "Investing.com",
+     "url": "https://au.investing.com/equities/nvidia-corp-consensus-estimates",
+     "date": null,
+     "target": 302.83,
+     "n": 58,
+     "rating": "Strong Buy",
+     "lo": 180,
+     "hi": 500
+    }
+   ]
+  },
+  "AAPL": {
+   "cur": "USD",
+   "t": 1796947200,
+   "src": [
+    {
+     "name": "Investing.com",
+     "url": "https://www.investing.com/equities/apple-computer-inc-consensus-estimates",
+     "date": "2026-08",
+     "target": 320.89
+    },
+    {
+     "name": "Benzinga",
+     "url": "https://www.benzinga.com/stock/AAPL/ratings",
+     "date": null,
+     "target": 334,
+     "n": 29,
+     "rating": "Buy"
+    },
+    {
+     "name": "MarketScreener",
+     "url": "https://www.marketscreener.com/quote/stock/APPLE-INC-69454/consensus/",
+     "date": null,
+     "target": 347.36,
+     "n": 44
+    }
+   ]
+  },
+  "AMZN": {
+   "cur": "USD",
+   "t": 1796947200,
+   "src": [
+    {
+     "name": "Investing.com",
+     "url": "https://www.investing.com/equities/amazon-com-inc-consensus-estimates",
+     "date": null,
+     "target": 282.63,
+     "n": 68,
+     "rating": "Strong Buy"
+    },
+    {
+     "name": "StockAnalysis (S&P Global)",
+     "url": "https://stockanalysis.com/stocks/AMZN/forecast",
+     "date": "2026-04",
+     "target": 278.82,
+     "n": 45,
+     "rating": "Strong Buy",
+     "lo": 175,
+     "hi": 325
+    }
+   ]
+  },
+  "V": {
+   "cur": "USD",
+   "t": 1796947200,
+   "src": [
+    {
+     "name": "StockAnalysis (S&P Global)",
+     "url": "https://stockanalysis.com/stocks/V/forecast/",
+     "date": "2026-06-02",
+     "target": 398.74,
+     "n": 38,
+     "rating": "Strong Buy",
+     "lo": 323,
+     "hi": 450
+    },
+    {
+     "name": "Investing.com",
+     "url": "https://ng.investing.com/equities/visa-inc-consensus-estimates",
+     "date": null,
+     "target": 400.81,
+     "n": 40,
+     "rating": "Strong Buy"
+    },
+    {
+     "name": "MarketScreener",
+     "url": "https://www.marketscreener.com/VISA-INC-2277468/consensus/",
+     "date": null,
+     "target": 398.83,
+     "n": 39,
+     "lo": 330,
+     "hi": 450
+    }
+   ]
+  },
+  "MA": {
+   "cur": "USD",
+   "t": 1796947200,
+   "src": [
+    {
+     "name": "MarketScreener",
+     "url": "https://uk.marketscreener.com/quote/stock/MASTERCARD-INC-17163/consensus/",
+     "date": "2026-10",
+     "target": 676,
+     "n": 40,
+     "rating": "Buy",
+     "lo": 550,
+     "hi": 765
+    },
+    {
+     "name": "Investing.com",
+     "url": "https://uk.investing.com/equities/mastercard-cl-a-consensus-estimates",
+     "date": null,
+     "target": 653.28,
+     "n": 39,
+     "rating": "Strong Buy",
+     "lo": 550,
+     "hi": 735
+    }
+   ]
+  },
+  "LLY": {
+   "cur": "USD",
+   "t": 1796947200,
+   "src": [
+    {
+     "name": "MarketScreener",
+     "url": "https://in.marketscreener.com/quote/stock/ELI-LILLY-AND-COMPANY-13401/consensus/",
+     "date": "2026-02",
+     "target": 1214.34,
+     "n": 31,
+     "lo": 870,
+     "hi": 1500
+    },
+    {
+     "name": "StockAnalysis (S&P Global)",
+     "url": "https://stockanalysis.com/stocks/lly/forecast",
+     "date": "2026-03",
+     "target": 1182.42,
+     "n": 19,
+     "rating": "Buy"
+    }
+   ]
+  },
+  "KO": {
+   "cur": "USD",
+   "t": 1796947200,
+   "src": [
+    {
+     "name": "Investing.com",
+     "url": "https://uk.investing.com/equities/coca-cola-co-consensus-estimates",
+     "date": "2026-07",
+     "target": 94.7,
+     "n": 23,
+     "rating": "Buy",
+     "lo": 75,
+     "hi": 104
+    },
+    {
+     "name": "MarketScreener",
+     "url": "https://www.marketscreener.com/quote/stock/THE-COCA-COLA-COMPANY-4819/consensus/",
+     "date": null,
+     "target": 83.67,
+     "n": 24
+    }
+   ]
+  },
+  "TSLA": {
+   "cur": "USD",
+   "t": 1796947200,
+   "src": [
+    {
+     "name": "Investing.com",
+     "url": "https://ca.investing.com/equities/tesla-motors-consensus-estimates",
+     "date": "2026-07-28",
+     "target": 398.3,
+     "n": 40,
+     "rating": "Buy"
+    },
+    {
+     "name": "Benzinga",
+     "url": "https://www.benzinga.com/quote/tsla/price-targets",
+     "date": null,
+     "target": 408,
+     "n": 25
+    },
+    {
+     "name": "MarketScreener",
+     "url": "https://ca.marketscreener.com/quote/stock/TESLA-INC-6344549/consensus/",
+     "date": null,
+     "target": 407.22,
+     "n": 43
+    },
+    {
+     "name": "TipRanks",
+     "url": "https://www.tipranks.com/stocks/tsla/forecast",
+     "date": null,
+     "target": 382.54,
+     "n": 34,
+     "lo": 19.05,
+     "hi": 600
+    }
+   ]
+  },
+  "MSFT": {
+   "cur": "USD",
+   "t": 1796947200,
+   "src": [
+    {
+     "name": "Benzinga",
+     "url": "https://jp.benzinga.com/quote/MSFT/price-targets",
+     "date": "2026-11-27",
+     "target": 621.23,
+     "n": 29,
+     "rating": "Buy",
+     "lo": 500,
+     "hi": 750
+    },
+    {
+     "name": "TipRanks",
+     "url": "https://tipranks.com/stocks/msft/forecast",
+     "date": null,
+     "target": 634.87,
+     "n": 32
+    },
+    {
+     "name": "MarketScreener",
+     "url": "https://ca.marketscreener.com/quote/stock/MICROSOFT-CORPORATION-202449310/consensus/",
+     "date": null,
+     "target": 634,
+     "n": 58,
+     "lo": 440,
+     "hi": 870
+    },
+    {
+     "name": "Investing.com",
+     "url": "https://www.investing.com/equities/microsoft-corp-consensus-estimates",
+     "date": null,
+     "target": 589.9,
+     "rating": "Strong Buy"
+    }
+   ]
+  },
+  "GOOGL": {
+   "cur": "USD",
+   "t": 1796947200,
+   "src": [
+    {
+     "name": "StockAnalysis (S&P Global)",
+     "url": "https://www.stockanalysis.com/stocks/googl/forecast/",
+     "date": "2026-09-14",
+     "target": 428.07,
+     "n": 63,
+     "rating": "Strong Buy",
+     "lo": 340,
+     "hi": 515
+    },
+    {
+     "name": "Investing.com",
+     "url": "https://www.investing.com/equities/google-inc-consensus-estimates",
+     "date": null,
+     "target": 428.12,
+     "n": 54,
+     "lo": 340,
+     "hi": 515
+    },
+    {
+     "name": "Benzinga",
+     "url": "https://www.benzinga.com/stock/GOOGL/ratings",
+     "date": null,
+     "target": 352.74,
+     "n": 39
+    }
+   ]
+  },
+  "META": {
+   "cur": "USD",
+   "t": 1796947200,
+   "src": [
+    {
+     "name": "MarketScreener",
+     "url": "https://www.marketscreener.com/quote/stock/META-PLATFORMS-INC-151856071/consensus/",
+     "date": null,
+     "target": 839.1,
+     "n": 67,
+     "hi": 1117
+    },
+    {
+     "name": "Investing.com",
+     "url": "https://uk.investing.com/equities/facebook-inc-consensus-estimates",
+     "date": null,
+     "target": 855,
+     "n": 65,
+     "rating": "Buy"
+    },
+    {
+     "name": "TipRanks",
+     "url": "https://tipranks.com/stocks/meta/forecast",
+     "date": null,
+     "target": 877
+    },
+    {
+     "name": "Benzinga",
+     "url": "https://benzinga.com/stock/META/ratings",
+     "date": null,
+     "target": 781,
+     "n": 35,
+     "rating": "Buy"
+    }
+   ]
+  },
+  "SAP.DE": {
+   "cur": "EUR",
+   "t": 1796947200,
+   "src": [
+    {
+     "name": "aktien.guide",
+     "url": "https://aktien.guide/kursziel/SAP-DE0007164600",
+     "date": null,
+     "target": 244.8,
+     "n": 34,
+     "rating": "Kaufen",
+     "lo": 171.7,
+     "hi": 304.5
+    },
+    {
+     "name": "Börse Express",
+     "url": "https://www.boerse-express.com/analyse/sap-aktie-kaufen-oder-verkaufen",
+     "date": null,
+     "target": 187.5,
+     "lo": 164,
+     "hi": 215
+    }
+   ]
+  },
+  "ALV.DE": {
+   "cur": "EUR",
+   "t": 1796947200,
+   "src": [
+    {
+     "name": "Investing.com",
+     "url": "https://de.investing.com/equities/allianz-ag-consensus-estimates",
+     "date": null,
+     "target": 423.83,
+     "n": 17,
+     "rating": "Buy",
+     "lo": 325,
+     "hi": 684
+    },
+    {
+     "name": "finanzen.net (via aktiencheck.de)",
+     "url": "https://aktiencheck.de/artikel/allianz-aktie-prognose-jpmorgan-hebt-das-kursziel-auf-475-euro-bleibt-aber-bei",
+     "date": "2026-11-19",
+     "target": 471.75,
+     "n": 9,
+     "lo": 385,
+     "hi": 684
+    },
+    {
+     "name": "Finanztrends (Börse Express)",
+     "url": "https://www.finanztrends.de/news/allianz-aktie-kursziel-bei-41390-euro/",
+     "date": null,
+     "target": 413.9,
+     "n": 18
+    }
+   ]
+  },
+  "AMD": {
+   "cur": "USD",
+   "t": 1796938916,
+   "src": [
+    {
+     "name": "Benzinga",
+     "url": "https://www.benzinga.com/quote/AMD/analyst-ratings",
+     "date": "2026-04",
+     "target": 280.45,
+     "n": 32,
+     "rating": "Buy"
+    },
+    {
+     "name": "Investing.com",
+     "url": "https://ph.investing.com/equities/adv-micro-device-consensus-estimates",
+     "date": null,
+     "target": 283.57,
+     "n": 43,
+     "rating": "Buy",
+     "lo": 178,
+     "hi": 380
+    },
+    {
+     "name": "Investing.com (NG)",
+     "url": "https://ng.investing.com/equities/adv-micro-device-consensus-estimates",
+     "date": null,
+     "target": 288.5,
+     "n": 46,
+     "lo": 210,
+     "hi": 365
+    },
+    {
+     "name": "TipRanks",
+     "url": "https://www.tipranks.com/stocks/AMD/forecast",
+     "date": null,
+     "target": 241.82,
+     "n": 37,
+     "lo": 160,
+     "hi": 300
+    }
+   ]
+  },
+  "AVGO": {
+   "cur": "USD",
+   "t": 1796938916,
+   "src": [
+    {
+     "name": "Benzinga",
+     "url": "https://benzinga.com/quote/AVGO/analyst-ratings",
+     "date": null,
+     "target": 505,
+     "n": 30,
+     "rating": "Buy"
+    },
+    {
+     "name": "Benzinga Kursziele",
+     "url": "https://www.benzinga.com/quote/avgo/price-targets",
+     "date": null,
+     "target": 496,
+     "n": 28
+    },
+    {
+     "name": "Investing.com",
+     "url": "https://www.investing.com/equities/avago-technologies-consensus-estimates",
+     "date": null,
+     "target": 456.59,
+     "n": 45,
+     "rating": "Strong Buy",
+     "lo": 335,
+     "hi": 535
+    }
+   ]
+  },
+  "NFLX": {
+   "cur": "USD",
+   "t": 1796938916,
+   "src": [
+    {
+     "name": "StockAnalysis (S&P Global)",
+     "url": "https://stockanalysis.com/stocks/nflx/ratings/",
+     "date": "2026-04-14",
+     "target": 119.69,
+     "n": 37,
+     "rating": "Buy"
+    },
+    {
+     "name": "StockAnalysis (S&P Global) Prognose",
+     "url": "https://stockanalysis.com/stocks/nflx/forecast/",
+     "date": "2026-01-09",
+     "target": 130.09,
+     "n": 34,
+     "rating": "Buy",
+     "lo": 87.5,
+     "hi": 152.5
+    },
+    {
+     "name": "Benzinga",
+     "url": "https://www.benzinga.com/quote/NFLX/price-targets",
+     "date": null,
+     "target": 103,
+     "n": 33,
+     "rating": "Buy"
+    }
+   ]
+  },
+  "PLTR": {
+   "cur": "USD",
+   "t": 1796938916,
+   "src": [
+    {
+     "name": "Investing.com",
+     "url": "https://ca.investing.com/equities/palantir-technologies-inc-consensus-estimates",
+     "date": null,
+     "target": 189.9,
+     "n": 27,
+     "rating": "Buy"
+    },
+    {
+     "name": "Benzinga",
+     "url": "https://www.benzinga.com/quote/pltr/price-targets",
+     "date": null,
+     "target": 192,
+     "n": 22,
+     "rating": "Buy"
+    },
+    {
+     "name": "StockAnalysis (S&P Global)",
+     "url": "https://stockanalysis.com/stocks/pltr/forecast/",
+     "date": "2026-03-16",
+     "target": 195.48,
+     "n": 21,
+     "rating": "Buy"
+    },
+    {
+     "name": "TipRanks",
+     "url": "https://www.tipranks.com/stocks/PLTR/forecast",
+     "date": null,
+     "target": 158.41
+    }
+   ]
+  },
+  "COIN": {
+   "cur": "USD",
+   "t": 1796938916,
+   "src": [
+    {
+     "name": "StockAnalysis (S&P Global)",
+     "url": "https://stockanalysis.com/stocks/coin/forecast/",
+     "date": "2026-02-10",
+     "target": 364.12,
+     "n": 27,
+     "rating": "Buy",
+     "lo": 221,
+     "hi": 510
+    },
+    {
+     "name": "MarketScreener",
+     "url": "https://ca.marketscreener.com/quote/stock/COINBASE-GLOBAL-INC-121300010/consensus/",
+     "date": null,
+     "target": 229.74,
+     "n": 34,
+     "lo": 107,
+     "hi": 400
+    }
+   ]
+  },
+  "MSTR": {
+   "cur": "USD",
+   "t": 1796938916,
+   "src": [
+    {
+     "name": "Investing.com",
+     "url": "https://au.investing.com/equities/microstrategy-inc-consensus-estimates",
+     "date": null,
+     "target": 303.64,
+     "n": 14,
+     "rating": "Strong Buy",
+     "lo": 130,
+     "hi": 570
+    },
+    {
+     "name": "MarketScreener",
+     "url": "https://ca.marketscreener.com/quote/stock/STRATEGY-INC-10105/consensus/",
+     "date": null,
+     "target": 351.54,
+     "n": 14,
+     "lo": 163,
+     "hi": 570
+    },
+    {
+     "name": "Benzinga",
+     "url": "https://www.benzinga.com/quote/MSTR/analyst-ratings",
+     "date": null,
+     "target": 325,
+     "n": 16,
+     "rating": "Buy"
+    }
+   ]
+  },
+  "INTC": {
+   "cur": "USD",
+   "t": 1796938916,
+   "src": [
+    {
+     "name": "MarketScreener",
+     "url": "https://ae.marketscreener.com/quote/stock/INTEL-CORPORATION-4829/consensus/",
+     "date": null,
+     "target": 116.37,
+     "n": 49,
+     "rating": "Outperform",
+     "lo": 75,
+     "hi": 200
+    },
+    {
+     "name": "Benzinga",
+     "url": "https://www.benzinga.com/quote/intc/price-targets",
+     "date": null,
+     "target": 99,
+     "n": 32,
+     "rating": "Neutral"
+    },
+    {
+     "name": "Investing.com",
+     "url": "https://www.investing.com/equities/intel-corp-consensus-estimates",
+     "date": null,
+     "target": 84.43,
+     "n": 42,
+     "rating": "Neutral",
+     "lo": 20.4,
+     "hi": 120
+    }
+   ]
+  },
+  "MU": {
+   "cur": "USD",
+   "t": 1796938916,
+   "src": [
+    {
+     "name": "Investing.com",
+     "url": "https://www.investing.com/equities/micron-tech-consensus-estimates",
+     "date": null,
+     "target": 739.48,
+     "n": 40,
+     "rating": "Strong Buy",
+     "lo": 249,
+     "hi": 1750
+    },
+    {
+     "name": "Barchart (via Yahoo Finance)",
+     "url": "https://finance.yahoo.com/markets/stocks/articles/wall-street-analysts-bullish-micron-135832422.html",
+     "date": null,
+     "target": 546.09,
+     "n": 41,
+     "rating": "Strong Buy"
+    }
+   ]
+  },
+  "ORCL": {
+   "cur": "USD",
+   "t": 1796938916,
+   "src": [
+    {
+     "name": "StockAnalysis (S&P Global)",
+     "url": "https://stockanalysis.com/stocks/orcl/ratings/",
+     "date": "2026-05-22",
+     "target": 262.89,
+     "n": 36,
+     "rating": "Buy"
+    },
+    {
+     "name": "MarketScreener",
+     "url": "https://ae.marketscreener.com/quote/stock/ORACLE-CORPORATION-30353103/consensus/",
+     "date": null,
+     "target": 248.15,
+     "n": 44,
+     "lo": 110,
+     "hi": 400
+    },
+    {
+     "name": "Benzinga",
+     "url": "https://www.benzinga.com/stock/ORCL/ratings",
+     "date": null,
+     "target": 252,
+     "n": 28,
+     "rating": "Buy"
+    }
+   ]
+  },
+  "CRM": {
+   "cur": "USD",
+   "t": 1796938916,
+   "src": [
+    {
+     "name": "Benzinga",
+     "url": "https://www.benzinga.com/quote/crm/analyst-ratings",
+     "date": null,
+     "target": 264.36,
+     "n": 37
+    },
+    {
+     "name": "MarketScreener",
+     "url": "https://ca.marketscreener.com/quote/stock/SALESFORCE-INC-120975702/consensus/",
+     "date": null,
+     "target": 245.16,
+     "n": 52,
+     "lo": 160,
+     "hi": 475
+    },
+    {
+     "name": "Investing.com",
+     "url": "https://in.investing.com/equities/salesforce-com-consensus-estimates",
+     "date": null,
+     "target": 263.22
+    }
+   ]
+  },
+  "UBER": {
+   "cur": "USD",
+   "t": 1796938916,
+   "src": [
+    {
+     "name": "StockAnalysis (S&P Global)",
+     "url": "https://stockanalysis.com/stocks/uber/forecast/",
+     "date": null,
+     "target": 107.79,
+     "n": 33,
+     "rating": "Strong Buy",
+     "lo": 75,
+     "hi": 150
+    },
+    {
+     "name": "MarketScreener",
+     "url": "https://www.marketscreener.com/quote/stock/UBER-TECHNOLOGIES-INC-57860975/consensus/",
+     "date": null,
+     "target": 112.06,
+     "n": 54,
+     "rating": "Buy",
+     "lo": 84,
+     "hi": 150
+    },
+    {
+     "name": "Investing.com",
+     "url": "https://uk.investing.com/equities/uber-technologies-inc-consensus-estimates",
+     "date": null,
+     "target": 104.1
+    },
+    {
+     "name": "TipRanks",
+     "url": "https://www.tipranks.com/stocks/uber/forecast",
+     "date": null,
+     "target": 109.81
+    }
+   ]
+  },
+  "SHOP": {
+   "cur": "USD",
+   "t": 1796938916,
+   "src": [
+    {
+     "name": "Investing.com",
+     "url": "https://uk.investing.com/equities/shopify-inc-consensus-estimates",
+     "date": null,
+     "target": 149.07,
+     "n": 46,
+     "rating": "Buy"
+    },
+    {
+     "name": "TipRanks",
+     "url": "https://www.tipranks.com/stocks/shop/forecast",
+     "date": null,
+     "target": 175.51,
+     "n": 31
+    },
+    {
+     "name": "StockAnalysis (S&P Global)",
+     "url": "https://stockanalysis.com/stocks/shop/forecast/",
+     "date": "2026-01",
+     "target": 167.48,
+     "n": 31,
+     "rating": "Buy"
+    }
+   ]
+  },
+  "SMCI": {
+   "cur": "USD",
+   "t": 1796938916,
+   "src": [
+    {
+     "name": "Benzinga",
+     "url": "https://www.benzinga.com/quote/SMCI/sentiment",
+     "date": "2026-10",
+     "target": 41,
+     "n": 24,
+     "rating": "Buy",
+     "lo": 22,
+     "hi": 70
+    },
+    {
+     "name": "StockAnalysis (S&P Global)",
+     "url": "https://stockanalysis.com/stocks/smci/forecast/",
+     "date": "2026-03",
+     "target": 39.53,
+     "n": 15,
+     "rating": "Hold",
+     "lo": 26,
+     "hi": 64
+    },
+    {
+     "name": "TipRanks",
+     "url": "https://www.tipranks.com/stocks/smci/forecast",
+     "date": null,
+     "target": 45.36
+    }
+   ]
+  },
+  "ARM": {
+   "cur": "USD",
+   "t": 1796938916,
+   "src": [
+    {
+     "name": "Benzinga",
+     "url": "https://kr.benzinga.com/quote/ARM/analyst-ratings",
+     "date": "2026-12-02",
+     "target": 270.16,
+     "n": 23,
+     "rating": "Buy",
+     "lo": 140,
+     "hi": 500
+    },
+    {
+     "name": "MarketScreener",
+     "url": "https://uk.marketscreener.com/quote/stock/ARM-HOLDINGS-PLC-159091235/consensus/",
+     "date": null,
+     "target": 290.7,
+     "n": 43,
+     "lo": 125,
+     "hi": 500
+    },
+    {
+     "name": "StockAnalysis (S&P Global)",
+     "url": "https://stockanalysis.com/stocks/arm/forecast/",
+     "date": null,
+     "target": 257.3,
+     "n": 40,
+     "lo": 125,
+     "hi": 500
+    },
+    {
+     "name": "Investing.com",
+     "url": "https://www.investing.com/equities/arm-consensus-estimates",
+     "date": null,
+     "target": 290.71
+    }
+   ]
+  },
+  "HOOD": {
+   "cur": "USD",
+   "t": 1796938916,
+   "src": [
+    {
+     "name": "StockAnalysis (S&P Global)",
+     "url": "https://stockanalysis.com/stocks/hood/forecast/",
+     "date": "2025-12-11",
+     "target": 119.48,
+     "n": 23,
+     "rating": "Buy"
+    },
+    {
+     "name": "TIKR",
+     "url": "https://www.tikr.com/blog/robinhood-is-down-56-from-its-high-wall-street-still-sees-126",
+     "date": null,
+     "target": 126,
+     "n": 32
+    },
+    {
+     "name": "TipRanks",
+     "url": "https://www.tipranks.com/stocks/hood/forecast",
+     "date": null,
+     "target": 135,
+     "n": 18
+    }
+   ]
+  },
+  "SOFI": {
+   "cur": "USD",
+   "t": 1797025348,
+   "src": [
+    {
+     "name": "StockAnalysis (S&P Global)",
+     "url": "https://stockanalysis.com/stocks/sofi/ratings/",
+     "date": "2026-04-02",
+     "target": 25.7,
+     "n": 16,
+     "rating": "Buy"
+    },
+    {
+     "name": "MarketScreener",
+     "url": "https://in.marketscreener.com/quote/stock/SOFI-TECHNOLOGIES-INC-115884899/consensus/",
+     "date": null,
+     "target": 26.87,
+     "rating": "Hold",
+     "hi": 38
+    },
+    {
+     "name": "TipRanks",
+     "url": "https://www.tipranks.com/stocks/sofi/forecast",
+     "date": null,
+     "target": 21.9,
+     "lo": 12,
+     "hi": 31
+    }
+   ]
+  },
+  "AMC": {
+   "cur": "USD",
+   "t": 1797025348,
+   "src": [
+    {
+     "name": "StockAnalysis (S&P Global)",
+     "url": "https://stockanalysis.com/stocks/amc/forecast/",
+     "date": null,
+     "target": 1.95,
+     "n": 7,
+     "rating": "Hold",
+     "lo": 1.2,
+     "hi": 3
+    },
+    {
+     "name": "Google Finance",
+     "url": "https://www.google.com/finance/quote/AMC:NYSE?window=1Y",
+     "date": null,
+     "target": 2.8,
+     "n": 7
+    },
+    {
+     "name": "WallStreetZen",
+     "url": "https://www.wallstreetzen.com/stocks/us/nyse/amc/stock-forecast",
+     "date": null,
+     "target": 2.45,
+     "n": 6,
+     "lo": 1.2,
+     "hi": 4
+    },
+    {
+     "name": "Public.com",
+     "url": "https://public.com/stocks/amc/forecast-price-target",
+     "date": null,
+     "target": 2.34,
+     "n": 5,
+     "rating": "Hold"
+    }
+   ]
+  },
+  "RKLB": {
+   "cur": "USD",
+   "t": 1797025348,
+   "src": [
+    {
+     "name": "24/7 Wall St.",
+     "url": "https://247wallst.com/investing/2026/12/01/rocket-labs-3-57-billion-opportunity-could-make-2027-a-defining-year-for-investors/",
+     "date": "2026-12-01",
+     "target": 90.62,
+     "n": 22,
+     "rating": "Buy"
+    },
+    {
+     "name": "Benzinga",
+     "url": "https://kr.benzinga.com/quote/RKLB/price-targets",
+     "date": null,
+     "target": 88,
+     "n": 27,
+     "rating": "Buy",
+     "lo": 7,
+     "hi": 135
+    },
+    {
+     "name": "MarketScreener",
+     "url": "https://uk.marketscreener.com/quote/stock/ROCKET-LAB-CORPORATION-126208072/consensus/",
+     "date": null,
+     "target": 103.91,
+     "n": 18,
+     "lo": 60,
+     "hi": 150
+    }
+   ]
+  },
+  "IONQ": {
+   "cur": "USD",
+   "t": 1797025348,
+   "src": [
+    {
+     "name": "Benzinga",
+     "url": "https://www.benzinga.com/quote/IONQ/analyst-ratings",
+     "date": null,
+     "target": 62,
+     "n": 19,
+     "rating": "Buy",
+     "lo": 30,
+     "hi": 100
+    },
+    {
+     "name": "MarketScreener",
+     "url": "https://www.marketscreener.com/quote/stock/IONQ-INC-117182090/consensus/",
+     "date": null,
+     "target": 69.11,
+     "n": 12,
+     "rating": "Buy"
+    },
+    {
+     "name": "TipRanks",
+     "url": "https://www.tipranks.com/stocks/ionq/forecast",
+     "date": null,
+     "target": 61.63,
+     "n": 9,
+     "lo": 32,
+     "hi": 100
+    }
+   ]
+  },
+  "PANW": {
+   "cur": "USD",
+   "t": 1797025348,
+   "src": [
+    {
+     "name": "StockAnalysis (S&P Global)",
+     "url": "https://stockanalysis.com/stocks/panw/forecast/",
+     "date": null,
+     "target": 218.25,
+     "n": 36,
+     "rating": "Buy"
+    },
+    {
+     "name": "Zacks",
+     "url": "https://www.zacks.com/stock/research/PANW/price-target-stock-forecast",
+     "date": null,
+     "target": 208.19,
+     "n": 48
+    },
+    {
+     "name": "TipRanks",
+     "url": "https://tipranks.com/stocks/panw/forecast",
+     "date": null,
+     "target": 212.84,
+     "n": 34
+    }
+   ]
+  },
+  "JPM": {
+   "cur": "USD",
+   "t": 1797025348,
+   "src": [
+    {
+     "name": "StockAnalysis (S&P Global)",
+     "url": "https://stockanalysis.com/stocks/jpm/forecast/",
+     "date": null,
+     "target": 342.19,
+     "n": 24,
+     "rating": "Buy",
+     "lo": 295,
+     "hi": 391
+    },
+    {
+     "name": "Yahoo Finance (Barchart)",
+     "url": "https://finance.yahoo.com/markets/stocks/articles/wall-street-analysts-target-price-115018010.html",
+     "date": null,
+     "target": 336.5,
+     "hi": 391
+    },
+    {
+     "name": "TipRanks",
+     "url": "https://www.tipranks.com/stocks/JPM/forecast",
+     "date": null,
+     "target": 338.77
+    }
+   ]
+  },
+  "UNH": {
+   "cur": "USD",
+   "t": 1797025348,
+   "src": [
+    {
+     "name": "TIKR",
+     "url": "https://www.tikr.com/blog/raymond-james-just-upgraded-unitedhealth-to-strong-buy-with-a-450-target-heres-what-changed",
+     "date": "2026-12",
+     "target": 474,
+     "n": 27
+    },
+    {
+     "name": "Tickeron",
+     "url": "https://tickeron.com/blogs/unitedhealth-group-unh-can-the-stock-deliver-34-to-hit-485-54684/",
+     "date": "2026-12-05",
+     "target": 485,
+     "n": 15
+    },
+    {
+     "name": "Fintel",
+     "url": "https://fintel.io/s/us/UNH",
+     "date": "2026-11-30",
+     "target": 481.28,
+     "hi": 557.55
+    }
+   ]
+  },
+  "XOM": {
+   "cur": "USD",
+   "t": 1797025348,
+   "src": [
+    {
+     "name": "WallStreetZen",
+     "url": "https://www.wallstreetzen.com/stocks/us/nyse/xom/stock-forecast",
+     "date": null,
+     "target": 169.89,
+     "n": 18,
+     "lo": 153,
+     "hi": 185
+    },
+    {
+     "name": "StockAnalysis (S&P Global)",
+     "url": "https://stockanalysis.com/stocks/xom/forecast",
+     "date": null,
+     "target": 169.91,
+     "n": 25,
+     "rating": "Buy"
+    },
+    {
+     "name": "Yahoo Finance (Barchart)",
+     "url": "https://finance.yahoo.com/sectors/energy/articles/wall-street-bullish-bearish-exxon-120832326.html",
+     "date": null,
+     "target": 162.52,
+     "hi": 195
+    }
+   ]
+  },
+  "WMT": {
+   "cur": "USD",
+   "t": 1797025348,
+   "src": [
+    {
+     "name": "Investing.com",
+     "url": "https://www.investing.com/equities/wal-mart-stores-consensus-estimates",
+     "date": "2026-11",
+     "target": 136.15
+    },
+    {
+     "name": "MarketScreener",
+     "url": "https://www.marketscreener.com/quote/stock/WALMART-INC-4841/consensus/",
+     "date": "2026-09-29",
+     "target": 142.69,
+     "n": 15
+    },
+    {
+     "name": "StockAnalysis (S&P Global)",
+     "url": "https://stockanalysis.com/stocks/wmt/forecast/",
+     "date": "2026-04",
+     "target": 133.69,
+     "rating": "Strong Buy"
+    }
+   ]
+  },
+  "COST": {
+   "cur": "USD",
+   "t": 1797025348,
+   "src": [
+    {
+     "name": "24/7 Wall St.",
+     "url": "https://247wallst.com/investing/2026/11/29/costco-stock-could-deliver-another-strong-year-for-shareholders/",
+     "date": "2026-11-29",
+     "target": 1085.35
+    },
+    {
+     "name": "TIKR",
+     "url": "https://www.tikr.com/blog/btig-raises-its-costco-target-to-1275-is-it-still-too-low",
+     "date": "2026-12",
+     "target": 1084
+    },
+    {
+     "name": "TipRanks",
+     "url": "https://www.tipranks.com/stocks/COST/forecast",
+     "date": null,
+     "target": 1091.94,
+     "n": 24
+    }
+   ]
+  },
+  "DIS": {
+   "cur": "USD",
+   "t": 1797025348,
+   "src": [
+    {
+     "name": "Benzinga",
+     "url": "https://kr.benzinga.com/quote/DIS/sentiment",
+     "date": "2026-11",
+     "target": 132,
+     "n": 23,
+     "hi": 147
+    },
+    {
+     "name": "StockAnalysis (S&P Global)",
+     "url": "https://stockanalysis.com/stocks/DIS/forecast",
+     "date": null,
+     "target": 132,
+     "rating": "Strong Buy"
+    },
+    {
+     "name": "TipRanks",
+     "url": "https://tipranks.com/stocks/dis/forecast",
+     "date": null,
+     "target": 139.06,
+     "rating": "Strong Buy"
+    },
+    {
+     "name": "Investing.com",
+     "url": "https://in.investing.com/equities/disney-consensus-estimates",
+     "date": null,
+     "target": 128.42,
+     "n": 31
+    }
+   ]
+  },
+  "BA": {
+   "cur": "USD",
+   "t": 1797025348,
+   "src": [
+    {
+     "name": "Benzinga",
+     "url": "https://www.benzinga.com/quote/BA/analyst-ratings",
+     "date": "2026-11",
+     "target": 251,
+     "n": 21,
+     "rating": "Buy"
+    },
+    {
+     "name": "MarketScreener",
+     "url": "https://ae.marketscreener.com/quote/stock/BOEING-4816/consensus/",
+     "date": null,
+     "target": 267.22,
+     "n": 29
+    }
+   ]
+  },
+  "ANT": {
+   "cur": "USD",
+   "t": 1797025348,
+   "src": [
+    {
+     "name": "Walnut (S&P Global)",
+     "url": "https://walnutinvest.com/stocks/ant/forecast",
+     "date": "2026-11",
+     "target": 118.93,
+     "n": 6,
+     "rating": "Buy"
+    },
+    {
+     "name": "Bullstory",
+     "url": "https://bullstory.io/en/stocks/ant/forecast/analyst-rating",
+     "date": "2026-11",
+     "target": 120.32,
+     "n": 11
+    },
+    {
+     "name": "Investing.com",
+     "url": "https://uk.investing.com/equities/anthropic",
+     "date": null,
+     "target": 131.09,
+     "lo": 90,
+     "hi": 300
+    }
+   ]
+  },
+  "GME": {
+   "cur": "USD",
+   "t": 1797111744,
+   "src": [
+    {
+     "name": "StockAnalysis",
+     "url": "https://stockanalysis.com/stocks/gme/forecast/",
+     "date": "2025-11-18",
+     "target": 13.5,
+     "n": 1,
+     "rating": "Sell"
+    },
+    {
+     "name": "Benzinga",
+     "url": "https://www.benzinga.com/quote/GME/price-targets",
+     "date": null,
+     "target": 13.5,
+     "n": 1,
+     "rating": "Underperform"
+    }
+   ]
+  },
+  "LULU": {
+   "cur": "USD",
+   "t": 1797111744,
+   "src": [
+    {
+     "name": "Benzinga",
+     "url": "https://kr.benzinga.com/quote/LULU/price-targets",
+     "date": "2026-08",
+     "target": 134,
+     "n": 21,
+     "rating": "Neutral"
+    }
+   ]
+  },
+  "SPCX": {
+   "cur": "USD",
+   "t": 1797111744,
+   "src": [
+    {
+     "name": "Investing.com",
+     "url": "https://uk.investing.com/equities/spacex-consensus-estimates",
+     "date": null,
+     "target": 252.42,
+     "n": 39,
+     "rating": "Buy",
+     "lo": 70,
+     "hi": 800
+    },
+    {
+     "name": "TipRanks",
+     "url": "https://www.tipranks.com/stocks/spcx/forecast",
+     "date": null,
+     "target": 233.18,
+     "n": 31,
+     "rating": "Moderate Buy",
+     "lo": 75,
+     "hi": 800
+    },
+    {
+     "name": "MarketScreener",
+     "url": "https://www.marketscreener.com/quote/stock/SPACEX-SPACE-EXPLORATION--209671113/consensus/",
+     "date": null,
+     "target": 240.04,
+     "n": 33,
+     "rating": "Buy"
+    },
+    {
+     "name": "Benzinga",
+     "url": "https://www.benzinga.com/quote/spcx/price-targets",
+     "date": null,
+     "target": 226,
+     "n": 29,
+     "rating": "Buy"
+    }
+   ]
+  },
+  "SIE.DE": {
+   "cur": "EUR",
+   "t": 1797111744,
+   "src": [
+    {
+     "name": "aktiencheck.de",
+     "url": "https://aktiencheck.de/artikel/siemens-aktie-prognose-analysten-sehen-im-schnitt-rund-309-euro-traegt-der",
+     "date": "2026-11-18",
+     "target": 309,
+     "n": 27,
+     "lo": 232,
+     "hi": 345
+    },
+    {
+     "name": "Börse Express",
+     "url": "https://www.boerse-express.com/analyse/siemens-aktie-kaufen-oder-verkaufen",
+     "date": "2026-09-06",
+     "target": 300.76,
+     "n": 24
+    }
+   ]
+  },
+  "DTE.DE": {
+   "cur": "EUR",
+   "t": 1797111744,
+   "src": [
+    {
+     "name": "aktiencheck.de",
+     "url": "https://aktiencheck.de/artikel/deutsche-telekom-aktie-prognose-kursziele-von-28-bis-43-euro-wer-hat-im",
+     "date": "2026-11-20",
+     "target": 35.06,
+     "n": 19,
+     "lo": 28.1,
+     "hi": 43
+    },
+    {
+     "name": "Börse Express",
+     "url": "https://www.boerse-express.com/analyse/deutsche-telekom-aktie-kaufen-oder-verkaufen",
+     "date": "2026-10-18",
+     "target": 36.43,
+     "n": 17
+    },
+    {
+     "name": "aktien.guide",
+     "url": "https://aktien.guide/kursziel/Deutsche-Telekom-DE0005557508",
+     "date": null,
+     "target": 38.76
+    },
+    {
+     "name": "AlphaSpread",
+     "url": "https://www.alphaspread.com/de/security/xmun/dte/analyst-estimates",
+     "date": null,
+     "target": 37.45
+    }
+   ]
+  },
+  "RHM.DE": {
+   "cur": "EUR",
+   "t": 1797111744,
+   "src": [
+    {
+     "name": "MarketScreener (über Capital.com)",
+     "url": "https://capital.com/de-at/market-updates/rheinmetall-stock-forecast-13-02-2026",
+     "date": "2026-02",
+     "target": 2195.63,
+     "n": 19
+    }
+   ]
+  },
+  "MBG.DE": {
+   "cur": "EUR",
+   "t": 1797111744,
+   "src": [
+    {
+     "name": "LYNX",
+     "url": "https://www.lynxbroker.de/boerse/boerse-kurse/aktien/mercedes-benz-group-aktie/mercedes-benz-group-analyse/",
+     "date": "2026-10-27",
+     "target": 57.2,
+     "n": 23
+    },
+    {
+     "name": "aktien.guide",
+     "url": "https://aktien.guide/kursziel/Mercedes-Benz-Group-DE0007100000",
+     "date": "2026-09",
+     "target": 56.1,
+     "n": 32,
+     "lo": 36.36,
+     "hi": 77.49
+    },
+    {
+     "name": "Fintel (über Capital.com)",
+     "url": "https://capital.com/de-int/analysis/mercedes-benz-group-stock-forecast",
+     "date": "2026-01",
+     "target": 63.07,
+     "lo": 40.4,
+     "hi": 82.95
+    }
+   ]
+  },
+  "VOW3.DE": {
+   "cur": "EUR",
+   "t": 1797111744,
+   "src": [
+    {
+     "name": "StockAnalysis/S&P Global (über FTD)",
+     "url": "https://www.ftd.de/boerse/aktien/volkswagen-aktie-prognose-2027/",
+     "date": null,
+     "target": 105.31,
+     "n": 21,
+     "lo": 80,
+     "hi": 120
+    },
+    {
+     "name": "MarketScreener",
+     "url": "https://www.marketscreener.com/quote/stock/VOLKSWAGEN-AG-436737/consensus/",
+     "date": null,
+     "target": 111.6,
+     "n": 21,
+     "rating": "Outperform"
+    },
+    {
+     "name": "TradingView",
+     "url": "https://in.tradingview.com/symbols/FWB-VOW3/forecast",
+     "date": null,
+     "target": 109.07,
+     "rating": "Buy",
+     "lo": 85,
+     "hi": 151
+    },
+    {
+     "name": "TipRanks",
+     "url": "https://www.tipranks.com/stocks/de:vow3/forecast",
+     "date": null,
+     "target": 114.89
+    }
+   ]
+  },
+  "BAS.DE": {
+   "cur": "EUR",
+   "t": 1797111744,
+   "src": [
+    {
+     "name": "Finanztrends",
+     "url": "https://www.finanztrends.de/news/basf-aktie-zwoelf-von-19-analysten-empfehlen-kauf/",
+     "date": null,
+     "target": 54.08,
+     "n": 19
+    }
+   ]
+  },
+  "BAYN.DE": {
+   "cur": "EUR",
+   "t": 1797111744,
+   "src": [
+    {
+     "name": "Börse Express",
+     "url": "https://www.boerse-express.com/analyse/bayer-aktie-kaufen-oder-verkaufen",
+     "date": "2026-07-26",
+     "target": 54.92,
+     "n": 18,
+     "rating": "Übergewichten"
+    },
+    {
+     "name": "aktien.guide",
+     "url": "https://aktien.guide/kursziel/Bayer-DE000BAY0017",
+     "date": null,
+     "target": 59.67,
+     "n": 24
+    }
+   ]
+  },
+  "IFX.DE": {
+   "cur": "EUR",
+   "t": 1797111744,
+   "src": [
+    {
+     "name": "aktiencheck.de",
+     "url": "https://aktiencheck.de/artikel/infineon-aktie-prognose-kursziele-von-64-bis-100-euro-bei-42-euro-kurs-wer",
+     "date": "2026-11-25",
+     "target": 80,
+     "n": 25,
+     "rating": "Kaufen"
+    }
+   ]
+  },
+  "ADS.DE": {
+   "cur": "EUR",
+   "t": 1797111744,
+   "src": [
+    {
+     "name": "Börse Express",
+     "url": "https://www.boerse-express.com/analyse/adidas-aktie-kaufen-oder-verkaufen",
+     "date": "2026-11-01",
+     "target": 198.17,
+     "n": 31,
+     "rating": "Kaufen"
+    },
+    {
+     "name": "aktien.guide",
+     "url": "https://aktien.guide/kursziel/Adidas-DE000A1EWWW0",
+     "date": null,
+     "target": 212.16,
+     "n": 35
+    }
+   ]
+  },
+  "DBK.DE": {
+   "cur": "EUR",
+   "t": 1797111744,
+   "src": [
+    {
+     "name": "Börse Express",
+     "url": "https://www.boerse-express.com/analyse/deutsche-bank-aktie-kaufen-oder-verkaufen",
+     "date": "2026-09-20",
+     "target": 34.03
+    },
+    {
+     "name": "aktien.guide",
+     "url": "https://aktien.guide/kursziel/Deutsche-Bank-DE0005140008",
+     "date": null,
+     "target": 36.72,
+     "n": 22
+    }
+   ]
+  },
+  "AIR.DE": {
+   "cur": "EUR",
+   "t": 1797111744,
+   "src": [
+    {
+     "name": "aktiencheck.de",
+     "url": "https://aktiencheck.de/artikel/airbus-aktienanalyse-minus-von-rund-3-prozent-trotz-rekord-auftragsbestand",
+     "date": "2026-11",
+     "target": 230,
+     "n": 11,
+     "lo": 210,
+     "hi": 250
+    },
+    {
+     "name": "Börse Express",
+     "url": "https://www.boerse-express.com/analyse/airbus-aktie-kaufen-oder-verkaufen",
+     "date": "2026-07-26",
+     "target": 219.32,
+     "n": 24
+    }
+   ]
   }
+ }
 }
