@@ -81,8 +81,9 @@ public class MainActivity extends Activity {
         if (state != null) web.restoreState(state);
         else web.loadUrl(ORIGIN + "index.html" + (fromAlert(getIntent()) ? "#heute" : ""));
 
-        AlertJob.schedule(this);
-        askNotify();
+        // Die Hintergrundprüfung darf den Start der App nie verhindern
+        try { AlertJob.schedule(this); } catch (Throwable t) { /* ohne Benachrichtigungen weiter */ }
+        try { askNotify(); } catch (Throwable t) { /* ohne Nachfrage weiter */ }
     }
 
     private static boolean fromAlert(Intent i) {

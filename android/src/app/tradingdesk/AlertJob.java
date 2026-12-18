@@ -68,10 +68,10 @@ public class AlertJob extends JobService {
             public void run() {
                 try {
                     if (marketWindow()) check(AlertJob.this);
-                } catch (Exception e) {
+                } catch (Throwable t) {
                     /* nächster Lauf versucht es wieder */
                 }
-                jobFinished(params, false);
+                try { jobFinished(params, false); } catch (Throwable t) { /* Job schon beendet */ }
             }
         }, "signale").start();
         return true;

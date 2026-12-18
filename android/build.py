@@ -103,6 +103,8 @@ def manifest(vcode, vname):
         ('uses-permission', [A('name', 'str', 'android.permission.INTERNET')], []),
         ('uses-permission', [A('name', 'str', 'android.permission.POST_NOTIFICATIONS')], []),
         ('uses-permission', [A('name', 'str', 'android.permission.RECEIVE_BOOT_COMPLETED')], []),
+        # Ab Android 14 Pflicht für Hintergrundjobs mit Netzbedingung (sonst SecurityException beim Einplanen)
+        ('uses-permission', [A('name', 'str', 'android.permission.ACCESS_NETWORK_STATE')], []),
         ('application', [A('label', 'str', 'Trading Desk'), A('icon', 'ref', R_IC_LAUNCHER), A('roundIcon', 'ref', R_IC_LAUNCHER),
                          A('theme', 'ref', THEME_LIGHT_NOACTIONBAR), A('allowBackup', 'bool', False), A('hardwareAccelerated', 'bool', True),
                          A('supportsRtl', 'bool', True), A('usesCleartextTraffic', 'bool', False)], [

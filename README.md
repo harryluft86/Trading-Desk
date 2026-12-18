@@ -6,7 +6,7 @@ Acht KI-Agenten (Scanner, News, Trader, Skeptiker, Risiko, Exit, Prognose, Progn
 
 ## Android-App herunterladen
 
-**[TradingDesk.apk](https://github.com/harryluft86/Trading-Desk/raw/main/download/TradingDesk.apk)** (Version 1.5, ab Android 7) – **Neu in 1.5: Live-Signale mit Benachrichtigung.** Während der Handelszeit prüft eine GitHub Action alle 30 Minuten die laufende Tageskerze aller Werte; die App schaut im Hintergrund nach und meldet neue Momentum-Signale und Branchen-Rallys per Benachrichtigung (abschaltbar in den Android-Einstellungen unter Apps → Trading Desk → Benachrichtigungen). In der Übersicht zeigt die Karte „Live-Signale heute“ alles, was an diesem Tag gemeldet wurde, darunter die Karte „Bewegungen“ mit den stärksten Tagesveränderungen. Aurora-Design (Kopfzeile und Fenster jetzt deckend, nichts überlappt mehr): Glas-Karten auf Farbverlauf, Limette als Akzent, schwebende Reiter-Leiste, Schriften Space Grotesk und Plus Jakarta Sans; Chart mit Volumen und Fadenkreuz (Datum, Eröffnung, Hoch, Tief, Schluss), Logos für jeden Wert, Kennzahlen kaufen/warten/nicht kaufen in der Übersicht. Dazu Depot, Suche mit Watchlist, Prognose-Reiter, bearbeitbare Werte-Auswahl
+**[TradingDesk.apk](https://github.com/harryluft86/Trading-Desk/raw/main/download/TradingDesk.apk)** (Version 1.5.1, ab Android 7) – **Neu in 1.5: Live-Signale mit Benachrichtigung.** Während der Handelszeit prüft eine GitHub Action alle 30 Minuten die laufende Tageskerze aller Werte; die App schaut im Hintergrund nach und meldet neue Momentum-Signale und Branchen-Rallys per Benachrichtigung (abschaltbar in den Android-Einstellungen unter Apps → Trading Desk → Benachrichtigungen). In der Übersicht zeigt die Karte „Live-Signale heute“ alles, was an diesem Tag gemeldet wurde, darunter die Karte „Bewegungen“ mit den stärksten Tagesveränderungen. Aurora-Design (Kopfzeile und Fenster jetzt deckend, nichts überlappt mehr): Glas-Karten auf Farbverlauf, Limette als Akzent, schwebende Reiter-Leiste, Schriften Space Grotesk und Plus Jakarta Sans; Chart mit Volumen und Fadenkreuz (Datum, Eröffnung, Hoch, Tief, Schluss), Logos für jeden Wert, Kennzahlen kaufen/warten/nicht kaufen in der Übersicht. Dazu Depot, Suche mit Watchlist, Prognose-Reiter, bearbeitbare Werte-Auswahl
 
 Depot, Watchlist und Reihenfolge bleiben nur auf dem Handy gespeichert (nicht im Repo) und überstehen Updates der App
 
@@ -54,7 +54,7 @@ Bauen (Java 21, Python 3, Node mit Playwright):
 KS_PASS=… python3 android/build.py \
   --tools TOOLS --www WWW --keystore tradingdesk.p12 \
   --data-base https://raw.githubusercontent.com/harryluft86/Trading-Desk/data/ \
-  --version-code 7 --version-name 1.5 --out TradingDesk.apk
+  --version-code 8 --version-name 1.5.1 --out TradingDesk.apk
 ```
 
 - `TOOLS` enthält von Maven Central: `org.robolectric:android-all:14-robolectric-10818077`, `com.jakewharton.android.repackaged:dalvik-dx:16.0.1`, `com.android.tools.build:apksig:2.3.0`.
