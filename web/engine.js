@@ -340,6 +340,100 @@
     return { curve, trades: done, end: curve[curve.length - 1].eq, bhEnd: curve[curve.length - 1].bh, dd, wins, closed: closed.length };
   }
 
-  const api = { AGENTS, HOLD, holdView, P, prepare, simulate, fxAt, conv, deep, scanObs, skeptic, forecast, liveNow, decide };
+
+  // ---------- Bewegungen, Branchen-Rallys und Momentum-Signal (nur Tageskerzen) ----------
+  // Branchen für die Rally-Erkennung. Ein Wert kann in zwei Gruppen stehen.
+  const GROUPS = {
+    'Halbleiter': ['NVDA', 'AMD', 'AVGO', 'INTC', 'MU', 'SMCI', 'ARM', 'IFX.DE', 'SOXL'],
+    'Big Tech': ['AAPL', 'MSFT', 'AMZN', 'META', 'GOOGL', 'NFLX'],
+    'Software & Internet': ['ORCL', 'CRM', 'PLTR', 'PANW', 'SAP.DE', 'SHOP', 'UBER'],
+    'Fintech & Krypto-Aktien': ['HOOD', 'SOFI', 'COIN', 'MSTR'],
+    'Zahlungen, Banken & Versicherer': ['V', 'MA', 'JPM', 'ALV.DE', 'DBK.DE', 'MUV2.DE'],
+    'Auto': ['TSLA', 'MBG.DE', 'BMW.DE', 'VOW3.DE'],
+    'Industrie, Luft- & Raumfahrt': ['SIE.DE', 'RHM.DE', 'AIR.DE', 'BA', 'ENR.DE', 'DHL.DE', 'RKLB', 'SPCX'],
+    'Zukunftstechnik': ['IONQ', 'RKLB', 'SPCX'],
+    'Gesundheit': ['LLY', 'UNH', 'BAYN.DE'],
+    'Konsum & Unterhaltung': ['KO', 'WMT', 'COST', 'DIS', 'LULU', 'ADS.DE', 'GME', 'AMC'],
+    'Energie & Chemie': ['XOM', 'BAS.DE'],
+    'Indizes': ['SPY', 'QQQ', '^GDAXI'],
+    'Krypto': ['BTC', 'ETH', 'SOL', 'XRP', 'BNB', 'DOGE', 'ADA', 'AVAX', 'LINK', 'DOT', 'LTC', 'TRX', 'NEAR', 'SUI', 'TON']
+  };
+  // Regeln, im Backtest auf zwei Jahren Tageskerzen gewählt (siehe momentum().stats)
+  const MOM = { strong: { Krypto: 0.06, other: 0.04 }, pct: 0.06, atr: 2, top: 2 / 3, minRally: 3, fwd: 20, recentDays: 91 };
+  const strongOf = k => MOM.strong[k] ?? MOM.strong.other;
+
+  function dayStats(p, i) {
+    const b = p.a.d, x = p.ind; if (!b || i < 61 || i >= b.length) return null;
+    const [t, o, h, l, c, v] = b[i], pc = b[i - 1][4], chg = c / pc - 1, atrp = x.atr[i - 1] / pc;
+    let lo20 = Infinity; for (let j = i - 20; j < i; j++) lo20 = Math.min(lo20, b[j][3]);
+    return { i, t, day: KEY.d(t), c, chg, m: atrp > 0 ? chg / atrp : NaN, cs: h > l ? (c - l) / (h - l) : 0.5,
+      volR: x.volAvg[i] > 0 && v > 0 ? v / x.volAvg[i] : NaN, down: c < x.ema50[i], u200: i >= 200 && c < x.ema200[i], hi20: c > x.hh[i], lo20: c < lo20 };
+  }
+  // Art der Bewegung, für die Anzeige
+  function moveKind(r) {
+    if (r.chg >= 0) return r.hi20 ? (r.volR > 1.3 ? 'ausbruch' : 'ausbruchnv') : r.down ? 'erholung' : 'schub';
+    return r.lo20 ? 'bruch' : r.down ? 'abverkauf' : 'ruecksetzer';
+  }
+
+  function momentum(prep) {
+    const per = prep.per, gOf = {};
+    for (const g in GROUPS) for (const s of GROUPS[g]) (gOf[s] = gOf[s] || []).push(g);
+    // Pro Tag und Gruppe: wer war dabei, wer stieg/fiel stark
+    const days = {};
+    for (const s in per) {
+      const p = per[s], gs = gOf[s]; if (!gs || !p.a.d) continue;
+      const thr = strongOf(p.a.k);
+      for (let i = 61; i < p.a.d.length; i++) {
+        const b = p.a.d, chg = b[i][4] / b[i - 1][4] - 1, d = KEY.d(b[i][0]);
+        for (const g of gs) { const e = ((days[d] = days[d] || {})[g] = days[d][g] || { n: 0, up: [], dn: [], all: [] });
+          e.n++; e.all.push({ s, chg }); if (chg >= thr) e.up.push({ s, chg }); else if (chg <= -thr) e.dn.push({ s, chg }); }
+      }
+    }
+    const isRally = e => e && e.up.length >= MOM.minRally && e.up.length >= e.n / 2;
+    const isDump = e => e && e.dn.length >= MOM.minRally && e.dn.length >= e.n / 2;
+    const rallyOf = (s, d) => (gOf[s] || []).find(g => isRally(days[d]?.[g])) || null;
+    // Momentum-Signal: nur Aktien und ETFs (bei Krypto zeigte der Backtest keinen Vorteil)
+    function sig(s, i) {
+      const p = per[s]; if (!p || p.a.k === 'Krypto') return null;
+      const r = dayStats(p, i); if (!r || r.chg <= 0) return null;
+      const rally = rallyOf(s, r.day), why = [];
+      if (r.chg >= MOM.pct) why.push('pct'); if (r.m >= MOM.atr) why.push('atr'); if (rally) why.push('rally');
+      return Object.assign(r, { on: r.cs >= MOM.top && why.length > 0, why, rally });
+    }
+    // Backtest: Einstieg zum nächsten Eröffnungskurs, Ergebnis nach 10 und 20 Handelstagen
+    const acc = () => ({ n: 0, s10: 0, s20: 0, w20: 0 }), add = (A, b, i) => { const e = b[i + 1][1], r20 = b[i + MOM.fwd][4] / e - 1; A.n++; A.s10 += b[i + 10][4] / e - 1; A.s20 += r20; if (r20 > 0) A.w20++; };
+    const all = acc(), base = acc(), recent = acc(), recentBase = acc();
+    let tMax = 0; for (const s in per) { const b = per[s].a.d; if (b && b.length) tMax = Math.max(tMax, b[b.length - 1][0]); }
+    const cut = tMax - MOM.recentDays * 86400; let from = Infinity;
+    for (const s in per) {
+      const p = per[s], b = p.a.d; if (p.a.k === 'Krypto' || !b) continue;
+      for (let i = 61; i + MOM.fwd < b.length; i++) {
+        const z = sig(s, i), rec = b[i][0] >= cut;
+        add(base, b, i); if (rec) add(recentBase, b, i);
+        if (z && z.on) { add(all, b, i); from = Math.min(from, b[i][0]); if (rec) add(recent, b, i); }
+      }
+    }
+    const fin = A => ({ n: A.n, avg10: A.n ? A.s10 / A.n : NaN, avg20: A.n ? A.s20 / A.n : NaN, hit20: A.n ? A.w20 / A.n : NaN });
+    const stats = { all: fin(all), base: fin(base), recent: fin(recent), recentBase: fin(recentBase), from: isFinite(from) ? from : null, fwd: MOM.fwd, recentDays: MOM.recentDays };
+    // Gruppen-Ereignisse eines Tages
+    function events(d) {
+      const out = []; for (const g in days[d] || {}) { const e = days[d][g];
+        if (isRally(e)) out.push({ g, kind: 'rally', n: e.n, hit: e.up.slice().sort((x, y) => y.chg - x.chg), rose: e.all.filter(z => z.chg > 0).length });
+        else if (isDump(e)) out.push({ g, kind: 'dump', n: e.n, hit: e.dn.slice().sort((x, y) => x.chg - y.chg), fell: e.all.filter(z => z.chg < 0).length }); }
+      return out.sort((x, y) => y.hit.length / y.n - x.hit.length / x.n);
+    }
+    // Bewegungen der letzten Kerze je Wert
+    function moves(list) {
+      const out = [];
+      for (const s of list) { const p = per[s]; if (!p || !p.a.d) continue; const r = dayStats(p, p.a.d.length - 1); if (!r) continue;
+        const big = Math.abs(r.chg) >= strongOf(p.a.k) || (Math.abs(r.m) >= 1.5 && Math.abs(r.chg) >= 0.02);
+        if (!big) continue; const z = sig(s, r.i);
+        out.push(Object.assign(r, { s, a: p.a, kind: moveKind(r), mom: !!(z && z.on), momWhy: z ? z.why : [], rally: r.chg > 0 ? rallyOf(s, r.day) : null })); }
+      return out;
+    }
+    return { GROUPS, sig, stats, events, moves, rallyOf, P: MOM };
+  }
+
+  const api = { AGENTS, HOLD, holdView, P, prepare, simulate, fxAt, conv, deep, scanObs, skeptic, forecast, liveNow, decide, momentum, GROUPS };
   if (typeof module !== 'undefined') module.exports = api; else root.Desk = api;
 })(this);

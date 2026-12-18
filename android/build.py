@@ -8,15 +8,16 @@ Werkzeuge (alle von Maven Central, im Ordner TOOLS):
 Manifest (binäres XML) und resources.arsc schreibt dieses Skript selbst.
 
 Aufruf:
-  KS_PASS=... python3 build.py --tools DIR --www DIR --keystore key.p12 --data-base https://.../ \
-      --version-code 1 --version-name 1.0 --out TradingDesk.apk
+  KS_PASS=... python3 build.py --tools DIR --www DIR --keystore key.p12 --data-base https://.../data/ \
+      [--live-base https://.../live/] --version-code 1 --version-name 1.0 --out TradingDesk.apk
+--live-base (Live-Signale für die Benachrichtigungen) wird aus --data-base abgeleitet, wenn es auf /data/ endet.
 """
 import argparse, os, shutil, struct, subprocess, sys, tempfile, zipfile
 
 PKG = 'app.tradingdesk'
 ANDROID_NS = 'http://schemas.android.com/apk/res/android'
 # Framework-IDs (aus android.R$attr / android.R$style, API 34)
-ATTR = {'theme': 0x01010000, 'label': 0x01010001, 'icon': 0x01010002, 'name': 0x01010003, 'exported': 0x01010010,
+ATTR = {'theme': 0x01010000, 'label': 0x01010001, 'icon': 0x01010002, 'name': 0x01010003, 'permission': 0x01010006, 'exported': 0x01010010,
         'launchMode': 0x0101001d, 'configChanges': 0x0101001f, 'background': 0x010100d4, 'foreground': 0x01010109,
         'drawable': 0x01010199, 'minSdkVersion': 0x0101020c, 'versionCode': 0x0101021b, 'versionName': 0x0101021c,
         'windowSoftInputMode': 0x0101022b, 'targetSdkVersion': 0x01010270, 'allowBackup': 0x01010280,
@@ -100,6 +101,8 @@ def manifest(vcode, vname):
     return axml(('manifest', [('package', False, ('str', PKG)), A('versionCode', 'int', vcode), A('versionName', 'str', vname)], [
         ('uses-sdk', [A('minSdkVersion', 'int', 24), A('targetSdkVersion', 'int', 34)], []),
         ('uses-permission', [A('name', 'str', 'android.permission.INTERNET')], []),
+        ('uses-permission', [A('name', 'str', 'android.permission.POST_NOTIFICATIONS')], []),
+        ('uses-permission', [A('name', 'str', 'android.permission.RECEIVE_BOOT_COMPLETED')], []),
         ('application', [A('label', 'str', 'Trading Desk'), A('icon', 'ref', R_IC_LAUNCHER), A('roundIcon', 'ref', R_IC_LAUNCHER),
                          A('theme', 'ref', THEME_LIGHT_NOACTIONBAR), A('allowBackup', 'bool', False), A('hardwareAccelerated', 'bool', True),
                          A('supportsRtl', 'bool', True), A('usesCleartextTraffic', 'bool', False)], [
@@ -108,7 +111,10 @@ def manifest(vcode, vname):
                           A('configChanges', 'hex', 0x0080 | 0x0020 | 0x0100 | 0x0400 | 0x0800), A('windowSoftInputMode', 'hex', 0x10)], [
                 ('intent-filter', [], [
                     ('action', [A('name', 'str', 'android.intent.action.MAIN')], []),
-                    ('category', [A('name', 'str', 'android.intent.category.LAUNCHER')], [])])])])]))
+                    ('category', [A('name', 'str', 'android.intent.category.LAUNCHER')], [])])]),
+            # Hintergrundprüfung der Live-Signale (JobScheduler)
+            ('service', [A('name', 'str', PKG + '.AlertJob'), A('exported', 'bool', False),
+                         A('permission', 'str', 'android.permission.BIND_JOB_SERVICE')], [])])]))
 
 
 def adaptive_icon():
@@ -178,7 +184,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--tools', required=True); ap.add_argument('--www', required=True)
     ap.add_argument('--keystore', required=True); ap.add_argument('--alias', default='tradingdesk')
-    ap.add_argument('--data-base', default=''); ap.add_argument('--version-code', type=int, default=1)
+    ap.add_argument('--data-base', default=''); ap.add_argument('--live-base', default=None); ap.add_argument('--version-code', type=int, default=1)
     ap.add_argument('--version-name', default='1.0'); ap.add_argument('--out', required=True)
     a = ap.parse_args()
     here = os.path.dirname(os.path.abspath(__file__))
@@ -187,13 +193,23 @@ def main():
     w = tempfile.mkdtemp(prefix='apk-', dir=os.environ.get('BUILD_TMP'))
     # 1. Java
     src = os.path.join(w, 'src/app/tradingdesk'); os.makedirs(src)
-    java = open(os.path.join(here, 'src/app/tradingdesk/MainActivity.java')).read()
-    assert '@DATA_BASE@' in java
-    if a.data_base and not (a.data_base.startswith('https://') and a.data_base.endswith('/')):
-        sys.exit('--data-base muss mit https:// beginnen und mit / enden')
-    open(os.path.join(src, 'MainActivity.java'), 'w').write(java.replace('@DATA_BASE@', a.data_base))
+    live = a.live_base if a.live_base is not None else (a.data_base[:-len('/data/')] + '/live/' if a.data_base.endswith('/data/') else '')
+    for name, v in (('--data-base', a.data_base), ('--live-base', live)):
+        if v and not (v.startswith('https://') and v.endswith('/')):
+            sys.exit(name + ' muss mit https:// beginnen und mit / enden')
+    print('Daten:', a.data_base or '(nur mitgeliefert)', '· Live-Signale:', live or '(aus)')
+    here_src = os.path.join(here, 'src/app/tradingdesk')
+    javas = sorted(f for f in os.listdir(here_src) if f.endswith('.java'))
+    marks = {'@DATA_BASE@': a.data_base, '@LIVE_BASE@': live}
+    found = set()
+    for f in javas:
+        java = open(os.path.join(here_src, f), encoding='utf-8').read()
+        for k, v in marks.items():
+            if k in java: found.add(k); java = java.replace(k, v)
+        open(os.path.join(src, f), 'w', encoding='utf-8').write(java)
+    assert found == set(marks), 'Platzhalter fehlen: %s' % (set(marks) - found)
     cls = os.path.join(w, 'classes'); os.makedirs(cls)
-    run(['javac', '--release', '8', '-encoding', 'UTF-8', '-cp', framework, '-d', cls, os.path.join(src, 'MainActivity.java')])
+    run(['javac', '--release', '8', '-encoding', 'UTF-8', '-Xlint:-options', '-cp', framework, '-d', cls] + [os.path.join(src, f) for f in javas])
     dex = os.path.join(w, 'classes.dex')
     run(['java', '-cp', dx, 'com.android.dx.command.Main', '--dex', '--min-sdk-version=24', '--output=' + dex, cls])
     # 2. Icons
@@ -211,6 +227,9 @@ def main():
     files.append(('res/mipmap-anydpi-v26/ic_launcher.xml', adaptive_icon(), False))
     for f in ('index.html', 'engine.js', 'd.json', 'h.json', 'u.json'):
         files.append(('assets/www/' + f, open(os.path.join(a.www, f), 'rb').read(), False))
+    # Platzhalter für Live-Signale, bis der erste Abruf klappt
+    al = os.path.join(a.www, 'alerts.json')
+    files.append(('assets/www/alerts.json', open(al, 'rb').read() if os.path.exists(al) else b'{"v":1,"day":null,"alerts":[]}', False))
     unsigned = os.path.join(w, 'unsigned.apk')
     write_zip(unsigned, files)
     # 4. Signieren

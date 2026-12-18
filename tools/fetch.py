@@ -32,7 +32,7 @@ US = [("NVDA","Nvidia"),("TSLA","Tesla"),("AAPL","Apple"),("MSFT","Microsoft"),(
 DE = [("SAP.DE","SAP"),("SIE.DE","Siemens"),("ALV.DE","Allianz"),("DTE.DE","Deutsche Telekom"),("RHM.DE","Rheinmetall"),("MBG.DE","Mercedes-Benz"),("BMW.DE","BMW"),("VOW3.DE","Volkswagen"),("BAS.DE","BASF"),("BAYN.DE","Bayer"),("IFX.DE","Infineon"),("ADS.DE","Adidas"),("DBK.DE","Deutsche Bank"),("AIR.DE","Airbus"),("MUV2.DE","Munich Re"),("DHL.DE","DHL Group"),("ENR.DE","Siemens Energy")]
 ETF = [("SPY","S&P 500 ETF"),("QQQ","Nasdaq 100 ETF"),("^GDAXI","DAX"),("GLD","Gold ETF"),("SOXL","Halbleiter 3x ETF")]
 
-def binance(sym, interval, limit):
+def binance(sym, interval, limit, partial=False):
     out, end = [], None
     while len(out) < limit:
         n = min(1000, limit - len(out))
@@ -41,7 +41,7 @@ def binance(sym, interval, limit):
         out = k + out; end = k[0][0] - 1
         if len(k) < n: break
     now_ms = time.time() * 1000  # nur abgeschlossene Kerzen (Schlusszeit r[6] liegt in der Vergangenheit)
-    return [[int(r[0] / 1000), sig(float(r[1])), sig(float(r[2])), sig(float(r[3])), sig(float(r[4])), sig(float(r[7]), 4)] for r in out if r[6] < now_ms]
+    return [[int(r[0] / 1000), sig(float(r[1])), sig(float(r[2])), sig(float(r[3])), sig(float(r[4])), sig(float(r[7]), 4)] for r in out if partial or r[6] < now_ms]
 
 def weekly(rows):
     """Tageskerzen zu Wochenkerzen (Woche ab Montag 00:00 UTC)."""
@@ -59,12 +59,21 @@ def yahoo(sym, rng, interval):
         r = j["chart"]["result"][0]; q = r["indicators"]["quote"][0]
     except Exception:
         return [], {}
-    out = []
-    for i, t in enumerate(r.get("timestamp") or []):
+    out, m = [], r.get("meta", {})
+    ts = r.get("timestamp") or []
+    for i, t in enumerate(ts):
         o, h, l, c, v = (q[k][i] for k in ("open", "high", "low", "close", "volume"))
+        # Yahoo liefert die jüngste Kerze manchmal ohne Schlusskurs; der aktuelle Kurs steht dann im Kopf (meta)
+        px, mt = m.get("regularMarketPrice"), m.get("regularMarketTime") or 0
+        if c is None and i == len(ts) - 1 and px and mt // 86400 == t // 86400:
+            c = px
+            h = max(x for x in (h, m.get("regularMarketDayHigh"), c) if x)
+            l = min(x for x in (l, m.get("regularMarketDayLow"), c) if x)
+            if o is None: o = c
+            if v is None: v = m.get("regularMarketVolume")
         if None in (o, h, l, c): continue
         out.append([t, sig(o), sig(h), sig(l), sig(c), sig((v or 0) * c, 4)])
-    return out, r.get("meta", {})
+    return out, m
 
 # ---------- Suchverzeichnis: bekannte Werte, die nur bei einer Suche gebraucht werden ----------
 UNI_CRYPTO = "BCH XLM HBAR UNI APT ICP ETC FIL ATOM ARB OP INJ AAVE RENDER TAO WLD SEI TIA FET ALGO VET STX IMX GRT ENA ONDO PEPE SHIB BONK TRUMP JUP PENDLE CRV LDO MKR SAND MANA AXS EGLD THETA".split()
@@ -352,4 +361,5 @@ def main():
     json.dump({"generated": gen, "assets": uni}, open(os.path.join(out_dir, "u.json"), "w"), separators=(",", ":"), ensure_ascii=False)
     print("ok", len(assets), "assets", len(uni), "universe", file=sys.stderr)
 
-main()
+if __name__ == "__main__":
+    main()

@@ -3,6 +3,8 @@ package app.tradingdesk;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.net.Uri;
@@ -16,23 +18,23 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import org.json.JSONObject;
+
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.zip.GZIPInputStream;
 
 /**
  * Trading Desk als Android-App.
  * Die Seite (index.html, engine.js) liegt in der APK. Die Tagesdaten (d.json, h.json, u.json)
  * kommen aus einem öffentlichen GitHub-Repo, werden lokal zwischengespeichert und
  * fallen ohne Netz auf den letzten Stand bzw. den mitgelieferten Stand zurück.
+ * Live-Signale (alerts.json) kommen aus dem Branch „live“; AlertJob prüft sie im Hintergrund
+ * und schickt Benachrichtigungen.
  */
 public class MainActivity extends Activity {
     static final String HOST = "appassets.androidplatform.net";
@@ -41,6 +43,8 @@ public class MainActivity extends Activity {
     static final String DATA_BASE = "@DATA_BASE@";
     /** So alt darf der Zwischenspeicher sein, bevor neu geladen wird. */
     static final long MAX_AGE_MS = 30L * 60L * 1000L;
+    /** Live-Signale dürfen nur kurz zwischengespeichert sein. */
+    static final long LIVE_AGE_MS = 3L * 60L * 1000L;
 
     private WebView web;
 
@@ -75,7 +79,32 @@ public class MainActivity extends Activity {
         setContentView(web);
 
         if (state != null) web.restoreState(state);
-        else web.loadUrl(ORIGIN + "index.html");
+        else web.loadUrl(ORIGIN + "index.html" + (fromAlert(getIntent()) ? "#heute" : ""));
+
+        AlertJob.schedule(this);
+        askNotify();
+    }
+
+    private static boolean fromAlert(Intent i) {
+        return i != null && "heute".equals(i.getStringExtra("route"));
+    }
+
+    /** Tipp auf eine Benachrichtigung, während die App schon offen ist: zur Übersicht mit den Live-Signalen. */
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        setIntent(i);
+        if (fromAlert(i) && web != null) web.evaluateJavascript("location.hash='heute';window.dispatchEvent(new Event('liverefresh'));scrollTo(0,0)", null);
+    }
+
+    /** Ab Android 13 braucht die App die Erlaubnis für Benachrichtigungen. Einmal fragen, danach entscheidet der Nutzer in den Einstellungen. */
+    private void askNotify() {
+        if (Build.VERSION.SDK_INT < 33) return;
+        if (checkSelfPermission("android.permission.POST_NOTIFICATIONS") == PackageManager.PERMISSION_GRANTED) return;
+        SharedPreferences p = getSharedPreferences("app", MODE_PRIVATE);
+        if (p.getBoolean("askedNotify", false)) return;
+        p.edit().putBoolean("askedNotify", true).apply();
+        requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1);
     }
 
     @Override
@@ -117,6 +146,7 @@ public class MainActivity extends Activity {
             String name = path.substring(1);
             try {
                 if (name.equals("d.json") || name.equals("h.json") || name.equals("u.json")) return json(name);
+                if (name.equals(AlertJob.FILE)) return live();
                 if (name.equals("index.html")) return asset(name, "text/html");
                 if (name.equals("engine.js")) return asset(name, "text/javascript");
             } catch (IOException e) { /* fällt unten durch */ }
@@ -139,52 +169,22 @@ public class MainActivity extends Activity {
         File cache = new File(getFilesDir(), name);
         boolean fresh = cache.exists() && System.currentTimeMillis() - cache.lastModified() < MAX_AGE_MS;
         if (!fresh && DATA_BASE.startsWith("https://")) {
-            try { download(DATA_BASE + name, cache); } catch (IOException e) { /* offline: alter Stand */ }
+            try { Net.download(DATA_BASE + name, cache, 1000); } catch (IOException e) { /* offline: alter Stand */ }
         }
         InputStream in = cache.exists() && cache.length() > 0 ? new FileInputStream(cache) : getAssets().open("www/" + name);
         return new WebResourceResponse("application/json", "utf-8", 200, "OK", noStore(), in);
     }
 
-    private static void download(String url, File dest) throws IOException {
-        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-        c.setConnectTimeout(8000);
-        c.setReadTimeout(30000);
-        c.setRequestProperty("Accept-Encoding", "gzip");
-        c.setRequestProperty("Cache-Control", "no-cache");
-        try {
-            if (c.getResponseCode() != 200) throw new IOException("HTTP " + c.getResponseCode());
-            InputStream in = c.getInputStream();
-            if ("gzip".equalsIgnoreCase(c.getContentEncoding())) in = new GZIPInputStream(in);
-            File tmp = new File(dest.getPath() + ".part");
-            OutputStream out = new FileOutputStream(tmp);
-            byte[] buf = new byte[65536];
-            long total = 0;
-            try {
-                int n;
-                while ((n = in.read(buf)) > 0) { out.write(buf, 0, n); total += n; }
-            } finally {
-                out.close();
-                in.close();
-            }
-            // Nur vollständige JSON-Dateien übernehmen
-            if (total < 1000 || !looksLikeJson(tmp)) { tmp.delete(); throw new IOException("unvollständig"); }
-            if (!tmp.renameTo(dest)) { tmp.delete(); throw new IOException("rename"); }
-        } finally {
-            c.disconnect();
+    /** Live-Signale: frisch holen (kurzer Zwischenspeicher), anzeigen und als gesehen markieren, damit keine doppelte Benachrichtigung kommt. */
+    private WebResourceResponse live() throws IOException {
+        File cache = new File(getFilesDir(), AlertJob.FILE);
+        boolean fresh = cache.exists() && System.currentTimeMillis() - cache.lastModified() < LIVE_AGE_MS;
+        if (!fresh && AlertJob.LIVE_BASE.startsWith("https://")) {
+            try { Net.download(AlertJob.LIVE_BASE + AlertJob.FILE, cache, 10); } catch (IOException e) { /* offline: alter Stand */ }
         }
-    }
-
-    private static boolean looksLikeJson(File f) throws IOException {
-        if (f.length() < 2) return false;
-        java.io.RandomAccessFile r = new java.io.RandomAccessFile(f, "r");
-        try {
-            int first = r.read();
-            r.seek(f.length() - 1);
-            int last = r.read();
-            while (last == '\n' || last == ' ' || last == '\r') { r.seek(r.getFilePointer() - 2); last = r.read(); }
-            return first == '{' && last == '}';
-        } finally {
-            r.close();
-        }
+        if (!cache.exists() || cache.length() == 0) return asset(AlertJob.FILE, "application/json");
+        String txt = Net.read(cache);
+        try { AlertJob.process(this, new JSONObject(txt), false); } catch (Exception e) { /* kaputte Datei: nur anzeigen */ }
+        return new WebResourceResponse("application/json", "utf-8", 200, "OK", noStore(), new ByteArrayInputStream(txt.getBytes("UTF-8")));
     }
 }
