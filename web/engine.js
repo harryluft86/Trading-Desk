@@ -431,9 +431,462 @@
         out.push(Object.assign(r, { s, a: p.a, kind: moveKind(r), mom: !!(z && z.on), momWhy: z ? z.why : [], rally: r.chg > 0 ? rallyOf(s, r.day) : null })); }
       return out;
     }
-    return { GROUPS, sig, stats, events, moves, rallyOf, P: MOM };
+    // Umfeld einer Bewegung: Branchen-Rally/-Abverkauf und Gesamtmarkt (Index bzw. Bitcoin) in dieselbe Richtung
+    const TECH = new Set([...GROUPS['Halbleiter'], ...GROUPS['Big Tech'], ...GROUPS['Software & Internet'], ...GROUPS['Zukunftstechnik']]);
+    const BTCLIKE = new Set(['COIN', 'MSTR', 'HOOD']);
+    function ctx(s, i) {
+      const p = per[s]; if (!p || !p.a.d || i < 1) return [];
+      const b = p.a.d, chg = b[i][4] / b[i - 1][4] - 1, d = KEY.d(b[i][0]), out = [];
+      for (const g of gOf[s] || []) { if (g === 'Indizes') continue; const e = days[d]?.[g]; if (chg > 0 && isRally(e)) out.push({ k: 'rally', g }); else if (chg < 0 && isDump(e)) out.push({ k: 'dump', g }); }
+      const ix = p.a.k === 'Krypto' || BTCLIKE.has(s) ? 'BTC' : /\.DE$/.test(s) ? '^GDAXI' : TECH.has(s) ? 'QQQ' : 'SPY';
+      const q = per[ix]; if (ix !== s && !GROUPS['Indizes'].includes(s) && q && q.a.d) {
+        const qb = q.a.d; let j = qb.length - 1; while (j > 0 && KEY.d(qb[j][0]) > d) j--;
+        if (j > 0 && KEY.d(qb[j][0]) === d) { const qc = qb[j][4] / qb[j - 1][4] - 1, min = ix === 'BTC' ? 0.03 : 0.012; if (Math.abs(qc) >= min && Math.sign(qc) === Math.sign(chg)) out.push({ k: 'market', s: ix, n: q.a.n, chg: qc, share: Math.min(1, qc / chg) }); }
+      }
+      return out;
+    }
+    return { GROUPS, sig, stats, events, moves, rallyOf, ctx, P: MOM };
   }
 
-  const api = { AGENTS, HOLD, holdView, P, prepare, simulate, fxAt, conv, deep, scanObs, skeptic, forecast, liveNow, decide, momentum, GROUPS };
+
+  // ---------- Gründe für Kurssprünge (aus Schlagzeilen, feste Regeln, keine KI) ----------
+  // Gesucht werden Schlagzeilen rund um den Handelstag, die den Wert nennen und die Richtung der Bewegung treffen.
+  // Der Teil nach „as / on / after / amid …“ ist meist der Grund; daraus entstehen Kategorie und deutsche Stichworte.
+  const ALIAS = { GOOGL: ['Google'], META: ['Facebook', 'Instagram'], MSTR: ['MicroStrategy', 'Saylor'], SMCI: ['Supermicro'], LLY: ['Lilly'], XOM: ['Exxon'], KO: ['Coca'],
+    'VOW3.DE': ['VW'], 'MBG.DE': ['Mercedes'], 'MUV2.DE': ['Münchener Rück'], 'DHL.DE': ['DHL', 'Deutsche Post'], ETH: ['Ether'], XRP: ['Ripple'], DOGE: ['Dogecoin'],
+    '^GDAXI': ['DAX'], SPY: ['S&P 500'], QQQ: ['Nasdaq'], GLD: ['Gold'], SOXL: ['chip stocks', 'semiconductor'], ARM: ['Arm'] };
+  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const reCache = {};
+  function nameRe(a) {
+    if (reCache[a.s]) return reCache[a.s];
+    if (a.s === 'SIE.DE') return (reCache[a.s] = /\bSiemens(?! Energy| Healthineers)\b/i);
+    const tk = a.s.replace(/\.DE$/, '').replace(/^\^/, ''), long = [], short = [];
+    for (const n of [a.n.replace(/ (Holdings|Group|Entertainment|Networks|ETF|Protocol)$/, ''), ...(ALIAS[a.s] || [])]) (n.length >= 5 ? long : short).push(esc(n));
+    if (tk.length >= 2 && !/^\d/.test(tk)) short.push(esc(tk));
+    const parts = [];
+    if (long.length) parts.push(`\\b(?:${long.join('|')})\\b`);
+    const ci = long.length ? new RegExp(parts[0], 'i') : null, cs = short.length ? new RegExp(`\\b(?:${short.join('|')})\\b`) : null;
+    return (reCache[a.s] = { test: x => !!((ci && ci.test(x)) || (cs && cs.test(x))) });
+  }
+  const W_UP = /\b(?:soar\w*|jump\w*|surg\w*|rall(?:y|ies|ied|ying)|rises?|rising|rose|gains?|gained|climb\w*|pops?|popped|spik\w*|rocket\w*|skyrocket\w*|leap\w*|higher|rebound\w*|bounc\w*|fl(?:y|ies)|lifts?|lifted|advanc\w*|zooms?|record high|all-time high|best day|up \d)/i;
+  const W_DN = /\b(?:falls?|falling|fell|drops?|dropped|dropping|plung\w*|tumbl\w*|sinks?|sinking|sank|slid(?:es|ing)?|slides|slump\w*|crash\w*|declin\w*|lower|sell-?off|dives?|diving|dove|plummet\w*|retreat\w*|slips?|slipped|sheds?|skid\w*|tank\w*|worst day|52-week low|down \d|loses|losing|offloads?|trims?|dumps?|sells? (?:stake|shares))\b/i;
+  const CONN = /\s(as|on|after|amid|following|thanks to|due to|despite|over|with|in|because of|ahead of)\s/i;
+  const SPAM = /market (?:size|forecast|report|to grow|to reach|analysis|outlook|trends|share|opportunities)|opportunities and strategies|industry (?:revenue|report|analysis)|profiling|forecast to (?:grow|reach)|\bCAGR\b|\bto 20[3-4]\d\b|\b20\d\d ?[-–] ?20[3-4]\d\b|trends (?:&|and) strategies|research ?and ?markets/i;
+  const ROUNDUP = /^(?:Dow Jones Futures|Stock market today|Stocks? to watch|Trading Day|Morning Bid|Evening Wrap|Top stock|Here's|These|Biggest|Midday|Stocks making)/i;
+  const NEG = /\b(?:warns?|against|risks?|delays?|cuts?|curbs?|probe|lawsuit|headwinds|bubble|loss(?:es)?|liability|concerns?|fears?|dent|threat\w*|pressure|slow\w*|weak\w*)\b/i, POS = /\b(?:wins?|approv\w+|record|strong|boost\w*|upgrade\w*|deal|partnership|expands?|beats?|tops?)\b/i;
+  const QUEST = /\?\s*$|^(?:should|is|are|can|could|will|would|what|how|forget|buy|sell)\b/i, OPINION = /\b(?:I'm|I’m|I'd|I’d|I am|I'll|I’ll|I would|I bought|I sold|my)\b|^opinion\b/i;
+  const AH = /\b(?:after[- ]hours|after the (?:closing )?bell|late trading|extended trading|post-?market|premarket|pre-market|overnight|futures|(?:drops?|falls?|slides?|slips?|jumps?|rises?|soars?|climbs?) late|stock (?:slid|fell|rose|jumped) anyway)\b/i;
+  const FIRMS = /\b(Wells Fargo|Morgan Stanley|Goldman Sachs|Goldman|JPMorgan|Citi(?:group)?|Bank of America|BofA|Jefferies|Bernstein|UBS|Barclays|Stifel|Cantor Fitzgerald|Cantor|Baird|Mizuho|Piper Sandler|Wedbush|Evercore|KeyBanc|Oppenheimer|TD Cowen|Needham|Raymond James|RBC|HSBC|Citizens|Loop Capital|Rosenblatt|Truist|BMO)\b/;
+  const CAUSE = [
+    { k: 'earn', de: 'Quartalszahlen', re: /\b(?:earnings|results|quarter(?:ly)?|Q[1-4]\b|EPS|tops? (?:views|estimates|expectations)|beats? (?:estimates|expectations|views)|miss(?:es|ed)? (?:estimates|expectations)|blew past|financial outlook)/i },
+    { k: 'guide', de: 'Ausblick', re: /\b(?:guidance|outlook|raises? (?:its )?(?:forecast|outlook)|cuts? (?:its )?(?:forecast|outlook)|sees|expects|targets|projects)\b/i },
+    { k: 'analyst', de: 'Analysten', re: new RegExp(`\\b(?:upgrade[sd]?|downgrade[sd]?|price target|top (?:\\w+ )?pick|initiat\\w+|overweight|underweight|outperform|underperform|buy rating|sell rating|analyst\\w*)\\b|${FIRMS.source}`, 'i') },
+    { k: 'deal', de: 'Übernahme', re: /\b(?:acqui\w+|merger|takeover|buyout|to buy|bid for|tender offer)\b/i },
+    { k: 'policy', de: 'Politik & Regulierung', re: /\b(?:export\w*|tariff\w*|sanction\w*|ban(?:s|ned)?|regulat\w+|antitrust|government|White House|Trump|Congress|Senate|Commerce|Lutnick|Beijing|FTC|SEC|DOJ|probe|investigation|lawsuit|sue[sd]?|court|ruling|judge|penalty|fine[sd]?|charter)\b/i },
+    { k: 'fda', de: 'Zulassung & Studien', re: /\b(?:FDA|approv\w+|trial|Phase [123I]+|clearance)\b/i },
+    { k: 'order', de: 'Auftrag & Partnerschaft', re: /\b(?:contract|orders?|partner\w*|collaborat\w+|deal|agreement|award\w*|wins?|selects?|picks|signs?|signed|customers?)\b/i },
+    { k: 'product', de: 'Produkt & KI', re: /\b(?:AI|launch\w*|unveil\w*|release[sd]?|product|model|chips?|GPU|TPU|data cent(?:er|re)s?|cloud|software|platform)\b/i },
+    { k: 'capital', de: 'Kapitalmaßnahme', re: /\b(?:(?:stock|share|secondary|public|equity) offering|share sale|dilut\w+|convertible|buyback|repurchase|dividend|stock split)\b/i },
+    { k: 'people', de: 'Personalien', re: /\b(?:resign\w*|steps? down|appoint\w*|ousted|fired|names? (?:new )?(?:CEO|CFO|chief))\b/i },
+    { k: 'macro', de: 'Zinsen & Konjunktur', re: /\b(?:Fed|rate cut|rate hike|interest rates?|inflation|CPI|jobs report|payrolls|yields?|Treasur\w+|recession|economy)\b/i },
+    { k: 'crypto', de: 'Kryptomarkt', re: /\b(?:bitcoin|BTC|crypto\w*|ether|stablecoin|tokeni[sz]\w*|ETF (?:flows|inflows|outflows))\b/i },
+    { k: 'investor', de: 'Großanleger & Leerverkäufer', re: /\b(?:Cathie Wood|ARK|Burry|Buffett|Berkshire|insider\w*|short sellers?|short report|activist)\b/i },
+    { k: 'report', de: 'Medienbericht', re: /\b(?:report(?:ed|edly)?|Bloomberg|Reuters|Nikkei|WSJ|Wall Street Journal|according to|rumou?r\w*|not true|denies|disputes)\b/i },
+    { k: 'market', de: 'Markt & Branche', re: /\b(?:rally|sell-?off|sector|Nasdaq|S&P|Dow|Wall Street|market|AI trade|chip stocks|tech stocks|peers)\b/i }
+  ];
+  const CATDE = Object.fromEntries(CAUSE.map(c => [c.k, c.de]));
+  const KW = [
+    [/export/i, 'Exportregeln'], [/\bchina\b|chinese|beijing/i, 'China'], [/tariff/i, 'Zölle'], [/sanction/i, 'Sanktionen'], [/antitrust/i, 'Kartellrecht'],
+    [/lawsuit|\bsue[sd]?\b|\bcourt\b|ruling|judge/i, 'Gericht'], [/penalt|\bfine[sd]?\b/i, 'Strafe'], [/probe|investigat/i, 'Ermittlungen'], [/charter/i, 'Banklizenz'],
+    [/\bFDA\b|approv/i, 'Genehmigung'], [/\bAI\b|artificial intelligence/i, 'KI'], [/data cent/i, 'Rechenzentren'], [/cloud/i, 'Cloud'], [/memory|DRAM|HBM/i, 'Speicherchips'], [/chip|semiconductor|GPU|TPU/i, 'Chips'],
+    [/earnings|results|quarter|\bQ[1-4]\b|\bEPS\b/i, 'Quartalszahlen'], [/\bbeats?\b|\btops? (?:views|estimates|expectations|forecasts?)|blew past|above (?:estimates|expectations)|strong earnings/i, 'über Erwartungen'], [/\bmiss(?:es|ed)?\b|below (?:estimates|expectations)|falls short/i, 'unter Erwartungen'],
+    [/guidance|outlook/i, 'Ausblick'], [/upgrade/i, 'Hochstufung'], [/downgrade/i, 'Abstufung'], [/price target/i, 'Kursziel'], [/top (?:\w+ )?pick|names? it a top/i, 'Top-Empfehlung'],
+    [/acqui|merger|takeover|buyout/i, 'Übernahme'], [/\bdeal\b/i, 'Deal'], [/contract|\border/i, 'Auftrag'], [/partner|collaborat|agreement/i, 'Partnerschaft'], [/pipeline/i, 'Pipeline'], [/openai|stargate/i, 'OpenAI'], [/anthropic/i, 'Anthropic'],
+    [/bitcoin|\bBTC\b/i, 'Bitcoin'], [/crypto/i, 'Krypto'], [/\bFed\b|rate cut|interest rate|inflation|\bCPI\b|yields?/i, 'Zinsen'], [/not true|denies|disputes/i, 'Dementi'], [/report\b|Bloomberg|Reuters|Nikkei|according to/i, 'Medienbericht'],
+    [/Cathie Wood|\bARK\b/i, 'Cathie Wood'], [/Burry/i, 'Michael Burry'], [/short sell|short report/i, 'Leerverkäufer'], [/\bCEO\b|chief executive/i, 'Konzernchef'], [/buyback|repurchase/i, 'Aktienrückkauf'], [/dividend/i, 'Dividende'], [/\b(?:stock|share|secondary|public|equity) offering|share sale|convertible/i, 'Kapitalerhöhung'],
+    [/rally|AI trade/i, 'Rally'], [/sell-?off/i, 'Ausverkauf']
+  ];
+  function keywords(txt) {
+    const out = [], f = FIRMS.exec(txt); if (f) out.push(f[1]);
+    for (const [re, de] of KW) if (re.test(txt) && !out.includes(de)) out.push(de);
+    return out.slice(0, 4);
+  }
+  // Schlusszeit einer Tageskerze (Kerzenzeit = Handelsbeginn; Krypto: 0 Uhr UTC)
+  function closeT(a, t) { return a.k === 'Krypto' ? t + 86400 : t + (a.s === '^GDAXI' || /\.DE$/.test(a.s) ? 8.5 : 6.5) * 3600; }
+  function newsItems(a) {
+    const seen = new Set(), out = [];
+    for (const c of a.news || []) for (const x of c.items || []) { const k = x.title.toLowerCase(); if (!seen.has(k)) { seen.add(k); out.push(x); } }
+    return out.sort((x, y) => y.t - x.t);
+  }
+  // Kategorien eines Textes, nach Stelle des ersten Treffers; allgemeine (Produkt & KI, Bericht, Markt) zuletzt
+  const GENERIC = { product: 1, report: 2, market: 3 };
+  function catsOf(txt) {
+    return CAUSE.map(c => { const m = c.re.exec(txt); return m ? { k: c.k, i: m.index + (GENERIC[c.k] || 0) * 1000 } : null; }).filter(Boolean).sort((x, y) => x.i - y.i).map(z => z.k);
+  }
+  // Bewertet eine Schlagzeile als Erklärung für eine Bewegung chg
+  function rateHead(a, title, chg) {
+    if (SPAM.test(title) || OPINION.test(title)) return null;
+    const mention = nameRe(a).test(title), mu = W_UP.exec(title), md = W_DN.exec(title);
+    const first = [mu, md].filter(Boolean).sort((x, y) => x.index - y.index)[0], from = first ? first.index + first[0].length : 0;
+    const cm = first ? CONN.exec(title.slice(from)) : null;
+    const subj = cm ? title.slice(0, from + cm.index) : title, cause = cm ? title.slice(from + cm.index + cm[0].length) : '';
+    const up = W_UP.test(subj), dn = W_DN.test(subj), hit = chg > 0 ? up && !dn : dn && !up, wrong = chg > 0 ? dn && !up : up && !dn;
+    let s = mention ? 3 : 0; if (hit) s += 3; else if (wrong) s -= 6;
+    const pm = /(\d+(?:\.\d+)?)\s?%/.exec(subj);
+    if (pm) { const v = +pm[1], c = Math.abs(chg) * 100; if (Math.abs(v - c) <= Math.max(1.5, c * 0.35)) s += 2; }
+    const txt = cause || title, cats = catsOf(txt);
+    if (cause && cats.length) s += 2; else if (cats.length) s += 1;
+    if (QUEST.test(title)) s -= 2;
+    return { s, mention, hit, cause, con: cm ? cm[1].toLowerCase() : '', cats };
+  }
+  // Grund für die Bewegung der Kerze i: { sure, cat, de, kw, despite, title, pub, link, t } oder null
+  function whyMove(a, i, items) {
+    const b = a.d; if (!b || i < 1 || i >= b.length) return null;
+    const N = items || newsItems(a); if (!N.length) return null;
+    const t = b[i][0], chg = b[i][4] / b[i - 1][4] - 1, cl = closeT(a, t), lo = closeT(a, b[i - 1][0]) - 3600, hi = cl + 3 * 3600;
+    let best = null;
+    for (const x of N) {
+      if (x.t <= lo || x.t > hi) continue;
+      if (x.t > cl && AH.test(x.title)) continue; // nachbörslich: betrifft die nächste Kerze
+      const r = rateHead(a, x.title, chg); if (!r || !r.cats.length || ROUNDUP.test(x.title) && !r.hit) continue;
+      if (x.t > cl && (!r.hit || r.cats[0] === 'earn' || r.cats[0] === 'guide')) continue; // Zahlen nach Börsenschluss gehören zur nächsten Sitzung
+      const sure = r.s >= 6 && r.mention && r.hit && (!!r.cause || r.cats.some(k => !GENERIC[k]));
+      if (!sure) { // nur eine Meldung vom selben Tag: Ton muss zur Richtung passen
+        if (r.s < 4 || !r.mention || GENERIC[r.cats.find(k => k !== 'market' && k !== 'report') || r.cats[0]] || /\bvs\.?\s|^opinion\b|^(?:\w+ ){0,2}\w+:|\b(?:could|might|may)\b/i.test(x.title) || (chg > 0 ? NEG.test(x.title) && !POS.test(x.title) : POS.test(x.title) && !NEG.test(x.title))) continue;
+        if (chg > 0 ? W_DN.test(x.title) : W_UP.test(x.title)) continue;
+      }
+      const sc = r.s + (sure ? 10 : 0) + (r.cause ? 1 : 0);
+      if (!best || sc > best.sc || (sc === best.sc && x.t < best.x.t)) best = { sc, r, x, sure };
+    }
+    if (!best) return null;
+    const { r, x } = best, main = r.cats.find(k => k !== 'market' && k !== 'report') || r.cats[0];
+    // „as Jabil Sees AI Revenue …“: Zahlen eines anderen Unternehmens
+    const other = (main === 'earn' || main === 'guide') && r.cause && !nameRe(a).test(r.cause) && !/^(?:CEO|CFO|Its|Their|The Company|Management|Chief)\b/.test(r.cause) && /^(?:[A-Z][\w&.-]+ ){1,3}(?:[Ss]ees|[Rr]eports?|[Pp]osts?|[Bb]eats?|[Tt]ops?|[Rr]aises?|[Ss]ays|[Ff]orecasts?)\b/.test(r.cause);
+    const de = other ? 'Zahlen aus der Branche' : CATDE[main];
+    return { sure: best.sure, cat: main, de, kw: keywords(r.cause || x.title).filter(k => !de.includes(k)), despite: r.con === 'despite', title: x.title, pub: x.pub, link: x.link, t: x.t };
+  }
+  // Was sich für die nächste Sitzung anbahnt: Meldungen nach Handelsschluss und angekündigte Termine (nur Aktien)
+  const SOON = /\b(?:earnings preview|ahead of (?:its |the )?(?:Q[1-4] |quarterly |fiscal )?(?:earnings|results|report)|(?:to|will) report (?:earnings|results|Q[1-4])|reports? (?:earnings|results) (?:on|this|next|tomorrow|after|before)|earnings (?:on deck|this week|next week|tomorrow|date)|what to expect (?:from|in|when)|investor day|capital markets day|FDA decision|PDUFA|(?:verdict|ruling|decision) (?:due|expected))/i;
+  const DONE = /\b(?:reports?|reported|posts?|posted|tops?|topped|beats?|misses|missed|results show|delivers?)\b/i;
+  // Nach Handelsschluss zählen nur Meldungen, die erfahrungsgemäß den nächsten Tag bewegen
+  const HSTRICT = [
+    ['earn', /\b(?:earnings|results|quarter(?:ly)?|Q[1-4]\b|tops? (?:views|estimates)|beats?|miss(?:es|ed)?|EPS)\b/i], ['guide', /\b(?:guidance|outlook|forecast)\b/i],
+    ['deal', /\b(?:acqui\w+|merger|takeover|buyout|tender offer|bid for)\b/i], ['fda', /\b(?:FDA|PDUFA|trial results|Phase [23])\b/i],
+    ['analyst', /\b(?:upgrade[sd]?|downgrade[sd]?)\b/i], ['capital', /\b(?:(?:stock|share|secondary|public|equity) offering|share sale|convertible notes|stock split|buyback|repurchase)\b/i],
+    ['policy', /\b(?:ban(?:s|ned)?|sanction\w*|antitrust|lawsuit|sue[sd]?|probe|investigation|ruling|verdict|charter|export (?:curbs?|ban|controls?|relief))\b/i],
+    ['people', /\b(?:CEO|CFO|chief executive)\b.*\b(?:resign\w*|steps? down|ousted|fired|depart\w*|exit\w*)\b/i]
+  ];
+  function hints(a) {
+    if (a.k === 'Krypto' || !a.d || !a.d.length) return [];
+    const N = newsItems(a); if (!N.length) return [];
+    const last = a.d[a.d.length - 1], cl = closeT(a, last[0]), nm = nameRe(a), out = [];
+    const after = N.filter(x => x.t > cl && nm.test(x.title) && !SPAM.test(x.title) && !QUEST.test(x.title) && !ROUNDUP.test(x.title))
+      .map(x => ({ x, cats: HSTRICT.filter(([, re]) => re.test(x.title)).map(([k]) => k) }))
+      .filter(z => z.cats.length);
+    if (after.length) {
+      const react = z => /\b(?:stock|shares)\b/i.test(z.x.title) && (W_UP.test(z.x.title) || W_DN.test(z.x.title));
+      const pool = after.filter(z => z.cats.includes('earn') || z.cats.includes('guide')), P0 = pool.length ? pool : after, pick = P0.find(react) || P0[0];
+      const up = after.filter(z => W_UP.test(z.x.title) && !W_DN.test(z.x.title)).length, dn = after.filter(z => W_DN.test(z.x.title) && !W_UP.test(z.x.title)).length;
+      out.push({ kind: 'after', cat: pick.cats[0], de: CATDE[pick.cats[0]], n: after.length, dir: up > dn ? 1 : dn > up ? -1 : 0, title: pick.x.title, pub: pick.x.pub, link: pick.x.link, t: pick.x.t, kw: keywords(pick.x.title) });
+    }
+    const soon = N.filter(x => SOON.test(x.title) && nm.test(x.title) && !SPAM.test(x.title));
+    for (const x of soon) {
+      if (N.some(y => y.t > x.t && nm.test(y.title) && /earnings|results|quarter/i.test(y.title) && DONE.test(y.title))) continue; // Termin schon vorbei
+      out.push({ kind: 'soon', cat: /FDA|PDUFA/i.test(x.title) ? 'fda' : /ruling|verdict/i.test(x.title) ? 'policy' : 'earn', de: '', title: x.title, pub: x.pub, link: x.link, t: x.t, kw: keywords(x.title) });
+      break;
+    }
+    return out;
+  }
+
+  // ---------- Sprungwahrscheinlichkeit für die nächsten Tage ----------
+  // Im Backtest der einzige Vorlauf, der hielt: Wer in den letzten 60 Tagen oft gesprungen ist, springt mit hoher Wahrscheinlichkeit bald wieder.
+  // Die Richtung lässt sich so nicht vorhersagen. Quoten werden bei jedem Laden aus allen Tageskerzen neu gemessen.
+  const JUMP = { thr: { Krypto: 0.08, other: 0.05 }, look: 60, fwd: 5, edges: [0, 1, 2, 5, 8, 12, 20], labels: ['0', '1', '2–4', '5–7', '8–11', '12–19', '20 oder mehr'], minN: 150 };
+  const jbucket = n => { let k = 0; JUMP.edges.forEach((e, q) => { if (n >= e) k = q; }); return k; };
+  function jumps(prep) {
+    const B = { stock: [], crypto: [] }; for (const k in B) for (let j = 0; j < JUMP.edges.length; j++) B[k].push({ lab: JUMP.labels[j], n: 0, any: 0, up: 0, dn: 0 });
+    const cur = {}; let tMax = 0;
+    for (const s in prep.per) {
+      const a = prep.per[s].a, b = a.d; if (!b || b.length < JUMP.look + 2) continue;
+      const cls = a.k === 'Krypto' ? 'crypto' : 'stock', thr = JUMP.thr[a.k] ?? JUMP.thr.other;
+      const ch = b.map((x, i) => i ? x[4] / b[i - 1][4] - 1 : 0), J = ch.map(x => Math.abs(x) >= thr);
+      let cnt = 0;
+      for (let i = 1; i < b.length; i++) {
+        if (J[i]) cnt++; if (i - JUMP.look >= 1 && J[i - JUMP.look]) cnt--;
+        if (i < JUMP.look) continue;
+        if (i + JUMP.fwd < b.length) {
+          const X = B[cls][jbucket(cnt)]; let u = false, d = false;
+          for (let j = i + 1; j <= i + JUMP.fwd; j++) { if (ch[j] >= thr) u = true; else if (ch[j] <= -thr) d = true; }
+          X.n++; if (u || d) X.any++; if (u) X.up++; if (d) X.dn++;
+        }
+      }
+      const i = b.length - 1; let lj = -1, nu = 0, nd = 0;
+      for (let j = i; j > i - JUMP.look; j--) if (J[j]) { if (lj < 0) lj = j; if (ch[j] > 0) nu++; else nd++; }
+      cur[s] = { s, cls, thr, cnt, k: jbucket(cnt), nu, nd, last: lj >= 0 ? { t: b[lj][0], chg: ch[lj], ago: i - lj } : null };
+      tMax = Math.max(tMax, b[i][0]);
+    }
+    for (const s in cur) if (prep.per[s].a.d[prep.per[s].a.d.length - 1][0] < tMax - 10 * 86400) delete cur[s]; // keine aktuellen Kurse mehr
+    // Zu dünn besetzte Stufen werden mit der Stufe darunter zusammengelegt
+    const odds = (cls, k) => { const X = { n: 0, any: 0, up: 0, dn: 0 }; for (let q = k; q >= 0; q--) { const Y = B[cls][q]; X.n += Y.n; X.any += Y.any; X.up += Y.up; X.dn += Y.dn; if (X.n >= JUMP.minN) break; } return X; };
+    for (const s in cur) { const z = cur[s], X = odds(z.cls, z.k); Object.assign(z, { p: X.n ? X.any / X.n : NaN, pu: X.n ? X.up / X.n : NaN, pd: X.n ? X.dn / X.n : NaN, n: X.n }); }
+    for (const cls in B) B[cls].forEach((X, k) => Object.assign(X, { p: X.n ? X.any / X.n : NaN, pu: X.n ? X.up / X.n : NaN, pd: X.n ? X.dn / X.n : NaN }));
+    return { B, cur, P: JUMP, t: tMax };
+  }
+  // Intraday: Anteil der Tage, die mit ≥ 5 % (bzw. ≤ −5 %) schlossen, je nach Stand nach 1, 2 und 3 Handelsstunden.
+  // Gemessen an 3.780 Handelstagen mit Stundenkerzen (Aktien und ETFs, Mai bis Dezember 2026). Ohne Signal: 5,1 % der Tage.
+  const FORM = { base: 0.051, n: 3780, from: 'Mai bis Dezember 2026', lv: [0.03, 0.04, 0.05],
+    up: { 1: [0.192, 0.372, 0.775], 2: [0.150, 0.235, 0.855], 3: [0.124, 0.207, 0.874] },
+    dn: { 1: [0.227, 0.417, 0.765], 2: [0.211, 0.403, 0.780], 3: [0.164, 0.347, 0.867] } };
+  function formOdds(chg, hours) {
+    const h = hours <= 1.25 ? 1 : hours <= 2.25 ? 2 : 3, x = Math.abs(chg), k = x >= 0.05 ? 2 : x >= 0.04 ? 1 : x >= 0.03 ? 0 : -1;
+    return k < 0 ? null : { h, lv: FORM.lv[k], p: FORM[chg > 0 ? 'up' : 'dn'][h][k], base: FORM.base };
+  }
+
+  // ---------- Ansagen: Trump auf Truth Social, Tech-Chefs, politische Entscheidungen ----------
+  // Rückblick (gemessen, Stand Dezember 2026): 1.443 Trump-Beiträge zu Börse, Zöllen, Fed, China, Chips, Krypto und Öl
+  // von Dezember 2024 bis Dezember 2026. Am Handelstag danach bewegte sich der S&P 500 im Mittel um 0,76 % (an Tagen ohne
+  // solche Beiträge 0,69 %); Tage mit 2 % oder mehr: 5,3 % gegenüber 4,3 %. Ein Beitrag allein war also kaum ein Signal.
+  // Große Sprünge kamen mit Entscheidungen, etwa am 9.4.2025 (Zollpause, „THIS IS A GREAT TIME TO BUY!!!“): S&P 500 +10,5 %.
+  const TALKBT = { from: 'Dezember 2024 bis Dezember 2026', posts: 1443, days: 319, mv: 0.0076, mvNo: 0.0069, big: 0.053, bigNo: 0.043, china: 0.092, ex: { t: 1744205400, r: 0.105 } };
+  // Spezielle Themen zuerst: ihre Werte werden genommen, wenn ein Text selbst keinen Wert nennt
+  const TOPIC = [
+    { k: 'chips', de: 'Chips & KI', re: /\b(?:chips?|semiconductors?|export controls?|AI|artificial intelligence|super ?intelligence|data cent(?:er|re)s?)\b/i, syms: ['NVDA', 'AMD', 'AVGO', 'MU', 'SOXL'] },
+    { k: 'auto', de: 'Autos', re: /\b(?:cars?|vehicles?|EVs?|automakers?|auto (?:industry|tariffs?|makers?|imports?))\b/i, syms: ['TSLA', 'BMW.DE', 'MBG.DE', 'VOW3.DE'] },
+    { k: 'krypto', de: 'Krypto', re: /\b(?:crypto\w*|bitcoin|stablecoins?|digital assets?)\b/i, syms: ['BTC', 'ETH', 'COIN', 'MSTR'] },
+    { k: 'oel', de: 'Öl & Energie', re: /\b(?:oil|crude|OPEC|gasoline|Hormuz|tankers?|drill(?:ing)?|LNG)\b/i, syms: ['XOM'] },
+    { k: 'pharma', de: 'Pharma & Gesundheit', re: /\b(?:drug prices?|pharma\w*|Medicare|Medicaid|most favou?red nation|FDA|vaccines?|health insurers?|insurance companies|Obamacare)\b/i, syms: ['LLY', 'UNH', 'BAYN.DE'] },
+    { k: 'ruestung', de: 'Rüstung & Krieg', re: /\b(?:defen[cs]e (?:spending|budget|stocks)|NATO|military|Pentagon|Ukraine|Russia|Iran|ceasefire|peace deal|war)\b/i, syms: ['RHM.DE', 'AIR.DE', 'BA', 'PLTR'] },
+    { k: 'raumfahrt', de: 'Raumfahrt', re: /\b(?:SpaceX|NASA|rockets?|Starship|Mars)\b/i, syms: ['SPCX', 'RKLB'] },
+    { k: 'banken', de: 'Banken', re: /\b(?:banks?|banking|capital rules|deregulat\w+)\b/i, syms: ['JPM', 'DBK.DE', 'SOFI'] },
+    { k: 'zoll', de: 'Zölle & Handel', re: /\b(?:tariffs?|trade (?:deal|war|talks|agreement)|import (?:tax|duties)|reciprocal|Zölle?)\b/i, syms: ['SPY', 'QQQ', '^GDAXI', 'AAPL'] },
+    { k: 'fed', de: 'Zinsen & Fed', re: /\b(?:Fed|Federal Reserve|Powell|interest rates?|rate cuts?|rate hikes?|FOMC|Warsh|Hassett|Too Late)\b/i, syms: ['SPY', 'QQQ', 'JPM', 'BTC'] },
+    { k: 'china', de: 'China', re: /\b(?:China|Chinese|Beijing|President Xi|Xi Jinping)\b/, syms: ['NVDA', 'AAPL', 'TSLA', 'QQQ'] },
+    { k: 'boerse', de: 'Börse allgemein', re: /\b(?:stock market|stocks|Dow|S&P|Nasdaq|401\(?k\)?s?|record highs?|all[- ]time highs?|Wall Street)\b/i, syms: ['SPY', 'QQQ'] },
+    { k: 'haushalt', de: 'Haushalt & Steuern', re: /\b(?:shutdown|debt ceiling|budget|tax (?:cuts?|bill)|taxes|spending bill)\b/i, syms: ['SPY'] },
+    { k: 'eu', de: 'Europa', re: /\b(?:European Union|EU|Europe|Germany|German)\b/, syms: ['^GDAXI'] },
+  ];
+  const TOPDE = Object.fromEntries(TOPIC.map(x => [x.k, x.de]));
+  const BUYCALL = /\b(?:(?:great|good|perfect|wonderful|fantastic|terrific|best) (?:time|day|moment) to (?:buy|invest|get in)|buy (?:stocks|now|the dip)|time to buy|go out and buy)\b/i;
+  const ATTACK = /\b(?:killing the (?:stock )?market|drove (?:down )?the (?:stock )?market(?: down)?|crash\w*|destroy\w*|disaster|choking)\b/i;
+  const DECIDE = /\b(?:sends? (?:it |bill )?to (?:Trump|the president|White House)|heads? to (?:Trump|the president|White House)|awaits? (?:Trump|signature|ruling|decision|vote)|(?:will|to|set to|expected to|plans? to|poised to|vows? to|threatens? to) (?:sign|decide|rule|vote|announce|impose|lift|raise|cut|ban|meet|veto|approve|block)|deadline|takes? effect|executive order|Supreme Court|(?:court|final) (?:ruling|decision)|hearing|summit|negotiat\w+|talks|FOMC|Fed (?:decision|meeting)|jobs report|CPI|inflation data|election|midterms?|vetoe?s?|signing|bills?|ban(?:s|ning)?|sanctions?|votes? (?:to|on))\b/i;
+  const FUTURE = /\b(?:will|would|to be|next (?:week|month)|tomorrow|tonight|on (?:Monday|Tuesday|Wednesday|Thursday|Friday)|this week|soon|upcoming|ahead of|expected|awaits?|deadline|pending|sends? (?:it |bill )?to|heads? to|set to|plans? to|threatens? to|vows? to)\b/i;
+  const SAYS = /\b(?:says?|said|warns?|predicts?|touts?|calls?|claims?|posts?|tweets?|writes?|admits?|promises?|vows?|expects?|sees|thinks|believes|reveals?|hints?|slams?|denies|disputes?|dismisses|urges?|insists?|teases?|announces?|unveils?|declares?|blasts?|praises?|backs?|rejects?|confirms?|answers?|offers?|defends?|shuts down|recalls)\b|[“”"]/i;
+  const NOISE = /\b(?:net worth|richest|trillionaire|billionaire|fortune|biography|divorce|mansion|yacht|vs\.?)\b/i;
+  const CAMPAIGN = /\b(?:endorse\w*|Endorsement|running (?:to represent|for)|Congressional District|re-?election|Congratulations to|Happy Birthday|Rest in Peace|RIP)\b/i;
+  const TNEG = /\b(?:terrible|bad news|warns?|slams?|denies|not true|disputes?|bubble|crash\w*|risks?|threat\w*|bans?|banning|probe|lawsuit|fears?|worse|tumbl\w*|plung\w*|killing|cuts?)\b/i;
+  const TPOS = /\b(?:great news|record|soar\w*|boost\w*|beats?|wins?|approv\w+|booming|deal|optimis\w*|surg\w*|rall\w*|buy|strong)\b/i;
+  const TALKSKIP = { DOGE: 1, V: 1, TON: 1, LINK: 1, NEAR: 1 };
+  function talkNames(per) {
+    return Object.values(per).filter(p => !TALKSKIP[p.a.s] && p.a.k !== 'ETF').map(p => ({ s: p.a.s, re: p.a.s === 'MSTR' ? /\b(?:MicroStrategy|Saylor|MSTR)\b/ : nameRe(p.a) }));
+  }
+  // Großbuchstaben-Wörter klein schreiben, damit Kürzel wie COST oder NEAR in Trump-Texten nicht als Aktie gelten
+  const decap = x => x.replace(/\b[A-Z][A-Z'’]+\b/g, w => w.length >= 2 ? w.toLowerCase() : w);
+  // Kurs seit einem Zeitpunkt: letzter Tagesschluss vor t → heute; dazu der erste Handelstag danach
+  function since(a, t) {
+    const b = a.d; if (!b || b.length < 2) return null;
+    let j = -1; for (let i = b.length - 1; i >= 0; i--) if (closeT(a, b[i][0]) <= t) { j = i; break; }
+    if (j < 0) return null;
+    const n = b.length - 1 - j;
+    return { r: n ? b[b.length - 1][4] / b[j][4] - 1 : 0, next: n ? b[j + 1][4] / b[j][4] - 1 : null, n };
+  }
+  function talk(tk, prep, now) {
+    if (!tk) return null;
+    const per = prep.per, have = s => !!per[s], names = talkNames(per), out = [], seen = [];
+    now = now || tk.t || Date.now() / 1000;
+    const toks = x => new Set(x.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length > 3));
+    const dup = x => { const a = toks(x); for (const b of seen) { let c = 0; a.forEach(w => { if (b.has(w)) c++; }); if (c >= Math.min(5, Math.max(3, Math.min(a.size, b.size) * 0.6))) return true; } seen.push(a); return false; };
+    const map = (txt, first) => {
+      const syms = first ? first.filter(have) : [], tops = TOPIC.filter(x => x.re.test(txt)), t2 = decap(txt);
+      names.forEach(z => { if (z.re.test(t2) && !syms.includes(z.s)) syms.push(z.s); });
+      const own = syms.length;
+      if (!own) tops.slice(0, 2).forEach(x => x.syms.forEach(s => { if (have(s) && !syms.includes(s)) syms.push(s); }));
+      return { syms: syms.slice(0, Math.max(own, 4)), tops: tops.map(x => x.k), own };
+    };
+    const tone = x => { const n = TNEG.test(x), p = TPOS.test(x); return p && !n ? 1 : n && !p ? -1 : 0; };
+    const react = (syms, t) => syms.map(s => { const z = since(per[s].a, t); return z ? { s, r: z.r, next: z.next, n: z.n } : { s, r: null, next: null, n: 0 }; });
+    for (const p of tk.truth || []) {
+      if (now - p.t > 7 * 86400 || (p.typ === 'repost' && p.who !== 'realDonaldTrump') || CAMPAIGN.test(p.x)) continue;
+      const m = map(p.x), call = BUYCALL.test(p.x), att = ATTACK.test(p.x) && m.tops.some(k => k === 'fed' || k === 'boerse');
+      if (!m.tops.length && !m.own && !call) continue;
+      const dec = DECIDE.test(p.x) && FUTURE.test(p.x);
+      const kind = call ? 'call' : att ? 'attack' : dec ? 'decision' : 'post';
+      if (call && !m.syms.length) ['SPY', 'QQQ'].forEach(s => { if (have(s)) m.syms.push(s); }); // allgemeiner Kaufaufruf: der ganze Markt
+      if (dup(p.x.slice(0, 200))) continue;
+      out.push({ src: 'truth', who: 'Donald Trump', t: p.t, text: p.x, link: p.link, kind, dir: call ? 1 : att ? -1 : tone(p.x), tops: m.tops, own: m.own, syms: react(m.syms, p.t), w: (call ? 6 : att ? 4 : dec ? 4 : 2) + (m.own ? 1 : 0) });
+    }
+    for (const c of tk.ceo || []) {
+      if (now - c.t > 7 * 86400 || NOISE.test(c.title) || /^(?:Should|Is|Are|Can|Will|Would|What|How|Why)\b|\?\s*$/.test(c.title) || !SAYS.test(c.title)) continue;
+      if (dup(c.title)) continue;
+      const m = map(c.title, [c.s]);
+      out.push({ src: 'ceo', who: c.who, t: c.t, text: c.title, link: c.link, pub: c.src, kind: 'ceo', dir: tone(c.title), tops: m.tops, own: m.own, syms: react(m.syms, c.t), w: 2 + (m.tops.length ? 1 : 0) });
+    }
+    for (const g of tk.gen || []) {
+      const title = g.title.replace(/\s+-\s+Reuters$/, '');
+      if (now - g.t > 4 * 86400 || NOISE.test(title)) continue;
+      const m = map(title);
+      if (!m.tops.length && !m.own) continue;
+      const pol = /\b(?:Trump|White House|Congress|Senate|House|Fed|Federal Reserve|Supreme Court|tariffs?|ban|bill|administration|Treasury|Commerce|Lutnick|Bessent|Powell|EU|Beijing)\b/.test(title);
+      if (!pol || !DECIDE.test(title)) continue;
+      if (dup(title)) continue;
+      const dec = FUTURE.test(title) || FUTURE.test(g.sum || '');
+      // Gleiche Entscheidung aus mehreren Redaktionen: eine Karte, die übrigen als weitere Meldungen
+      const key = m.tops.slice().sort().join(','), twin = key && out.find(y => y.src === 'news' && y.key === key && Math.abs(y.t - g.t) < 48 * 3600);
+      if (twin) { twin.more.push({ title, link: g.link, pub: g.src, t: g.t }); if (dec && twin.kind !== 'decision') twin.kind = 'decision'; continue; }
+      out.push({ src: 'news', key, more: [], who: g.src, t: g.t, text: title, sum: g.sum, link: g.link, pub: g.src, kind: dec ? 'decision' : 'policy', dir: tone(title), tops: m.tops, own: m.own, syms: react(m.syms, g.t), w: dec ? 4 : 2 });
+    }
+    const age = x => (now - x.t) / 86400;
+    out.forEach(x => { x.score = x.w + (x.syms.some(z => z.r != null && Math.abs(z.r) >= 0.03) ? 1 : 0) - Math.min(3, age(x) * 0.6); });
+    out.sort((x, y) => y.score - x.score || y.t - x.t);
+    return { items: out, t: tk.t, n: { truth: (tk.truth || []).length, ceo: (tk.ceo || []).length, gen: (tk.gen || []).length }, BT: TALKBT, TOPDE };
+  }
+
+  // ---------- Quartalszahlen: Termine, Schätzungen, Test „vorher / durch / danach“ ----------
+  // Frühere Meldetage stehen nicht im freien Kalender. Sie werden aus den Kursen abgeleitet: der Handelstag mit dem höchsten Umsatz
+  // und der größten Kurslücke (beides im Vergleich zum ganzen Markt an dem Tag), im Abstand von rund 91 Tagen, in Summe bestmöglich (Viterbi).
+  // Prüfung an 44 bekannten Meldetagen 2025 (NVDA, AAPL, MSFT, TSLA, META, AMZN, GOOGL, NFLX, JPM, AMD, PLTR): 38 richtig.
+  const ERN = { gw: 6, lam: 1, sg: 10, mins: 0.5, pre: 5, post: 20, lev: [2, 5, 10] };
+  // DAX-Werte fehlen im freien Kalender, und ihre Termine lassen sich aus den Kursen nicht sicher ableiten (Prüfung: 4 von 17 richtig).
+  // Darum nur Termine aus den Finanzkalendern der Unternehmen (Stand Dezember 2026).
+  const DE_DATES = { 'SIE.DE': { d: '2027-02-11', h: 'bmo', q: 1, src: 'Finanzkalender Siemens: Hauptversammlung und Zahlen zum ersten Quartal' } };
+  const third = t => { const d = new Date(t * 1000); return d.getUTCMonth() % 3 === 2 && d.getUTCDay() === 5 && d.getUTCDate() >= 15 && d.getUTCDate() <= 21; };
+  const dayN = t => Math.floor(t / 86400), isoN = s => Math.floor(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / 86400000);
+  function earnFeat(a) {
+    const d = a.d, f = [];
+    for (let i = 0; i < d.length; i++) {
+      const v = d.slice(Math.max(0, i - 20), i).map(r => r[5]).filter(x => x > 0).sort((x, y) => x - y), med = v.length ? v[v.length >> 1] : 0;
+      f.push({ vr: med && d[i][5] ? d[i][5] / med : 0, gap: i ? Math.abs(d[i][1] / d[i - 1][4] - 1) : 0, sm: i ? d[i][4] / d[i - 1][4] - 1 : 0, tw: third(d[i][0]) });
+    }
+    return f;
+  }
+  function earnMarket(per) {
+    const by = {}, F = {};
+    for (const s in per) { const a = per[s].a; if ((a.k !== 'US-Aktie' && a.k !== 'DE-Aktie') || !a.d) continue; const f = F[s] = earnFeat(a); a.d.forEach((r, i) => { const k = a.k + dayN(r[0]); (by[k] = by[k] || { v: [], m: [] }).v.push(f[i].vr); by[k].m.push(f[i].sm); }); }
+    const med = x => { const s = x.filter(v => v).sort((p, q) => p - q); return s.length ? s[s.length >> 1] : 0; };
+    const M = {}; for (const k in by) M[k] = { v: med(by[k].v) || 1, m: med(by[k].m) };
+    for (const s in F) { const a = per[s].a; F[s].forEach((x, i) => { const m = M[a.k + dayN(a.d[i][0])]; x.vr = m ? x.vr / Math.max(m.v, 0.5) : x.vr; x.mv = Math.abs(x.sm - (m ? m.m : 0)); x.sc = (x.tw ? 0.5 : 1) * x.vr * (1 + ERN.gw * x.gap + 3 * x.mv); }); }
+    return F;
+  }
+  // Reaktionstag einer Kalenderzeile (vor Börsenbeginn: derselbe Tag, nach Börsenschluss: der nächste); -1 = liegt nach den Daten
+  function reactIdx(a, r, f) {
+    const k = isoN(r.d), b = a.d; let i = b.findIndex(x => dayN(x[0]) >= k); if (i < 0) return -1;
+    const same = dayN(b[i][0]) === k;
+    if (r.h === 'amc' && same) i++;
+    else if (!r.h && same && i + 1 < b.length && f[i + 1].sc > f[i].sc) i++;
+    return i < b.length ? i : -1;
+  }
+  function earnEvents(a, rows, f) {
+    const n = a.d.length, dd = a.d.map(r => dayN(r[0])), fixed = []; let endDay = null;
+    for (const r of rows) { const i = reactIdx(a, r, f); if (i >= 0) fixed.push(i); else endDay = Math.min(endDay ?? Infinity, isoN(r.d)); }
+    const last = fixed.length ? Math.max(...fixed) : -1, w = f.map(x => Math.log(Math.max(x.sc, ERN.mins)));
+    const B = new Array(n).fill(-Infinity), Pv = new Array(n).fill(-1), pen = g => ERN.lam * ((g - 91) / ERN.sg) ** 2;
+    for (let i = 1; i < n; i++) {
+      if (last >= 0 && i > last) break;
+      if (dd[i] - dd[0] <= 105) B[i] = w[i];
+      for (let j = i - 1; j >= 0; j--) { const g = dd[i] - dd[j]; if (g < 70) continue; if (g > 112) break; if (B[j] === -Infinity) continue; const v = B[j] + w[i] - pen(g); if (v > B[i]) { B[i] = v; Pv[i] = j; } }
+    }
+    let end = last;
+    if (end < 0) { let bv = -Infinity; for (let i = 0; i < n; i++) { const g = (endDay ?? dd[n - 1] + 45) - dd[i]; if (endDay != null ? (g < 70 || g > 112) : g > 100) continue; const v = B[i] - (endDay != null ? pen(g) : 0); if (v > bv) { bv = v; end = i; } } }
+    const ev = []; for (let i = end; i >= 0; i = Pv[i]) ev.push(i);
+    return ev.reverse();
+  }
+  const med = x => { const s = x.slice().sort((p, q) => p - q); return s.length ? s[s.length >> 1] : NaN; };
+  const avg = x => x.length ? x.reduce((p, q) => p + q, 0) / x.length : NaN, upq = x => x.length ? x.filter(v => v > 0).length / x.length : NaN;
+  function earnings(E, prep, now) {
+    if (!E || !E.cal) return null;
+    const per = prep.per, F = earnMarket(per), today = dayN(now || E.t || Date.now() / 1000);
+    const S = {}, all = [], base5 = [], base20 = [];
+    for (const s in F) {
+      const a = per[s].a, f = F[s], c = a.d.map(r => r[4]), o = a.d.map(r => r[1]), n = c.length;
+      if (n < 130 || dayN(a.d[n - 1][0]) < today - 10) continue;
+      const us = a.k === 'US-Aktie';
+      if (!us && !DE_DATES[s]) continue;
+      const rows = us ? E.cal.filter(r => r.s === s) : [Object.assign({ s }, DE_DATES[s])], ev = earnEvents(a, rows, f);
+      const X = ev.filter(R => R >= 6).map(R => ({ i: R, t: a.d[R][0], pre: c[R - 1] / c[R - 6] - 1, thru: c[R] / c[R - 1] - 1, gap: o[R] / c[R - 1] - 1, post: R + ERN.post < n ? c[R + ERN.post] / c[R] - 1 : null }));
+      if (us) { // gemessen wird nur an US-Aktien, deren Termine der Kalender verankert
+        for (let i = 6; i + 20 < n; i += 5) { base5.push(c[i] / c[i - 5] - 1); base20.push(c[i + 20] / c[i] - 1); }
+        X.forEach(x => all.push(x));
+      }
+      S[s] = { s, ev: X, rows };
+    }
+    const P = all.filter(x => x.post != null), pick = (fl) => P.filter(fl).map(x => x.post);
+    const bt = {
+      n: all.length, stocks: Object.values(S).filter(z => per[z.s].a.k === 'US-Aktie').length, check: { ok: 38, n: 44 },
+      pre: { m: avg(all.map(x => x.pre)), up: upq(all.map(x => x.pre)), base: avg(base5), baseUp: upq(base5) },
+      thru: { m: avg(all.map(x => x.thru)), up: upq(all.map(x => x.thru)), abs: med(all.map(x => Math.abs(x.thru))), p10: all.filter(x => Math.abs(x.thru) >= 0.1).length / all.length, p20: all.filter(x => Math.abs(x.thru) >= 0.2).length / all.length },
+      after: { up5: { m: med(pick(x => x.thru >= 0.05)), up: upq(pick(x => x.thru >= 0.05)), n: pick(x => x.thru >= 0.05).length }, dn5: { m: med(pick(x => x.thru <= -0.05)), up: upq(pick(x => x.thru <= -0.05)), n: pick(x => x.thru <= -0.05).length }, base: med(base20), baseUp: upq(base20) },
+      hot: { up: upq(all.filter(x => x.pre > 0.05).map(x => x.thru)), n: all.filter(x => x.pre > 0.05).length },
+      lev: ERN.lev.map(L => ({ L, ko: all.filter(x => x.thru <= -1 / L).length / all.length, n: all.length }))
+    };
+    // Überraschung (Gewinn je Aktie gegenüber Schätzung) und Reaktion: Zuordnung über Quartal und Jahr, ältere Quartale der Reihe nach
+    const sur = [];
+    for (const s in S) {
+      const H = (E.hist || {})[s]; if (!H) continue;
+      const a = per[s].a, f = F[s], evs = S[s].ev.slice().reverse(); let k = 0;
+      S[s].sur = H.map(h => {
+        const r = S[s].rows.find(r => r.q === h.q && r.y === h.y);
+        let x = null;
+        if (r) { const i = reactIdx(a, r, f); x = i >= 6 ? { i, thru: a.d[i][4] / a.d[i - 1][4] - 1, t: a.d[i][0] } : null; while (k < evs.length && x && evs[k].i >= x.i) k++; }
+        else { x = evs[k++] || null; }
+        const z = { q: h.q, y: h.y, p: h.p, e: h.e, a: h.a, sp: h.sp, thru: x ? x.thru : null, t: x ? x.t : null };
+        if (z.sp != null && z.thru != null) sur.push(z);
+        return z;
+      });
+    }
+    bt.beat = { up: upq(sur.filter(z => z.sp > 0).map(z => z.thru)), n: sur.filter(z => z.sp > 0).length };
+    bt.miss = { up: upq(sur.filter(z => z.sp <= 0).map(z => z.thru)), n: sur.filter(z => z.sp <= 0).length };
+    const list = [], past = [], open = [];
+    for (const s in per) {
+      const a = per[s].a; if (a.k !== 'US-Aktie' && a.k !== 'DE-Aktie') continue;
+      const st = S[s], rows = a.k === 'US-Aktie' ? E.cal.filter(r => r.s === s) : DE_DATES[s] ? [Object.assign({ s }, DE_DATES[s])] : [];
+      const nx = rows.find(r => isoN(r.d) >= today), est = false;
+      const done = rows.filter(r => isoN(r.d) < today && isoN(r.d) >= today - 7 && r.epsA != null).pop();
+      const X = st ? st.ev : [], th = X.map(x => x.thru), b = a.d, c = b.length - 1;
+      const info = {
+        s, n: a.n, k: a.k, cur: a.cur, next: nx ? { d: nx.d, h: nx.h, est, days: isoN(nx.d) - today, eps: nx.eps ?? null, rev: nx.rev ?? null, q: nx.q, y: nx.y, src: nx.src || 'Finnhub' } : null,
+        done: done ? { d: done.d, h: done.h, eps: done.eps, epsA: done.epsA, rev: done.rev, revA: done.revA, sp: done.eps ? (done.epsA - done.eps) / Math.abs(done.eps) : null, react: (() => { const i = reactIdx(a, done, F[s] || earnFeat(a)); return i > 0 ? b[i][4] / b[i - 1][4] - 1 : null; })() } : null,
+        st: { n: X.length, evT: X.map(x => x.t), abs: med(th.map(Math.abs)), max: th.length ? th.reduce((m, v) => Math.abs(v) > Math.abs(m) ? v : m, 0) : NaN, up: th.filter(v => v > 0).length, worst: th.length ? Math.min(...th) : NaN, pre: avg(X.map(x => x.pre)), last: X.slice(-4).map(x => ({ t: x.t, thru: x.thru })) },
+        sur: st && st.sur ? st.sur : (E.hist || {})[s] ? E.hist[s].map(h => ({ q: h.q, y: h.y, e: h.e, a: h.a, sp: h.sp, thru: null })) : [],
+        run5: c >= 5 ? b[c][4] / b[c - 5][4] - 1 : null, desk: per[s].base ? per[s].base.d : null
+      };
+      // Gewinn vor einem Jahr (gleiches Quartal) zum Vergleich mit der Schätzung
+      if (info.next && info.next.q != null) { const y1 = info.sur.find(z => z.q === info.next.q && z.y === info.next.y - 1); info.next.epsY = y1 ? y1.a : null; }
+      info.beats = info.sur.filter(z => z.sp != null && z.sp > 0).length; info.nsur = info.sur.filter(z => z.sp != null).length;
+      info.plan = earnPlan(info, bt);
+      if (info.next) list.push(info);
+      if (info.done) past.push(info);
+      if (!rows.length && a.k === 'DE-Aktie') open.push(s);
+    }
+    list.sort((x, y) => x.next.days - y.next.days || x.s.localeCompare(y.s));
+    past.sort((x, y) => y.done.d.localeCompare(x.done.d));
+    return { list, past, open, bt, t: E.t, today, ahead: E.cal.reduce((m, r) => r.d > m ? r.d : m, '') };
+  }
+  // Was das Desk vor, während und nach den Zahlen tun würde. Alles aus den gemessenen Zahlen oben, keine Garantie.
+  const fp = (x, d = 1) => (x * 100).toFixed(d).replace('.', ',').replace('-', '−');
+  function earnPlan(x, bt) {
+    const nx = x.next, st = x.st, out = {};
+    if (!nx) return null;
+    const typ = isFinite(st.abs) ? st.abs : bt.thru.abs;
+    // Vorher
+    // Gemessen: Kauf 5 Handelstage vor dem Reaktionstag, Verkauf am Schluss davor (vor der Meldung)
+    const react = isoN(nx.d) + (nx.h === 'bmo' ? 0 : 1);
+    let buy = react - 7; const wd = new Date(buy * 86400000).getUTCDay(); if (wd === 6) buy -= 1; else if (wd === 0) buy -= 2;
+    const buyS = new Date(buy * 86400000).toISOString().slice(0, 10), sell = nx.h === 'bmo' ? 'am Handelstag davor' : 'am Meldetag vor Börsenschluss';
+    const edge = `In den 5 Handelstagen vor Zahlen stiegen US-Aktien im Test im Mittel ${fp(bt.pre.m)} % (${Math.round(bt.pre.up * 100)} % im Plus), sonst ${fp(bt.pre.base)} % (${Math.round(bt.pre.baseUp * 100)} %).`;
+    if (nx.days <= 1) out.vor = { v: 'zu spät', k: 'wait', why: 'Für den Vorlauf ist es zu spät. Wer jetzt kauft, hält durch die Zahlen.' };
+    else if (nx.days > 8) out.vor = { v: 'noch abwarten', k: 'wait', buy: buyS, why: `Einstieg für den Vorlauf etwa ab ${buyS.slice(8, 10)}.${buyS.slice(5, 7)}., Verkauf ${sell}. ${edge}` };
+    else if (x.desk === 'lassen') out.vor = { v: 'möglich, Desk aber dagegen', k: 'wait', buy: buyS, why: `${edge} Für den Wert selbst sagt der Desk gerade „Nicht kaufen“. Wenn, dann klein und ${sell} verkaufen.` };
+    else out.vor = { v: 'kleiner Einstieg möglich', k: 'buy', buy: buyS, why: `${edge} Verkauf ${sell}.` };
+    // Durch die Zahlen
+    out.durch = { v: 'Münzwurf', k: 'risk', why: `Am Zahlentag stiegen Aktien im Test nur in ${Math.round(bt.thru.up * 100)} % der Fälle. Typische Bewegung hier: ±${fp(typ)} %${isFinite(st.max) && st.n ? `, größte zuletzt ${fp(st.max)} %` : ''}.` };
+    // Danach
+    out.nach = { v: x.desk === 'kaufen' ? 'nur mit Kaufsignal' : 'abwarten', k: x.desk === 'kaufen' ? 'buy' : 'wait', why: `Nach starken Sprüngen ging es im Test nicht verlässlich weiter: nach +5 % oder mehr im Median ${fp(bt.after.up5.m)} % in 20 Tagen, nach −5 % oder weniger ${fp(bt.after.dn5.m)} %.` };
+    // Hebel
+    const L5 = Math.round(typ * 5 * 100), worst = isFinite(st.worst) ? st.worst : -0.2;
+    const l10 = bt.lev.find(z => z.L === 10), l5 = bt.lev.find(z => z.L === 5);
+    out.hebel = { v: 'kein Hebel über die Zahlen', k: 'no', why: `Mit Hebel 5 wären schon die typischen ±${fp(typ)} % rund ±${L5} %. Der Kurs springt über Nacht, ein Stop greift dann zu spät. Im Test hätte Hebel 10 an ${Math.round(l10.ko * 100)} % der Zahlentage alles gekostet, Hebel 5 an ${fp(l5.ko)} %.${worst < -0.1 ? ` Stärkster Einbruch hier: ${fp(worst)} %.` : ''} Wenn überhaupt: nach den Zahlen, höchstens Hebel 2, mit Stop.` };
+    return out;
+  }
+
+  const api = { AGENTS, HOLD, holdView, P, prepare, simulate, fxAt, conv, deep, scanObs, skeptic, forecast, liveNow, decide, momentum, GROUPS, whyMove, hints, jumps, formOdds, FORM, newsItems, closeT, talk, earnings, TALKBT, since };
   if (typeof module !== 'undefined') module.exports = api; else root.Desk = api;
 })(this);

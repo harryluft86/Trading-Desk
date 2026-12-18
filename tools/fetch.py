@@ -5,8 +5,14 @@ watch.json: {"syms":[{"s":"AMD","k":"US-Aktie","n":"AMD"}, ...]} = Watchlist aus
 Zusätzlich <out>/u.json: Suchverzeichnis (rund 350 bekannte Werte, nur Tageskerzen eines Jahres).
 Quellen: Binance (Krypto), Yahoo Finance (Aktien, ETFs, News, Analysten-Schlagzeilen, zweiter Handelsplatz),
 optional Reddit-JSON und Analysten-Konsens-JSON (forecast.json, per Websuche gepflegt).
+Ansagen: Truth-Social-Beiträge von Donald Trump über das öffentliche Archiv trumpstruth.org (RSS),
+Aussagen großer Tech-Chefs und Politik-Schlagzeilen über Finnhub-Nachrichten (Reuters, CNBC, Yahoo …).
+Quartalszahlen: Finnhub-Kalender mit Gewinn- und Umsatzschätzung, dazu die letzten vier Überraschungen.
+Finnhub-Schlüssel: Umgebungsvariable FINNHUB_TOKEN; ohne sie fehlen nur diese Teile.
 """
-import json, urllib.request, urllib.parse, time, sys, math, re, os
+import json, urllib.request, urllib.parse, urllib.error, time, sys, math, re, os, html, datetime
+import email.utils
+import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 
 UA = {"User-Agent": "Mozilla/5.0"}
@@ -312,6 +318,136 @@ def reddit_live(assets):
             per[a["s"]] = {"n": len(hits), "posts": sorted(hits, key=lambda p: -p["score"])[:5]}
     return {"mode": "live", "t": int(time.time()), "subs": SUBS, "per": per}
 
+# ---------- Ansagen: Truth Social, Chef-Aussagen, Politik ----------
+FH = "https://finnhub.io/api/v1"
+_fh = {"t": 0.0, "off": False}
+def fh(path, **q):
+    """Finnhub, höchstens rund 55 Abrufe pro Minute. Bei fehlendem Schlüssel (401/403 beim ersten Abruf) wird Finnhub übersprungen."""
+    if _fh["off"]: return None
+    w = 1.1 - (time.time() - _fh["t"])
+    if w > 0: time.sleep(w)
+    _fh["t"] = time.time()
+    h = dict(UA); tok = os.environ.get("FINNHUB_TOKEN", "")
+    if tok and tok != "proxy-injected": h["X-Finnhub-Token"] = tok
+    u = f"{FH}/{path}?" + urllib.parse.urlencode(q)
+    for i in range(3):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(u, headers=h), timeout=40) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            print("finnhub", path, e.code, file=sys.stderr)
+            if e.code == 401: _fh["off"] = True; return None
+            if e.code == 403: return None
+            time.sleep(20 if e.code == 429 else 3)
+        except Exception as e:
+            print("finnhub", path, e, file=sys.stderr); time.sleep(3)
+    return None
+
+TRUTH = "https://www.trumpstruth.org/feed"
+def truth(days=10):
+    try:
+        with urllib.request.urlopen(urllib.request.Request(TRUTH, headers=UA), timeout=30) as r:
+            root = ET.fromstring(r.read(4_000_000))
+    except Exception as e:
+        print("truth", e, file=sys.stderr); return None
+    out = []; now = time.time()
+    for it in root.iter("item"):
+        f = {c.tag.split("}")[-1]: (c.text or "") for c in it}
+        try: t = int(email.utils.parsedate_to_datetime(f.get("pubDate", "")).timestamp())
+        except Exception: continue
+        if now - t > days * 86400 or f.get("removed") == "true": continue
+        d = f.get("description", "")
+        m = re.search(r'h-card"><a [^>]*>@<span>([^<]+)</span>', d)
+        who = m.group(1) if m else ""
+        d = re.sub(r'<span class="h-card">.*?</span></a></span>', " ", d)
+        d = re.sub(r"RT:\s*https?://\S+?(?=<|\s|$)", " ", d)
+        d = re.sub(r"<p>(?:Reposted|Quoted) .*?</p>", " ", d)
+        d = re.sub(r"<a [^>]*>.*?</a>", " ", d)
+        x = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", d))).strip()
+        x = re.sub(r"^RT\s+", "", x)
+        if len(x) < 12: continue
+        typ = f.get("postType", "original")
+        out.append({"t": t, "x": x[:700], "typ": typ, "who": who if typ == "repost" else "", "link": f.get("originalUrl") or f.get("link", "")})
+    return out
+
+# Chefs und die Werte, in deren Nachrichten sie meist vorkommen
+CEOS = {"Musk": ["TSLA", "SPCX"], "Altman": ["MSFT"], "Huang": ["NVDA"], "Pichai": ["GOOGL"], "Amodei": ["ANT"], "Zuckerberg": ["META"],
+        "Nadella": ["MSFT"], "Ternus": ["AAPL"], "Tim Cook": ["AAPL"], "Jassy": ["AMZN"], "Bezos": ["AMZN"], "Lisa Su": ["AMD"], "Karp": ["PLTR"],
+        "Saylor": ["MSTR"], "Brian Armstrong": ["COIN"], "Dimon": ["JPM"], "Larry Ellison": ["ORCL"], "Hock Tan": ["AVGO"], "Benioff": ["CRM"],
+        "Lip-Bu Tan": ["INTC"], "Tenev": ["HOOD"]}
+CEORE = re.compile(r"(?<![A-Za-z])(" + "|".join(re.escape(k) for k in sorted(CEOS, key=len, reverse=True)) + r")(?![A-Za-z])")
+def ceo_news(days=7):
+    syms = sorted({s for v in CEOS.values() for s in v})
+    f = time.strftime("%Y-%m-%d", time.gmtime(time.time() - days * 86400)); t = time.strftime("%Y-%m-%d", time.gmtime())
+    seen = set(); out = []
+    for s in syms:
+        j = fh("company-news", symbol=s, **{"from": f, "to": t})
+        if not isinstance(j, list): continue
+        for n in j:
+            h = (n.get("headline") or "").strip(); m = CEORE.search(h)
+            if not m or not (n.get("url") or "").startswith("https://"): continue
+            k = re.sub(r"\W+", " ", h.lower())[:90]
+            if k in seen: continue
+            seen.add(k)
+            out.append({"t": n.get("datetime", 0), "who": m.group(1), "s": s, "title": h[:220], "src": n.get("source", "?"), "link": n["url"], "sum": (n.get("summary") or "")[:300]})
+    out.sort(key=lambda x: -x["t"])
+    per = {}; keep = []
+    for x in out:
+        if per.get(x["who"], 0) < 15: keep.append(x); per[x["who"]] = per.get(x["who"], 0) + 1
+    return keep
+
+def general_news():
+    j = fh("news", category="general")
+    if not isinstance(j, list): return None
+    return [{"t": n.get("datetime", 0), "title": (n.get("headline") or "")[:220], "src": n.get("source", "?"), "link": n.get("url", ""), "sum": (n.get("summary") or "")[:300]}
+            for n in j if n.get("headline") and (n.get("url") or "").startswith("https://")]
+
+def talk_data():
+    tr = truth(); ceo = ceo_news(); gen = general_news()
+    if tr is None and not ceo and gen is None: return None
+    return {"t": int(time.time()), "truth": tr, "ceo": ceo, "gen": gen}
+
+# ---------- Quartalszahlen ----------
+def _cal(f, t, out):
+    j = fh("calendar/earnings", **{"from": f.isoformat(), "to": t.isoformat()})
+    rows = (j or {}).get("earningsCalendar") or []
+    if len(rows) >= 1500 and f < t:  # Finnhub liefert höchstens 1500 Zeilen: Zeitraum teilen
+        mid = f + (t - f) // 2
+        _cal(f, mid, out); _cal(mid + datetime.timedelta(1), t, out); return
+    out.extend(rows)
+
+def earnings(stocks, back=35, ahead=75):
+    today = datetime.date.today(); rows = []
+    d, end = today - datetime.timedelta(back), today + datetime.timedelta(ahead)
+    while d <= end and not _fh["off"]:
+        e = min(d + datetime.timedelta(6), end); _cal(d, e, rows); d = e + datetime.timedelta(1)
+    if not rows: return None
+    cal = {}
+    for r in rows:
+        s = r.get("symbol")
+        if s in stocks and r.get("date"):
+            cal[(s, r["date"])] = {"s": s, "d": r["date"], "h": r.get("hour") or "", "q": r.get("quarter"), "y": r.get("year"),
+                                   "eps": sig(r.get("epsEstimate"), 4), "epsA": sig(r.get("epsActual"), 4),
+                                   "rev": r.get("revenueEstimate"), "revA": r.get("revenueActual")}
+    cal = sorted(cal.values(), key=lambda r: (r["d"], r["s"]))
+    hist = {}
+    # DE-Werte fehlen im freien Kalender; ihre letzten Zahlen gibt es trotzdem (Abfrage mit dem Kürzel ohne .DE)
+    for s in sorted({r["s"] for r in cal} | {x for x in stocks if x.endswith(".DE")}):
+        j = fh("stock/earnings", symbol=s.split(".")[0])
+        if not isinstance(j, list): continue
+        rs = [x for x in j if x.get("symbol") == s][:4]
+        if rs: hist[s] = [{"p": x.get("period"), "q": x.get("quarter"), "y": x.get("year"), "e": sig(x.get("estimate"), 4), "a": sig(x.get("actual"), 4),
+                           "sp": round(x["surprisePercent"], 1) if x.get("surprisePercent") is not None else None} for x in rs]
+    return {"t": int(time.time()), "cal": cal, "hist": hist}
+
+def side_data(stocks):
+    r = {"talk": None, "earn": None}
+    try: r["talk"] = talk_data()
+    except Exception as e: print("talk", e, file=sys.stderr)
+    try: r["earn"] = earnings(stocks)
+    except Exception as e: print("earn", e, file=sys.stderr)
+    return r
+
 def main():
     out_dir = sys.argv[1]; os.makedirs(out_dir, exist_ok=True)
     reddit_file = sys.argv[2] if len(sys.argv) > 2 else None
@@ -325,6 +461,7 @@ def main():
             s, k = str(w.get("s", "")).upper().strip(), w.get("k")
             if not re.fullmatch(r"[A-Z0-9^][A-Z0-9.\-=^]{0,14}", s) or s in have or k not in ("Krypto", "US-Aktie", "DE-Aktie", "ETF"): continue
             have.add(s); assets.append({"s": s, "n": str(w.get("n") or s)[:60], "k": k, "cur": "USD", "watch": True})
+    side = ThreadPoolExecutor(1).submit(side_data, {a["s"] for a in assets if a["k"] in ("US-Aktie", "DE-Aktie")})
     def load(a):
         if a["k"] == "Krypto":
             d = binance(a["s"], "1d", 1830); a["h"] = binance(a["s"], "1h", 1440); keep = 730
@@ -352,7 +489,8 @@ def main():
         rd = json.load(open(reddit_file))
     gen = int(time.time())
     cons = json.load(open(fc_file)) if fc_file and os.path.exists(fc_file) else None
-    daily = {"generated": gen, "eurusd": [[r[0], r[4]] for r in fx], "reddit": rd, "cons": cons,
+    sd = side.result()
+    daily = {"generated": gen, "eurusd": [[r[0], r[4]] for r in fx], "reddit": rd, "cons": cons, "talk": sd["talk"], "earn": sd["earn"],
              "assets": [dict({k: a[k] for k in ("s", "n", "k", "cur", "d", "w", "news", "ver", "fc")}, **({"watch": True} if a.get("watch") else {})) for a in assets]}
     hourly = {"generated": gen, "assets": [{"s": a["s"], "h": a["h"]} for a in assets]}
     json.dump(daily, open(os.path.join(out_dir, "d.json"), "w"), separators=(",", ":"), ensure_ascii=False)

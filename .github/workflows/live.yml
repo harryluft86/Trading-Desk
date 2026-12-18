@@ -1,8 +1,11 @@
 name: Live-Signale
 
 # Prüft während der Handelszeiten alle 30 Minuten die laufende Tageskerze aller Werte
-# (Momentum-Signal und Branchen-Rally, dieselbe Engine wie die App) und legt alerts.json
-# in den Branch live. Davon holt die Android-App ihre Benachrichtigungen.
+# (Momentum-Signal, Branchen-Rally, Frühwarnung, dieselbe Engine wie die App), neue Ansagen
+# (Trump auf Truth Social, Chef-Aussagen, anstehende Entscheidungen) und Quartalszahlen,
+# und legt alerts.json in den Branch live. Davon holt die Android-App ihre Benachrichtigungen.
+# Chef-Aussagen, Entscheidungen und Quartalszahlen brauchen das Repository-Secret FINNHUB_TOKEN
+# (kostenloser Schlüssel von finnhub.io); ohne es laufen nur die übrigen Prüfungen.
 # Läuft nur Code, keine KI: kostet keine Tokens. Bei öffentlichen Repos sind die Laufzeiten kostenlos.
 on:
   schedule:
@@ -25,12 +28,17 @@ jobs:
       - name: Bisherige Signale von heute holen
         run: |
           if git fetch -q --depth 1 origin live 2>/dev/null; then git show FETCH_HEAD:alerts.json > prev.json || echo '{}' > prev.json; else echo '{}' > prev.json; fi
-      - name: Laufende Kerzen laden
+      - name: Tagesdaten holen (für Quartalszahlen-Test und Desk-Urteil)
+        run: |
+          if git fetch -q --depth 1 origin data 2>/dev/null; then git show FETCH_HEAD:d.json > daily.json || echo '{}' > daily.json; else echo '{}' > daily.json; fi
+      - name: Laufende Kerzen, Ansagen und Quartalszahlen laden
+        env:
+          FINNHUB_TOKEN: ${{ secrets.FINNHUB_TOKEN }}
         run: python3 -I tools/intraday.py out
       - name: Signale berechnen
         run: |
           mkdir pub
-          node tools/alerts.js web/engine.js out/live.json prev.json pub/alerts.json
+          node tools/alerts.js web/engine.js out/live.json prev.json pub/alerts.json --daily=daily.json
       - name: In den Branch live legen
         run: |
           cd pub

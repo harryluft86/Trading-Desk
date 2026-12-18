@@ -24,6 +24,8 @@ jobs:
         with:
           python-version: "3.12"
       - name: Daten laden
+        env:
+          FINNHUB_TOKEN: ${{ secrets.FINNHUB_TOKEN }}   # Chef-Aussagen, Politik, Quartalszahlen; ohne Secret fehlen nur diese
         run: |
           mkdir -p out
           echo '{"syms":[]}' > watch.json

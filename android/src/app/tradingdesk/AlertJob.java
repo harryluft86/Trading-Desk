@@ -172,27 +172,24 @@ public class AlertJob extends JobService {
         nm.notify(("signal:" + a.optString("id", "")).hashCode(), b.build());
     }
 
-    /** Kleines Statusleisten-Symbol: weißer Aufwärtspfeil. */
+    /** Kleines Statusleisten-Symbol: das Live-Signal aus dem App-Icon in Weiß (Kurslinie mit Punkt). */
     static Icon icon() {
         Bitmap bm = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(bm);
         Paint pt = new Paint(Paint.ANTI_ALIAS_FLAG);
         pt.setColor(0xFFFFFFFF);
         pt.setStyle(Paint.Style.STROKE);
-        pt.setStrokeWidth(10f);
+        pt.setStrokeWidth(11f);
         pt.setStrokeCap(Paint.Cap.ROUND);
         pt.setStrokeJoin(Paint.Join.ROUND);
         Path line = new Path();
-        line.moveTo(12, 74);
-        line.lineTo(38, 48);
-        line.lineTo(55, 63);
-        line.lineTo(82, 30);
+        line.moveTo(10f, 86f);
+        line.lineTo(30.8f, 65.2f);
+        line.lineTo(45.2f, 74.8f);
+        line.lineTo(75.6f, 33.2f);
         c.drawPath(line, pt);
-        Path head = new Path();
-        head.moveTo(60, 28);
-        head.lineTo(84, 28);
-        head.lineTo(84, 52);
-        c.drawPath(head, pt);
+        pt.setStyle(Paint.Style.FILL);
+        c.drawCircle(75.6f, 33.2f, 10f, pt);
         return Icon.createWithBitmap(bm);
     }
 }

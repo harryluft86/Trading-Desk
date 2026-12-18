@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&family=Space+Grotesk:wght@500..700&display=swap">
 <title>Trading Desk</title>
-<meta name="claude:search" content="Ein Trading-Desk mit acht KI-Agenten (Scanner, News, Trader, Skeptiker, Risiko, Exit, Prognose, Prognose-Skeptiker) plus Besitzer und Berater, die über halten oder verkaufen entscheiden, die in einem Gruppenchat über Krypto, US- und DAX-Aktien und ETFs diskutieren und kaufen, warten oder lassen abstimmen. Der Skeptiker prüft Kurse, Nachrichten und Reddit-Trends doppelt, der Prognose-Skeptiker prüft Analysten-Kursziele und Prognosen doppelt. Reiter für eine tägliche Übersicht nach kaufen, warten und nicht kaufen, Chart mit Kennzahlen, Chat, Analyse-Board, Quellen und eine Simulation, die mit frei wählbarem Betrag nachrechnet, was aus dem Geld geworden wäre. Dazu Suche in rund 400 Aktien und Kryptowährungen mit Watchlist, ein lokal gespeichertes Depot, Chart von heute bis fünf Jahre und ein Hell-Dunkel-Schalter. Look einer Handy-App mit Pixel-Robotern, ähnlich einem Backtester oder Paper-Trading-Tool.">
+<meta name="claude:search" content="Ein Trading-Desk mit acht KI-Agenten (Scanner, News, Trader, Skeptiker, Risiko, Exit, Prognose, Prognose-Skeptiker) plus Besitzer und Berater, die über halten oder verkaufen entscheiden, die in einem Gruppenchat über Krypto, US- und DAX-Aktien und ETFs diskutieren und kaufen, warten oder lassen abstimmen. Der Skeptiker prüft Kurse, Nachrichten und Reddit-Trends doppelt, der Prognose-Skeptiker prüft Analysten-Kursziele und Prognosen doppelt. Reiter für eine tägliche Übersicht nach kaufen, warten und nicht kaufen, Chart mit Kennzahlen, Chat, Analyse-Board, Quellen und eine Simulation, die mit frei wählbarem Betrag nachrechnet, was aus dem Geld geworden wäre. Dazu Suche in rund 400 Aktien und Kryptowährungen mit Watchlist, ein lokal gespeichertes Depot, Chart von heute bis fünf Jahre und ein Hell-Dunkel-Schalter. Außerdem Ansagen von Donald Trump auf Truth Social und großer Tech-Chefs mit dem Kurs der betroffenen Werte, anstehende politische Entscheidungen und ein Quartalszahlen-Kalender mit Schätzungen und einem Test, ob sich der Kauf vor oder nach den Zahlen gelohnt hat. Look einer Handy-App mit Pixel-Robotern, ähnlich einem Backtester oder Paper-Trading-Tool.">
 <style>
 /* =====================================================================
    Trading Desk · Aurora-Design (Skill aurora-design, DESIGN.md)
@@ -376,8 +376,39 @@ button.pkrow:hover{background:var(--fill)}.pkrow[aria-current=true]{background:c
 .momtag{display:inline-flex;align-items:center;padding:1px 7px;border-radius:7px;background:var(--acc);color:var(--onacc);font:700 11px/1.5 var(--sans);letter-spacing:.01em;white-space:nowrap}
 .sitem .momtag{margin-left:6px;vertical-align:2px}
 .momnote{padding:10px 12px;border-radius:14px;background:rgb(198 255 61/.09);border:1px solid rgb(198 255 61/.32);font-size:13.5px;line-height:1.45;color:#e6e1ff}.momnote b{color:#c6ff3d}
+.mvit{display:grid}
+.mvwhy{display:grid;gap:3px;margin:-4px 0 6px;padding:0 10px 0 52px;font-size:12.5px;line-height:1.4;color:var(--mut)}
+.why{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 8px}
+.wtag{display:inline-flex;align-items:center;padding:1px 7px;border-radius:7px;background:var(--fill);border:1px solid var(--line);color:var(--ink);font:700 11.5px/1.5 var(--sans);white-space:nowrap}
+.wtag.soft{font-weight:600;color:var(--mut)}
+.wkw{font-size:12px;color:var(--ink)}
+.whead{color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.whead:hover{text-decoration-color:currentColor}
+.wsrc,.wctx{font-size:12px;color:var(--mut)}
+.fcard{display:grid;gap:14px;padding:18px}
+.fcard h4{margin:0 0 4px;padding:0 10px;font:600 13px var(--sans);color:var(--mut)}
+.fhints{display:grid;gap:8px}
+.fhint{display:grid;gap:4px;padding:12px 14px;border-radius:var(--r-tile);background:color-mix(in srgb,var(--wait) 11%,transparent);border:1px solid color-mix(in srgb,var(--wait) 38%,transparent);font-size:13px;color:var(--mut)}
+.fhint .fhh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.fhint .fhh b{font:700 16px var(--disp);letter-spacing:-.02em;color:var(--ink)}
+.fhint .fhh button{min-height:32px;padding:3px 10px;border:1px solid var(--line);border-radius:10px;background:var(--pan2);color:var(--ink);font-size:13px;font-weight:700}
+.fcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:2px 18px}
+.frow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:10px;row-gap:2px;align-items:center;width:100%;min-height:56px;padding:7px 10px;text-align:left;background:none;border:0;border-radius:14px;color:var(--ink)}
+.frow:hover,.frow:focus-visible{background:var(--fill)}
+.frow>.logo{grid-row:1/span 3}
+.frow .fn{display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:0}.frow .fn b{font:700 16px var(--disp)}
+.frow .fk{grid-column:2;font-size:12.5px;color:var(--mut);line-height:1.35}
+.frow .fp{grid-column:3;grid-row:1/span 2;display:grid;justify-items:end;gap:1px}
+.frow .fp b{font:700 17px var(--disp);letter-spacing:-.02em;font-variant-numeric:tabular-nums}.frow .fp span{font-size:12px;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
+.frow .fm{grid-column:2/span 2;height:4px;border-radius:3px;background:var(--fill);overflow:hidden}.frow .fm i{display:block;height:100%;width:var(--w);border-radius:3px;background:var(--acc);opacity:.8}
+.fwtag{display:inline-flex;align-items:center;padding:1px 7px;border-radius:7px;background:color-mix(in srgb,var(--wait) 22%,transparent);color:var(--ink);font:700 11px/1.5 var(--sans);white-space:nowrap}
+.ftab{display:grid;grid-template-columns:auto repeat(7,minmax(0,1fr));gap:2px 4px;margin:8px 0 10px;font-size:12px;font-variant-numeric:tabular-nums}
+.ftab>*{padding:3px 4px;text-align:center}.ftab>:nth-child(8n+1){text-align:left;color:var(--mut)}
+.ftab .h{color:var(--mut)}.ftab b{color:var(--ink);font-weight:700}
+.forenote{display:grid;gap:8px;padding:10px 12px;border-radius:14px;background:var(--fill);border:1px solid var(--line);font-size:13.5px;line-height:1.45;color:var(--mut)}.forenote>div>b{color:var(--ink)}
+.forenote .mvwhy{margin:3px 0 0;padding:0}
+.decide .forenote{--ink:#f4f2ff;--mut:#b9b4d6;--line:rgb(255 255 255/.16);--fill:rgb(255 255 255/.07);--pan2:rgb(255 255 255/.1);--wait:#f5b544;background:rgb(255 255 255/.05);border-color:rgb(255 255 255/.12);color:var(--mut)}
 @media (max-width:900px){.mvcols{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:760px){.mvcard{padding:14px 8px}.mvhead,.mvrally,.mvnote,.mvmore{margin-inline:8px}}
+@media (max-width:760px){.mvcard,.fcard{padding:14px 8px}.mvhead,.mvrally,.mvnote,.mvmore,.fhint{margin-inline:8px}.mvwhy{padding-left:52px}.ftab{gap:2px 1px;font-size:11.5px}.ftab>*{padding:3px 1px}}
 
 /* ---------- Live-Signale (nur in der App: alerts.json aus der 30-Minuten-Prüfung) ---------- */
 .livecard{display:grid;gap:12px;padding:18px}
@@ -385,11 +416,55 @@ button.pkrow:hover{background:var(--fill)}.pkrow[aria-current=true]{background:c
 .livedot{display:inline-block;flex:none;width:9px;height:9px;margin-right:9px;border-radius:50%;background:var(--up);box-shadow:0 0 0 4px color-mix(in srgb,var(--up) 24%,transparent);vertical-align:3px}
 .livecard.quiet .livedot{margin-right:0;vertical-align:0}
 .liveitem{display:grid;gap:7px;padding:12px 14px;border-radius:var(--r-tile);background:color-mix(in srgb,var(--up) 11%,transparent);border:1px solid color-mix(in srgb,var(--up) 35%,transparent)}
+.liveitem.down{background:color-mix(in srgb,var(--dn) 10%,transparent);border-color:color-mix(in srgb,var(--dn) 35%,transparent)}
 .liveitem.off{background:var(--fill);border-color:var(--line)}.liveitem.off .lih b{color:var(--mut)}
+.liveitem.talk,.liveitem.earn{background:color-mix(in srgb,var(--acc) 9%,transparent);border-color:color-mix(in srgb,var(--acc) 38%,transparent)}
+.liveitem.earn.down{background:color-mix(in srgb,var(--dn) 10%,transparent);border-color:color-mix(in srgb,var(--dn) 35%,transparent)}
+.liveitem .lisrc{font-size:13.5px;overflow-wrap:anywhere}
+.liveitem .mvwhy{margin:0;padding:0}
 .liveitem .lih{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 10px}
 .liveitem .lih b{font:700 16px var(--disp);letter-spacing:-.02em}.liveitem .lih span{font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums}
 .liveitem p{margin:0;font-size:14px;color:var(--mut);line-height:1.45}
 @media (max-width:760px){.livecard{padding:14px 8px}.livecard .mvhead,.liveitem,.livecard .mvnote,.livecard .mvmore{margin-inline:8px}.livecard.quiet{padding:12px 16px}}
+/* ---------- Ansagen & Entscheidungen, Quartalszahlen ---------- */
+.tkcard,.ercard{display:grid;gap:14px;padding:18px}
+.tkcard h4,.ercard h4{margin:0 0 6px;padding:0 10px;font:600 13px var(--sans);color:var(--mut)}
+.tkcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px 18px;align-items:start}
+.tklist{display:grid;gap:8px}
+.tkit{display:grid;gap:6px;padding:11px 13px;border-radius:var(--r-tile);background:var(--fill);border:1px solid var(--line);font-size:13px;color:var(--mut);min-width:0}
+.tkit.dec{background:color-mix(in srgb,var(--wait) 11%,transparent);border-color:color-mix(in srgb,var(--wait) 38%,transparent)}
+.tkit.call{background:color-mix(in srgb,var(--up) 11%,transparent);border-color:color-mix(in srgb,var(--up) 35%,transparent)}
+.tkit.att{background:color-mix(in srgb,var(--dn) 10%,transparent);border-color:color-mix(in srgb,var(--dn) 35%,transparent)}
+.tkh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.tkh b{color:var(--ink);font-weight:700}
+.tktx{margin:0;color:var(--ink);font-size:13.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;text-decoration:none}
+a.tktx{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:2px}a.tktx:hover{text-decoration-color:currentColor}
+.tkit .mvchips button{min-height:30px;font-size:12.5px}
+.tkit .mvchips .mut{font-weight:500}
+.erlist{display:grid;gap:4px}
+.erit{display:grid;gap:4px;padding:4px 0 10px;border-bottom:1px solid var(--line)}.erit:last-child{border-bottom:0}
+.errow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:10px;row-gap:1px;align-items:center;width:100%;min-height:52px;padding:7px 10px;text-align:left;background:none;border:0;border-radius:14px;color:var(--ink)}
+.errow:hover,.errow:focus-visible{background:var(--fill)}
+.errow>.logo{grid-row:1/span 2}
+.errow .en{display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:0}.errow .en b{font:700 16px var(--disp)}
+.errow .ek{grid-column:2;font-size:12.5px;color:var(--mut);line-height:1.35}
+.errow .ep{grid-column:3;grid-row:1/span 2;display:grid;justify-items:end;gap:1px;text-align:right}
+.errow .ep b{font:700 15px var(--disp);letter-spacing:-.01em;font-variant-numeric:tabular-nums}.errow .ep span{font-size:12px;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
+.errow .ep .srcn{white-space:normal;max-width:16ch}
+.erdays{display:inline-flex;align-items:center;padding:1px 7px;border-radius:7px;background:var(--pan2);border:1px solid var(--line);color:var(--ink);font:700 11px/1.5 var(--sans);white-space:nowrap}
+.erdays.soon{background:color-mix(in srgb,var(--wait) 24%,transparent);border-color:color-mix(in srgb,var(--wait) 45%,transparent)}
+.erplan{display:flex;flex-wrap:wrap;gap:6px;padding:0 10px 0 62px}
+.ptag{display:inline-flex;gap:5px;align-items:baseline;padding:2px 8px;border-radius:8px;border:1px solid var(--line);background:var(--pan2);font-size:12px;color:var(--mut);line-height:1.4}
+.ptag b{color:var(--ink);font-weight:700}
+.ptag.buy{border-color:color-mix(in srgb,var(--up) 45%,transparent);background:color-mix(in srgb,var(--up) 12%,transparent)}
+.ptag.risk,.ptag.wait{border-color:color-mix(in srgb,var(--wait) 45%,transparent);background:color-mix(in srgb,var(--wait) 12%,transparent)}
+.ptag.no{border-color:color-mix(in srgb,var(--dn) 45%,transparent);background:color-mix(in srgb,var(--dn) 11%,transparent)}
+.erwhy{margin:0;padding:0 10px 0 62px;font-size:12.5px;line-height:1.45;color:var(--mut)}
+.erdone{display:grid;gap:4px;padding:11px 13px;border-radius:var(--r-tile);background:var(--fill);border:1px solid var(--line);font-size:13px;color:var(--mut)}
+.erdone b{color:var(--ink)}
+.erplanfull{display:grid;gap:6px;margin-top:4px}
+.erplanfull>div{display:grid;gap:2px}
+@media (max-width:560px){.errow .ep{grid-column:2;grid-row:auto;display:flex;flex-wrap:wrap;justify-items:start;justify-content:flex-start;align-items:baseline;gap:0 8px;text-align:left}.errow>.logo{grid-row:1/span 3}}
+@media (max-width:760px){.tkcard,.ercard{padding:14px 8px}.tkcard .mvhead,.ercard .mvhead,.tkcard .mvnote,.ercard .mvnote,.tkcard .mvmore,.ercard .mvmore,.erdone{margin-inline:8px}.erplan,.erwhy{padding-left:10px}}
 
 /* ---------- Toast ---------- */
 .toast{position:fixed;left:50%;bottom:calc(var(--tabh) + 16px);z-index:50;transform:translateX(-50%);max-width:min(92vw,480px);padding:11px 16px;border-radius:var(--r-ctl);background:var(--ink);color:var(--bg);font-size:14px;box-shadow:0 8px 30px rgb(0 0 0/.25)}
@@ -459,7 +534,7 @@ button.pkrow:hover{background:var(--fill)}.pkrow[aria-current=true]{background:c
 <body>
 <header class="wrap hdr" id="hdr">
   <div class="htop">
-    <div class="brand"><h1>Trading Desk <small class="ver" title="Version">v1.5.2</small></h1></div>
+    <div class="brand"><h1>Trading Desk <small class="ver" title="Version">v1.7.1</small></h1></div>
     <div class="hbtns">
       <button type="button" class="cbtn" id="findBtn" aria-label="Suchen" aria-expanded="false" aria-controls="srch"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/></svg></button>
       <button type="button" class="cbtn wide" id="reload" title="Neuesten Datenstand laden" aria-label="Aktualisieren"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/></svg><span>Aktualisieren</span></button>
@@ -483,6 +558,9 @@ button.pkrow:hover{background:var(--fill)}.pkrow[aria-current=true]{background:c
   <div class="sechead"><div><h2 id="sumTitle">Übersicht</h2><p id="sumSub"></p></div>
     <div class="tools" id="sumFilt"><button class="chip" data-f="all" aria-pressed="true">Alle</button><button class="chip" data-f="Krypto" aria-pressed="false">Krypto</button><button class="chip" data-f="US-Aktie" aria-pressed="false">US</button><button class="chip" data-f="DE-Aktie" aria-pressed="false">DAX</button><button class="chip" data-f="ETF" aria-pressed="false">ETFs</button></div></div>
   <div id="sumLive"></div>
+  <div id="sumFore"></div>
+  <div id="sumTalk"></div>
+  <div id="sumEarn"></div>
   <div id="sumMove"></div>
   <div class="card pad kpi" id="sumKpi"></div>
   <div id="sumChg"></div>
@@ -621,7 +699,7 @@ const av = (id, s = 32) => { const a = AG[id], g = SH[a.shape]; let r = ''; g.fo
 let store = {}; try { store = JSON.parse(localStorage.getItem('desk2') || '{}'); } catch (e) { }
 const S = Object.assign({ tf: 'd', sym: null, amount: 1000, cur: 'EUR', mode: 'follow', set: 'all', range: 365, sizing: 'auto', fee: 0.1, trade: 0, own: '', filt: 'all', sort: 'score', q: '', sumF: 'all', pos: {}, theme: 'auto', cr: 'jahr', hide: [], watch: [], order: [], depV: 'bestand' }, store);
 const save = () => { try { localStorage.setItem('desk2', JSON.stringify({ tf: S.tf, sym: S.sym, amount: S.amount, cur: S.cur, mode: S.mode, set: S.set, range: S.range, sizing: S.sizing, fee: S.fee, filt: S.filt, sort: S.sort, sumF: S.sumF, pos: S.pos, theme: S.theme, cr: S.cr, hide: S.hide, watch: S.watch, order: S.order, depV: S.depV, progF: S.progF })); } catch (e) { } };
-let D = null; const T = {}; let MOMC = null; const momE = () => MOMC || (MOMC = Desk.momentum(T.d)); let hLoading = null; let route = 'heute';
+let D = null; const T = {}; let MOMC = null, JUC = null, TKC = null, ERC = null; const momE = () => MOMC || (MOMC = Desk.momentum(T.d)), jumpE = () => JUC || (JUC = Desk.jumps(T.d)); let hLoading = null; let route = 'heute';
 
 const nf = (v, d) => v.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const fp = v => { const a = Math.abs(v); return a >= 1000 ? nf(v, 0) : a >= 10 ? nf(v, 2) : a >= 1 ? nf(v, 3) : nf(v, 4); };
@@ -905,6 +983,7 @@ function renderChart() {
   <div id="opinion" aria-live="polite"></div>
   <div class="pills">${['kaufen', 'warten', 'lassen'].map(d => `<span class="pill ${d} ${n.d === d ? 'on' : ''}">${d}</span>`).join('')}</div>
   ${(z => z ? `<div class="momnote"><b>Momentum-Signal</b> (spekulativ): ${momWhyText(z)}.${n.d !== 'kaufen' ? ` Das Urteil des Desks bleibt „${DN[n.d].toLowerCase()}“.` : ''} ${momStatText(true)}</div>` : '')(n.i === a.d.length - 1 ? momNow(a.s) : null)}
+  ${foreNote(a)}
   ${sk.extra.length ? `<div class="livenote">Skeptiker nach Quellenprüfung: ${sk.extra.map(k => ISS(n)[k]).join(' ')}</div>` : ''}
   <div class="lvls"><div>Einstieg<b class="num">${fpc(n.c, a)}</b></div><div>Stopp<b class="num">${fpc(n.stop, a)}</b></div><div>Ziel<b class="num">${fpc(n.target, a)}</b></div><div>Chance : Risiko<b class="num">1,5 : 1</b></div></div>
   ${holdBlock(a)}`;
@@ -1038,6 +1117,19 @@ function momWhyText(z) {
   if (z.rally) w.push(`Teil der Branchen-Rally ${z.rally}`);
   return w.join(', ');
 }
+function foreNote(a) {
+  if (!T.d?.per[a.s] || !a.d) return '';
+  const M = momE(), mv = M.moves([a.s])[0], J = jumpE().cur[a.s], hs = Desk.hints(a), out = [];
+  if (mv) out.push(`<div><b>Grund für ${pct(mv.chg)} am ${wday(mv.t)}:</b><p class="mvwhy">${moveWhy(a, mv.i)}</p></div>`);
+  hs.forEach(h => out.push(hintHtml(h, a, null, false)));
+  const E = D.earn ? earnE() : null, ex = E && (E.list.find(x => x.s === a.s) || E.past.find(x => x.s === a.s));
+  if (ex && ex.done) out.push(`<div><b>Quartalszahlen vom ${dDay(ex.done.d)}:</b> Gewinn je Aktie ${eMoney(ex.done.epsA, a)}, erwartet ${eMoney(ex.done.eps, a)}${ex.done.sp != null ? ` (${pct(ex.done.sp)})` : ''}.${ex.done.react != null ? ` Reaktion: ${pct(ex.done.react)}.` : ''}</div>`);
+  if (ex && ex.next && ex.plan) { const n = ex.next, P = ex.plan; out.push(`<div><b>Nächste Quartalszahlen: ${dDay(n.d)}${ERH[n.h] ? ', ' + ERH[n.h] : ''}${n.days >= 0 ? ` (in ${n.days} Tagen)` : ''}.</b>${n.eps != null ? ` Erwartet: ${eMoney(n.eps, a)} Gewinn je Aktie${n.epsY != null ? `, vor einem Jahr ${eMoney(n.epsY, a)}` : ''}${n.rev ? `, Umsatz ${bn(n.rev, a)}` : ''}.` : ''}${ex.nsur ? ` Die Schätzung wurde in ${ex.beats} der letzten ${ex.nsur} Quartale geschlagen.` : ''}<div class="erplanfull">${[['Vorher', P.vor], ['Durch die Zahlen', P.durch], ['Danach', P.nach], ['Hebel', P.hebel]].map(([h, z]) => `<div><span><span class="ptag ${z.k}">${h}: <b>${esc(z.v)}</b></span></span><span>${esc(z.why)}</span></div>`).join('')}</div></div>`); }
+  const K = D.talk ? talkE() : null, tk = K ? K.items.filter(x => x.syms.slice(0, Math.max(1, x.own)).some(z => z.s === a.s)).slice(0, 2) : [];
+  tk.forEach(x => out.push(`<div><b>${esc((TKIND[x.kind] || ['Meldung'])[0])}${x.src === 'truth' ? ' von Donald Trump' : x.src === 'ceo' ? ': ' + esc(x.who) : ''}, ${agoT(x.t)}:</b> <a class="whead" href="${esc(safeUrl(x.link || ''))}" target="_blank" rel="noopener" lang="en">${esc(x.text.length > 240 ? x.text.slice(0, 237) + '…' : x.text)}</a></div>`));
+  if (J) out.push(`<div><b>Sprunggefahr in den nächsten 5 Handelstagen: ${pI(J.p)}</b> (▲ ${pI(J.pu)} · ▼ ${pI(J.pd)}), weil ${J.cnt === 1 ? 'ein Sprungtag' : `${J.cnt} Sprungtage`} in den letzten 60 ${J.cls === 'crypto' ? 'Tagen' : 'Handelstagen'} lag${J.cnt === 1 ? '' : 'en'}. Die Richtung ist offen.</div>`);
+  return out.length ? `<div class="forenote">${out.join('')}</div>` : '';
+}
 function momStatText(short) {
   const st = momE().stats, A = st.all, B = st.base, R = st.recent, RB = st.recentBase;
   if (!A.n) return '';
@@ -1056,15 +1148,132 @@ function renderMove(all) {
   const ev = days.flatMap(d => M.events(d).map(e => Object.assign(e, { d }))).map(e => Object.assign(e, { hit: e.hit.filter(z => vis.has(z.s)) })).filter(e => e.hit.length);
   const A = s => T.d.per[s].a, chip = z => `<button type="button" data-s="${esc(z.s)}">${esc(disp(A(z.s)))} <span class="${sgn(z.chg)}">${pct(z.chg)}</span></button>`;
   const evH = ev.map(e => `<div class="mvrally ${e.kind}"><div><b>${e.kind === 'rally' ? 'Branchen-Rally' : 'Branchen-Abverkauf'} ${esc(e.g)}</b>${e.d !== main ? ` <span class="mut small">${wday(e.d * 86400)}</span>` : ''}</div><p>${e.kind === 'rally' ? `${e.hit.length} von ${e.n} Werten um ${e.g === 'Krypto' ? '6' : '4'} % oder mehr gestiegen${e.rose > e.hit.length ? `, insgesamt ${e.rose} im Plus` : ''}.` : `${e.hit.length} von ${e.n} Werten um ${e.g === 'Krypto' ? '6' : '4'} % oder mehr gefallen${e.fell > e.hit.length ? `, insgesamt ${e.fell} im Minus` : ''}.`}</p><div class="mvchips">${e.hit.map(chip).join('')}</div></div>`).join('');
-  const row = m => `<button type="button" class="mvrow" data-s="${esc(m.s)}">${logo(m.a, 32)}<span class="mn"><b>${esc(disp(m.a))}</b>${m.mom ? '<span class="momtag">Momentum</span>' : ''}</span><span class="mk">${MVK[m.kind]}${m.day !== main ? ' · ' + wday(m.t) : ''}</span><span class="mc"><b class="${sgn(m.chg)}">${pct(m.chg)}</b><span>Desk: ${esc(verdict(m.s))}</span></span></button>`;
+  const row = m => `<div class="mvit"><button type="button" class="mvrow" data-s="${esc(m.s)}">${logo(m.a, 32)}<span class="mn"><b>${esc(disp(m.a))}</b>${m.mom ? '<span class="momtag">Momentum</span>' : ''}</span><span class="mk">${MVK[m.kind]}${m.day !== main ? ' · ' + wday(m.t) : ''}</span><span class="mc"><b class="${sgn(m.chg)}">${pct(m.chg)}</b><span>Desk: ${esc(verdict(m.s))}</span></span></button><p class="mvwhy">${moveWhy(m.a, m.i)}</p></div>`;
   const up = mv.filter(m => m.chg > 0).sort((x, y) => y.chg - x.chg), dn = mv.filter(m => m.chg < 0).sort((x, y) => x.chg - y.chg);
   const open = S.mvAll, LU = 8, LD = 5, more = up.length > LU || dn.length > LD;
   const col = (h, L, lim) => `<div><h4>${h} (${L.length})</h4>${L.length ? (open ? L : L.slice(0, lim)).map(row).join('') : '<p class="mut small" style="margin:0;padding:0 10px">Keine.</p>'}</div>`;
   const nMom = up.filter(m => m.mom).length;
   const head = main ? new Date(main * 86400000).toLocaleDateString('de-DE', { weekday: 'long', day: '2-digit', month: '2-digit' }) : '';
-  $('#sumMove').innerHTML = `<div class="card mvcard"><div class="mvhead"><h3>Bewegungen${head ? ' am ' + head : ''}</h3><span>Starke Tagesveränderungen, unabhängig vom Urteil des Desks${nMom ? ` · ${nMom} Momentum-Signal${nMom > 1 ? 'e' : ''}` : ''}</span></div>
+  $('#sumMove').innerHTML = `<div class="card mvcard"><div class="mvhead"><h3>Bewegungen${head ? ' am ' + head : ''}</h3><span>Starke Tagesveränderungen mit dem Grund aus den Schlagzeilen, unabhängig vom Urteil des Desks${nMom ? ` · ${nMom} Momentum-Signal${nMom > 1 ? 'e' : ''}` : ''}</span></div>
   ${mv.length ? `${evH}<div class="mvcols">${col('Gestiegen', up, LU)}${col('Gefallen', dn, LD)}</div>${more ? `<button type="button" class="mvmore" data-mvall>${open ? 'Weniger zeigen' : 'Alle zeigen'}</button>` : ''}` : '<p class="mut" style="margin:0">An der letzten Kerze hat sich kein Wert stark bewegt (Aktien und ETFs ab 4 %, Krypto ab 6 % oder das 1,5-Fache der üblichen Schwankung).</p>'}
   <p class="mvnote">${momStatText(false)}</p></div>`;
+}
+
+/* ---------- Gründe für Sprünge und Vorschau ---------- */
+const ixName = c => c.s === 'BTC' ? 'Bitcoin' : (c.n || c.s).replace(/ ETF$/, '');
+function whyHtml(w, ctx, noNews) {
+  const out = [];
+  if (w) out.push(`<span class="why"><span class="wtag${w.sure ? '' : ' soft'}">${w.despite ? 'trotz ' : ''}${esc(w.de)}</span>${w.kw && w.kw.length ? `<span class="wkw">${w.kw.map(esc).join(' · ')}</span>` : ''}</span><a class="whead" href="${esc(safeUrl(w.link || ''))}" target="_blank" rel="noopener" lang="en">${esc(w.title)}</a><span class="wsrc">${esc(w.pub || '')}${w.sure ? '' : `${w.pub ? ' · ' : ''}Meldung vom selben Tag, Zusammenhang nicht belegt`}</span>`);
+  const cx = (ctx || []).map(c => c.k === 'market' ? `${esc(ixName(c))} ${pct(c.chg)}` : `Branchen-${c.k === 'rally' ? 'Rally' : 'Abverkauf'} ${esc(c.g)}`);
+  if (cx.length) out.push(`<span class="wctx">${w ? 'Umfeld' : 'Kein Grund in den Schlagzeilen, Umfeld'}: ${cx.join(' · ')}</span>`);
+  if (!w && !cx.length) out.push(`<span class="wctx">${noNews ? 'Für diesen Tag liegen keine Schlagzeilen vor.' : 'Kein Grund in den Schlagzeilen gefunden.'}</span>`);
+  return out.join('');
+}
+// Grund für die Bewegung der Kerze i eines Werts (Tageskerzen)
+function moveWhy(a, i) {
+  const N = Desk.newsItems(a), t = a.d[i][0];
+  return whyHtml(Desk.whyMove(a, i, N), momE().ctx(a.s, i), !N.length || N[N.length - 1].t > Desk.closeT(a, t));
+}
+const pI = p => isNaN(p) ? '–' : nf(p * 100, 0) + ' %';
+const tmf = t => new Date(t * 1000).toLocaleString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+const HDIR = { 1: 'nachbörslich eher fester', '-1': 'nachbörslich eher schwächer', 0: 'Reaktion noch offen' };
+function hintHtml(h, a, J, chip) {
+  const head = h.kind === 'after' ? `${esc(h.de)} nach Handelsschluss` : `Termin angekündigt: ${esc({ earn: 'Quartalszahlen', fda: 'Zulassungsentscheid', policy: 'Gerichts- oder Behördenentscheid' }[h.cat] || 'Termin')}`;
+  const sub = [h.kind === 'after' ? HDIR[h.dir] : '', h.n > 1 ? `${h.n} Meldungen` : '', J ? `Sprunggefahr ${pI(J.p)}` : ''].filter(Boolean).join(' · ');
+  return `<div class="fhint"><div class="fhh">${chip ? `<button type="button" data-s="${esc(a.s)}">${esc(disp(a))}</button>` : ''}<b>${head}</b>${sub ? `<span>${sub}</span>` : ''}</div><a class="whead" href="${esc(safeUrl(h.link || ''))}" target="_blank" rel="noopener" lang="en">${esc(h.title)}</a><span class="wsrc">${esc(h.pub || '')} · ${tmf(h.t)} Uhr</span></div>`;
+}
+function jumpTab(J) {
+  const row = (lab, L) => `<span>${lab}</span>${L.map(X => `<span>${X.n >= 150 ? `<b>${pI(X.p)}</b>` : '–'}</span>`).join('')}`;
+  return `<div class="ftab" role="table" aria-label="Sprung in den nächsten 5 Tagen nach Zahl der Sprungtage"><span class="h">Sprungtage</span>${J.P.labels.map(l => `<span class="h">${l.replace(' oder mehr', '+')}</span>`).join('')}${row('Aktien, ETFs', J.B.stock)}${row('Krypto', J.B.crypto)}</div>`;
+}
+function renderFore(all) {
+  const el = $('#sumFore'); if (!T.d) { el.innerHTML = ''; return; }
+  const J = jumpE(), vis = all.map(z => z.p.a).filter(a => J.cur[a.s]);
+  const hs = vis.flatMap(a => Desk.hints(a).map(h => ({ h, a }))).sort((x, y) => (y.h.kind === 'after') - (x.h.kind === 'after') || J.cur[y.a.s].p - J.cur[x.a.s].p);
+  const hot = vis.map(a => ({ a, z: J.cur[a.s] })).filter(r => r.z.cnt >= 5).sort((x, y) => y.z.p - x.z.p || y.z.cnt - x.z.cnt);
+  const hinted = new Set(hs.map(r => r.a.s)), LIM = 8, open = S.foreAll;
+  const row = ({ a, z }) => `<button type="button" class="frow" data-s="${esc(a.s)}">${logo(a, 32)}<span class="fn"><b>${esc(disp(a))}</b>${hinted.has(a.s) ? '<span class="fwtag">Meldung</span>' : ''}</span><span class="fk">${z.cnt} von 60 Tagen mit Sprung${z.last ? ` · zuletzt ${wday(z.last.t)} ${pct(z.last.chg)}` : ''}</span><span class="fp"><b>${pI(z.p)}</b><span>▲ ${pI(z.pu)} · ▼ ${pI(z.pd)}</span></span><span class="fm" aria-hidden="true"><i style="--w:${Math.round(z.p * 100)}%"></i></span></button>`;
+  const L = open ? hot : hot.slice(0, LIM), half = Math.ceil(L.length / 2);
+  const since = Object.values(T.d.per).reduce((m, p) => Math.min(m, p.a.d?.[60]?.[0] || Infinity), Infinity);
+  const F = Desk.FORM, f1 = F.up[1];
+  el.innerHTML = `<div class="card fcard"><div class="mvhead"><h3>Was sich anbahnt</h3><span>Wahrscheinlichkeit für einen Sprung in den nächsten 5 Handelstagen, dazu Meldungen nach Handelsschluss</span></div>
+  ${hs.length ? `<div class="fhints">${hs.slice(0, 6).map(r => hintHtml(r.h, r.a, J.cur[r.a.s], true)).join('')}</div>` : ''}
+  ${hot.length ? `<div><h4>Sprunghafte Phase (${hot.length})</h4><div class="fcols"><div>${L.slice(0, half).map(row).join('')}</div><div>${L.slice(half).map(row).join('')}</div></div></div>${hot.length > LIM ? `<button type="button" class="mvmore" data-foreall>${open ? 'Weniger zeigen' : `Alle ${hot.length} zeigen`}</button>` : ''}` : '<p class="mut" style="margin:0;padding:0 10px">Gerade ist kein Wert in einer sprunghaften Phase.</p>'}
+  <div class="mvnote"><b>So entsteht die Vorschau:</b> Gezählt wird, an wie vielen der letzten 60 Handelstage ein Wert um 5 % oder mehr gesprungen ist, bei Krypto um 8 %. Wie oft danach innerhalb von 5 Tagen der nächste Sprung kam, misst der Desk bei jedem Laden neu an allen Tageskerzen${isFinite(since) ? ' seit ' + new Date(since * 1000).toLocaleDateString('de-DE', { month: 'long', year: 'numeric' }) : ''}:
+  ${jumpTab(J)}Die Richtung verrät das nicht: Nach oben und nach unten kam es etwa gleich oft. Chartmuster wie Ausbrüche, enge Kursspannen oder Nachzügler einer Branche hatten im Test keinen Vorlauf. Meldungen nach Handelsschluss stammen aus den Schlagzeilen und bewegen oft den nächsten Tag.
+  <br><b>Während des Handels</b> zeigt sich ein Sprung oft früh: Lag eine Aktie nach der ersten Handelsstunde 3 bis 4 % im Plus, schloss sie in ${pI(f1[0])} der Fälle mit 5 % oder mehr, bei 4 bis 5 % in ${pI(f1[1])}. Ohne so einen Vorlauf war das nur an ${pI(F.base)} der Tage so (${nf(F.n, 0)} Handelstage, ${F.from}). Nach unten verläuft es ähnlich.</div></div>`;
+}
+
+/* ---------- Ansagen & Entscheidungen ---------- */
+const talkE = () => TKC || (TKC = Desk.talk(D.talk, T.d, Date.now() / 1000)), earnE = () => ERC || (ERC = Desk.earnings(D.earn, T.d, Date.now() / 1000));
+const TKIND = { call: ['Kaufaufruf', 'call'], attack: ['Angriff', 'att'], decision: ['Steht an', 'dec'], policy: ['Beschlossen', ''], post: ['Beitrag', ''], ceo: ['Aussage', ''] };
+const agoT = t => { const h = (Date.now() / 1000 - t) / 3600; return h < 1 ? 'vor wenigen Minuten' : h < 24 ? `vor ${Math.round(h)} Std.` : wday(t); };
+function talkChip(z) {
+  const p = T.d.per[z.s]; if (!p) return '';
+  const v = z.r == null ? '' : z.n === 0 ? '<span class="mut">noch kein Handel seitdem</span>' : `<span class="${sgn(z.r)}">${pct(z.r)}</span>`;
+  return `<button type="button" data-s="${esc(z.s)}" title="Kurs seit dem letzten Schluss vor der Meldung">${esc(disp(p.a))} ${v}</button>`;
+}
+function talkItem(x) {
+  const [lab, cls] = TKIND[x.kind] || ['Meldung', ''];
+  const who = x.src === 'truth' ? 'Donald Trump auf Truth Social' : x.src === 'ceo' ? `${esc(x.who)} · ${esc(x.pub || '')}` : esc(x.pub || x.who || '');
+  const tops = x.tops.slice(0, 3).map(k => `<span class="wtag soft">${esc(talkE().TOPDE[k] || k)}</span>`).join('');
+  const txt = x.text.length > 420 ? x.text.slice(0, 417) + '…' : x.text;
+  const more = (x.more || []).length ? `<span class="wsrc">Dazu ${x.more.length === 1 ? 'eine weitere Meldung' : x.more.length + ' weitere Meldungen'}: ${x.more.slice(0, 3).map(m => `<a href="${esc(safeUrl(m.link || ''))}" target="_blank" rel="noopener">${esc(m.pub)}</a>`).join(', ')}</span>` : '';
+  return `<div class="tkit ${cls}"><div class="tkh"><span class="wtag">${lab}</span><b>${who}</b><span>${agoT(x.t)}</span>${tops}</div><a class="tktx" href="${esc(safeUrl(x.link || ''))}" target="_blank" rel="noopener" lang="en">${esc(txt)}</a>${more}${x.syms.length ? `<div class="mvchips">${x.syms.map(talkChip).join('')}</div>` : ''}</div>`;
+}
+function renderTalk(all) {
+  const el = $('#sumTalk'), K = T.d && D.talk ? talkE() : null;
+  if (!K || !K.items.length) { el.innerHTML = ''; return; }
+  const vis = new Set(all.map(z => z.p.a.s)), cls = s => T.d.per[s]?.a.k;
+  const keep = x => S.sumF === 'all' || x.syms.some(z => vis.has(z.s) && cls(z.s) === S.sumF);
+  const I = K.items.filter(keep), open = S.talkAll;
+  const dec = I.filter(x => x.kind === 'decision' || x.kind === 'policy'), tr = I.filter(x => x.src === 'truth' && !dec.includes(x)), ceo = I.filter(x => x.src === 'ceo' && !dec.includes(x));
+  const sec = (h, L, lim) => L.length ? `<div><h4>${h} (${L.length})</h4><div class="tklist">${(open ? L.slice(0, 12) : L.slice(0, lim)).map(talkItem).join('')}</div></div>` : '';
+  const more = dec.length > 3 || tr.length > 3 || ceo.length > 4;
+  const B = K.BT, ex = new Date(B.ex.t * 1000).toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric', year: 'numeric' });
+  el.innerHTML = `<div class="card tkcard"><div class="mvhead"><h3>Ansagen & Entscheidungen</h3><span>Trump auf Truth Social, Aussagen großer Tech-Chefs und anstehende politische Entscheidungen der letzten Tage, mit dem Kurs der betroffenen Werte seitdem</span></div>
+  <div class="tkcols">${sec('Entscheidungen', dec, 3)}${sec('Trump', tr, 3)}${sec('Chefs', ceo, 4)}</div>
+  ${more ? `<button type="button" class="mvmore" data-talkall>${open ? 'Weniger zeigen' : 'Alle zeigen'}</button>` : ''}
+  <p class="mvnote"><b>Was solche Beiträge bisher bewirkt haben:</b> ${nf(B.posts, 0)} Trump-Beiträge zu Börse, Zöllen, Fed, China, Chips, Krypto und Öl (${B.from}). Am Handelstag danach bewegte sich der S&P 500 im Mittel um ${nf(B.mv * 100, 2)} %, an Tagen ohne solche Beiträge um ${nf(B.mvNo * 100, 2)} %. Tage mit 2 % oder mehr: ${nf(B.big * 100, 1)} % statt ${nf(B.bigNo * 100, 1)} %. Ein Beitrag allein war also kaum ein Signal. Große Sprünge kamen mit Entscheidungen, etwa am ${ex} mit der Zollpause („THIS IS A GREAT TIME TO BUY!!!“): S&P 500 ${pct(B.ex.r)}. Darum stehen anstehende Entscheidungen oben. Eine Trefferquote für einzelne Ansagen lässt sich daraus nicht ableiten.
+  <br><b>Quellen:</b> Truth Social über das öffentliche Archiv trumpstruth.org, Aussagen der Chefs und Politik aus Finnhub-Nachrichten (Reuters, CNBC, Yahoo und andere). Beiträge auf X kann der Desk nicht direkt lesen, dafür verlangt X einen kostenpflichtigen Zugang; Aussagen auf X erscheinen hier, sobald Medien darüber berichten. Der Kurs an den Werten zählt ab dem letzten Schluss vor der Meldung und enthält auch alles andere, was seitdem passiert ist.</p></div>`;
+}
+
+/* ---------- Quartalszahlen ---------- */
+const ERH = { bmo: 'vor Börsenbeginn', amc: 'nach Börsenschluss', dmh: 'während des Handels' };
+const dDay = d => new Date(d + 'T12:00:00Z').toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' });
+const eMoney = (v, a) => v == null ? '–' : `${v < 0 ? '−' : ''}${nf(Math.abs(v), Math.abs(v) >= 100 ? 0 : 2)} ${sy(a.cur)}`;
+const bn = (v, a) => v == null ? '' : `${nf(v / 1e9, 1)} Mrd. ${sy(a.cur)}`;
+function earnTags(x) {
+  const P = x.plan; if (!P) return '';
+  return [['Vorher', P.vor], ['Durch die Zahlen', P.durch], ['Danach', P.nach], ['Hebel', P.hebel]].map(([h, z]) => `<span class="ptag ${z.k}">${h}: <b>${esc(z.v)}</b></span>`).join('');
+}
+function earnRow(x) {
+  const a = T.d.per[x.s].a, n = x.next, g = n.eps != null && n.epsY ? n.eps / n.epsY - 1 : NaN;
+  const days = n.days === 0 ? 'heute' : n.days === 1 ? 'morgen' : `in ${n.days} Tagen`;
+  const sub = [dDay(n.d), ERH[n.h] || 'Uhrzeit offen', x.nsur ? `Schätzung ${x.beats} von ${x.nsur} Mal geschlagen` : '', isFinite(x.st.abs) ? `übliche Bewegung ±${nf(x.st.abs * 100, 1)} %` : ''].filter(Boolean).join(' · ');
+  const ep = n.eps != null ? `<b>${eMoney(n.eps, a)}</b><span>Gewinn je Aktie erwartet</span>${n.epsY != null ? `<span>Vorjahr ${eMoney(n.epsY, a)}${isFinite(g) && n.epsY > 0 ? ` (${pct(g, 0)})` : ''}</span>` : ''}${n.rev ? `<span>Umsatz ${bn(n.rev, a)}</span>` : ''}` : `<span class="srcn" title="${esc(n.src)}">Termin aus dem Finanzkalender, ohne Schätzung</span>`;
+  return `<div class="erit"><button type="button" class="errow" data-s="${esc(x.s)}">${logo(a, 34)}<span class="en"><b>${esc(disp(a))}</b><span class="erdays${n.days <= 7 ? ' soon' : ''}">${days}</span></span><span class="ek">${esc(sub)}</span><span class="ep">${ep}</span></button><div class="erplan">${earnTags(x)}</div>${x.plan.vor.k === 'buy' || x.plan.vor.buy && n.days <= 8 ? `<p class="erwhy">${esc(x.plan.vor.why)}</p>` : ''}</div>`;
+}
+function earnDone(x) {
+  const a = T.d.per[x.s].a, z = x.done, sp = z.sp;
+  const r = z.react == null ? 'Die Reaktion zeigt der nächste Handelstag.' : `Reaktion am ersten Handelstag danach: <b class="${sgn(z.react)}">${pct(z.react)}</b>.`;
+  return `<div class="erdone"><div class="tkh"><span class="wtag">Gerade gemeldet</span><button type="button" class="ptag" data-s="${esc(x.s)}"><b>${esc(disp(a))}</b></button><span>${dDay(z.d)} ${ERH[z.h] || ''}</span></div><span>Gewinn je Aktie <b>${eMoney(z.epsA, a)}</b>, erwartet ${eMoney(z.eps, a)}${sp != null && isFinite(sp) ? ` (<span class="${sgn(sp)}">${pct(sp)}</span>)` : ''}${z.revA ? ` · Umsatz ${bn(z.revA, a)}, erwartet ${bn(z.rev, a)}` : ''}. ${r}</span></div>`;
+}
+function renderEarn(all) {
+  const el = $('#sumEarn'), E = T.d && D.earn ? earnE() : null;
+  if (!E || S.sumF === 'Krypto' || S.sumF === 'ETF') { el.innerHTML = ''; return; }
+  const vis = new Set(all.map(z => z.p.a.s)), L = E.list.filter(x => vis.has(x.s)), done = E.past.filter(x => vis.has(x.s));
+  if (!L.length && !done.length) { el.innerHTML = ''; return; }
+  const open = S.earnAll, LIM = 6, B = E.bt, l10 = B.lev.find(z => z.L === 10), l5 = B.lev.find(z => z.L === 5);
+  const until = E.ahead ? new Date(E.ahead + 'T12:00:00Z').toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) : '';
+  el.innerHTML = `<div class="card ercard"><div class="mvhead"><h3>Quartalszahlen</h3><span>Wer bald meldet, was erwartet wird und was der Desk vor, während und nach den Zahlen tun würde</span></div>
+  ${done.map(earnDone).join('')}
+  ${L.length ? `<div><h4>Termine${until ? ' bis ' + until : ''} (${L.length})</h4><div class="erlist">${(open ? L : L.slice(0, LIM)).map(earnRow).join('')}</div></div>${L.length > LIM ? `<button type="button" class="mvmore" data-earnall>${open ? 'Weniger zeigen' : `Alle ${L.length} zeigen`}</button>` : ''}` : ''}
+  <p class="mvnote"><b>Was der Test sagt</b> (${nf(B.n, 0)} Quartalszahlen von ${B.stocks} US-Aktien in den letzten zwei Jahren): <b>Vorher</b> kaufen und vor der Meldung verkaufen brachte in den 5 Tagen davor im Mittel ${pct(B.pre.m)}, ${pI(B.pre.up)} im Plus; ohne Zahlen waren es ${pct(B.pre.base)} und ${pI(B.pre.baseUp)}.
+  <b>Durch die Zahlen</b> zu halten war ein Münzwurf: ${pI(B.thru.up)} stiegen, die übliche Bewegung lag bei ±${nf(B.thru.abs * 100, 1)} %, ${pI(B.thru.p10)} der Fälle bewegten sich um 10 % oder mehr. Schlug eine Firma die Gewinnschätzung, stieg die Aktie in ${pI(B.beat.up)} der Fälle, verfehlte sie die Schätzung, nur in ${pI(B.miss.up)}. Das weiß man aber erst danach.
+  <b>Danach</b> ging es nicht verlässlich weiter: nach +5 % oder mehr im Median ${pct(B.after.up5.m)} in 20 Handelstagen, nach −5 % oder weniger ${pct(B.after.dn5.m)}; alle Tage ${pct(B.after.base)}.
+  <b>Hebel</b> über die Zahlen ist riskant, weil der Kurs über Nacht springt und ein Stop erst danach greift: Hebel 10 hätte an ${pI(l10.ko)} der Zahlentage alles gekostet, Hebel 5 an ${nf(l5.ko * 100, 1)} %.
+  <br>Termine und Schätzungen: Finnhub. Frühere Meldetage leitet der Desk aus Umsatz und Kurslücken ab (Stichprobe: ${B.check.ok} von ${B.check.n} richtig). Termine der DAX-Werte fehlen in der freien Quelle; eingetragen sind nur bekannte aus den Finanzkalendern der Unternehmen. Keine Anlageberatung.</p></div>`;
 }
 
 /* ---------- Live-Signale ----------
@@ -1089,13 +1298,15 @@ function renderLive() {
     el.innerHTML = today && !(L.alerts || []).length ? `<div class="card livecard quiet"><span class="livedot"></span><span><b>Live-Prüfung</b> · heute noch kein Signal · ${stand}, ${L.checked?.stocks || 0} Aktien und ETFs geprüft</span></div>` : '';
     return;
   }
-  const chip = z => { const p = T.d.per[z.s]; return p ? `<button type="button" data-s="${esc(z.s)}">${esc(disp(p.a))} <span class="${sgn(z.chg)}">${pct(z.chg)}</span></button>` : ''; };
-  const item = a => `<div class="liveitem ${a.kind === 'rally' ? 'rally' : 'mom'}${a.active ? '' : ' off'}"><div class="lih"><b>${esc(a.title)}</b><span>${tm(a.t0)} Uhr${a.active ? '' : ' · inzwischen nicht mehr erfüllt'}</span></div><p>${esc(a.text)}</p><div class="mvchips">${(a.syms || []).map(chip).join('')}</div></div>`;
+  // Ansagen: Kurs seit dem Beitrag; sonst die Veränderung heute (fehlt, solange der Wert heute noch nicht gehandelt wurde)
+  const chip = (z, k) => { const p = T.d.per[z.s], v = k === 'talk' && z.r != null ? z.r : z.chg; return p ? `<button type="button" data-s="${esc(z.s)}"${k === 'talk' && z.r != null ? ' title="seit dem Beitrag"' : ''}>${esc(disp(p.a))}${v != null ? ` <span class="${sgn(v)}">${pct(v)}</span>` : ''}</button>` : ''; };
+  const LK = { rally: 'rally', form: 'form', talk: 'talk', earn: 'earn' };
+  const item = a => `<div class="liveitem ${LK[a.kind] || 'mom'}${a.dir < 0 && a.kind !== 'talk' ? ' down' : ''}${a.active ? '' : ' off'}"><div class="lih"><b>${esc(a.title)}</b><span>${tm(a.t0)} Uhr${a.active ? '' : ' · inzwischen nicht mehr erfüllt'}</span></div><p>${esc(a.why && a.why.title ? a.base || a.text : a.text)}</p>${a.why && a.why.title ? `<p class="mvwhy">${whyHtml(a.why, null)}</p>` : ''}${a.kind === 'talk' && a.link ? `<a class="lisrc" href="${esc(safeUrl(a.link))}" target="_blank" rel="noopener">${a.src === 'truth' ? 'Beitrag auf Truth Social öffnen' : `Meldung lesen (${esc(a.pub || 'Quelle')})`}</a>` : ''}<div class="mvchips">${(a.syms || []).map(z => chip(z, a.kind)).join('')}</div></div>`;
   const head = today ? 'Live-Signale heute' : 'Live-Signale vom ' + new Date(L.day + 'T12:00:00Z').toLocaleDateString('de-DE', { weekday: 'long', day: '2-digit', month: '2-digit' });
   const LIM = 4, open = S.liveAll || al.length <= LIM + 1;
-  el.innerHTML = `<div class="card livecard"><div class="mvhead"><h3><span class="livedot"></span>${head}</h3><span>${al.length} Signal${al.length > 1 ? 'e' : ''} aus der ${today ? 'laufenden ' : ''}Tageskerze · ${stand}</span></div>
+  el.innerHTML = `<div class="card livecard"><div class="mvhead"><h3><span class="livedot"></span>${head}</h3><span>${al.length} Signal${al.length > 1 ? 'e' : ''} · ${stand}</span></div>
   ${(open ? al : al.slice(0, LIM)).map(item).join('')}${al.length > LIM + 1 ? `<button type="button" class="mvmore" data-liveall>${S.liveAll ? 'Weniger zeigen' : `Alle ${al.length} zeigen`}</button>` : ''}
-  <p class="mvnote">Geprüft wird alle 30 Minuten, montags bis freitags von 8 bis 22:30 Uhr, mit denselben Regeln wie das Momentum-Signal und die Branchen-Rally. Kurse können bis zu 15 Minuten alt sein. ${momStatText(true)}</p></div>`;
+  <p class="mvnote">Geprüft wird alle 30 Minuten, montags bis freitags von 8 bis 22:30 Uhr, mit denselben Regeln wie das Momentum-Signal und die Branchen-Rally${al.some(a => a.kind === 'form') ? `. Frühwarnungen kommen ab 3 % in den ersten drei Handelsstunden; die Quote sagt, wie oft so ein Tag im Test mit 5 % oder mehr schloss (ohne Vorlauf an ${pI(Desk.FORM.base)} der Tage)` : ''}. Kurse können bis zu 15 Minuten alt sein. ${momStatText(true)}${al.some(a => a.kind === 'talk') ? ` Ansagen: Trump auf Truth Social (über das Archiv trumpstruth.org), Chef-Aussagen und anstehende Entscheidungen aus Nachrichten (Finnhub). Im Rückblick bewegte ein einzelner Beitrag den Markt kaum, große Sprünge kamen mit Entscheidungen.` : ''}${al.some(a => a.kind === 'earn') ? ' Quartalszahlen: Termine und Ergebnisse von Finnhub, Plan wie in der Karte Quartalszahlen.' : ''}${al.some(a => a.kind === 'talk' || a.kind === 'earn') ? ' Keine Anlageberatung.' : ''}</p></div>`;
 }
 addEventListener('liverefresh', loadLive);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - liveAt > 60000) loadLive(); });
@@ -1127,6 +1338,9 @@ function renderSum() {
   all.forEach(z => { const ps = z.p.sigs[z.now.i - 1]; z.prev = ps ? Desk.liveNow(ps, z.sk, z.fc).d : null; });
   const by = { kaufen: [], warten: [], lassen: [] }; all.forEach(z => by[z.now.d].push(z));
   renderLive();
+  renderFore(all);
+  renderTalk(all);
+  renderEarn(all);
   renderMove(all);
   $('#sumTitle').textContent = `Übersicht ${S.tf === 'h' ? 'der letzten Stunde' : 'für den ' + new Date(last * 1000).toLocaleDateString('de-DE', { weekday: 'long', day: '2-digit', month: 'long' })}`;
   $('#sumSub').textContent = `${all.length} Werte von acht Agenten bewertet · Tageskerzen · Kurse bis ${new Date(D.generated * 1000).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} Uhr`;
@@ -1141,6 +1355,10 @@ function renderSum() {
 $('#p-heute').addEventListener('click', e => {
   if (e.target.closest('[data-mvall]')) { S.mvAll = !S.mvAll; renderSum(); return; }
   if (e.target.closest('[data-liveall]')) { S.liveAll = !S.liveAll; renderLive(); return; }
+  if (e.target.closest('[data-foreall]')) { S.foreAll = !S.foreAll; renderSum(); return; }
+  if (e.target.closest('[data-talkall]')) { S.talkAll = !S.talkAll; renderTalk(ranked().filter(z => S.sumF === 'all' || z.p.a.k === S.sumF)); return; }
+  if (e.target.closest('[data-earnall]')) { S.earnAll = !S.earnAll; renderSum(); return; }
+  if (e.target.closest('a[href]')) return;
   const m = e.target.closest('[data-more]'); if (m) { S.sumAll = Object.assign({}, S.sumAll, { [m.dataset.more]: !S.sumAll?.[m.dataset.more] }); renderSum(); return; }
   const f = e.target.closest('#sumFilt [data-f]'); if (f) { S.sumF = f.dataset.f; [...$('#sumFilt').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.f === S.sumF)); renderSum(); save(); return; }
   const it = e.target.closest('[data-s]'); if (it) { select(it.dataset.s, false); location.hash = 'chart'; }
@@ -1405,7 +1623,7 @@ async function loadU() {
 }
 function rebuild() {
   const extra = Object.values(XA).filter(a => !DS.has(a.s));
-  T.d = Desk.prepare(D.assets.concat(extra), 'd'); MOMC = null;
+  T.d = Desk.prepare(D.assets.concat(extra), 'd'); MOMC = null; JUC = null; TKC = null; ERC = null;
 }
 async function attachWatched() {
   const need = S.watch.filter(w => !DS.has(w.s) && !XA[w.s]); if (!need.length) return false;
