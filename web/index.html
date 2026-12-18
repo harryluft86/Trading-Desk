@@ -76,7 +76,8 @@ summary{cursor:pointer;font-weight:600;padding:8px 0}
 /* ---------- Kopf ---------- */
 .hdr{display:grid;gap:10px;padding-top:calc(env(safe-area-inset-top) + 16px);padding-bottom:12px}
 .htop{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{display:flex;gap:6px 12px;align-items:center;flex-wrap:nowrap}#crew{white-space:nowrap}
+.brand{display:flex;gap:6px 12px;align-items:center;flex-wrap:nowrap}
+.brand h1{text-wrap:wrap}.brand .ver{display:inline-block;white-space:nowrap;margin-left:1px;font:600 13px var(--sans);letter-spacing:0;color:var(--mut);font-variant-numeric:tabular-nums;vertical-align:.18em}
 .sub{margin:0;font-size:15px}
 .hbtns{display:flex;gap:8px;align-items:center;flex:none}
 .cbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--pan2);color:var(--ink);font-weight:600;font-size:14px}
@@ -411,10 +412,8 @@ button.pkrow:hover{background:var(--fill)}.pkrow[aria-current=true]{background:c
   .panel{gap:14px}
   h2{font-size:24px}
   .hdr{gap:8px;padding-top:calc(env(safe-area-inset-top) + 10px);padding-bottom:8px}
-  .hdr h1{font-size:26px}
+  .hdr h1{font-size:24px}.brand .ver{font-size:11px}
   .hdr .brand{flex-direction:column;align-items:flex-start;gap:4px}
-  .hdr #crew{display:none}body[data-r=heute] .hdr #crew{display:block}
-  #crew svg{width:22px;height:17.6px}
   body:not([data-r=heute]) .hdr .sub{display:none}.hdr .sub{font-size:13px}
   #findBtn{display:inline-flex}.cbtn.wide{width:44px;padding:0}.cbtn.wide span{display:none}
   .hrow2{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
@@ -460,7 +459,7 @@ button.pkrow:hover{background:var(--fill)}.pkrow[aria-current=true]{background:c
 <body>
 <header class="wrap hdr" id="hdr">
   <div class="htop">
-    <div class="brand"><span id="crew"></span><h1>Trading Desk</h1></div>
+    <div class="brand"><h1>Trading Desk <small class="ver" title="Version">v1.5.2</small></h1></div>
     <div class="hbtns">
       <button type="button" class="cbtn" id="findBtn" aria-label="Suchen" aria-expanded="false" aria-controls="srch"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/></svg></button>
       <button type="button" class="cbtn wide" id="reload" title="Neuesten Datenstand laden" aria-label="Aktualisieren"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/></svg><span>Aktualisieren</span></button>
@@ -1376,7 +1375,6 @@ $('#pickSheet').addEventListener('click', e => {
   const rm = e.target.closest('[data-prm]'); if (rm) { const s = rm.dataset.prm; if (rm.dataset.sure) { removeMine(s); fillPick(); renderWerte(); render(); toast(`${s.replace(/\.DE$/, '')} gelöscht. Im Depot unter „Meine Werte“ holst du ihn zurück.`); } else { rm.dataset.sure = '1'; rm.textContent = 'Löschen?'; rm.classList.add('warnb'); rm.style.width = 'auto'; rm.style.padding = '0 10px'; } return; }
 });
 
-$('#crew').innerHTML = ALL.map(a => av(a.id, 24)).join(' ');
 $('#dots').innerHTML = ALL.map(a => `<i style="background:${a.c}" title="${a.name}"></i>`).join('');
 const RULES = { SCAN: 'Stimmt bei Ausbrüchen über das 20er-Hoch und Volumen über dem 1,8-fachen Schnitt ab. Meldet außerdem, was an der Kerze auffällt: Nähe zu 20er- und 12-Monats-Hoch oder -Tief, Serien, Volumentrend, enge oder weite Schwankung, Lunten, Innenstäbe, EMA-20-Kreuzungen und ungewöhnlich große Kerzen. Dazu das Momentum-Signal (nur Aktien und ETFs): starker Anstieg mit Schluss im oberen Drittel der Tagesspanne, mindestens 6 %, das Doppelte der üblichen Schwankung oder Teil einer Branchen-Rally. Es ist spekulativ und zählt nicht als Stimme.', NEWS: 'Liest Meldungen der Yahoo-Finance-Nachrichtensuche, Kurslücken und die Stärke gegenüber dem eigenen Markt.', TRADE: 'Will Kurs über EMA 20 über EMA 50 und einen RSI zwischen 50 und 72.', SKEPSIS: 'Prüft jeden Kurs bei zwei Anbietern oder Handelsplätzen, jede Meldung bei mindestens zwei Redaktionen und Reddit-Trends in mindestens zwei Trackern. Dazu: überkauft, zu weit gelaufen, unter der 200er-Linie, Ausbruch ohne Volumen.', RISIKO: 'Setzt den Stopp 2 ATR unter den Einstieg und blockt zu hohe Schwankung.', EXIT: 'Ziel 3 ATR über dem Einstieg, zieht den Stopp ab +1,5 ATR nach, Zeitstopp nach 20 Kerzen.', PROG: 'Nennt das Konsens-Kursziel und das Potenzial dazu, Kursziel-Anhebungen und -Senkungen der Analystenhäuser der letzten 30 Tage und Ausblick-Meldungen. Ja ab 15 % Potenzial, Nein bei Kurs über dem Ziel, mehreren Senkungen oder gesenkter Prognose. Dazu eine statistische Monats-Spanne.', OWNER: 'Hat den Wert schon im Depot (Kaufdatum und -kurs im Chart einstellbar, sonst vor drei Monaten angenommen) und entscheidet nach der Desk-Analyse wie viele Privatanleger: ab 25 % Verlust verkaufen, bei kleinerem Verlust hoffen und halten, ab 20 % Gewinn mitnehmen, wenn der Desk nicht mehr kaufen würde, sonst dem Desk folgen. Stimmt nicht über Käufe ab.', ADVISOR: 'Prüft die Entscheidung des Besitzers mit festen Regeln: verkaufen, wenn der Kurs unter einen Stopp 3 ATR unter dem höchsten Schlusskurs seit dem Kauf fällt oder der Trend nach unten zeigt; teilweise verkaufen bei bestätigt negativer Prognose oder starker Überhitzung; sonst halten mit Stopp. Benennt typische Anlegerfehler wie Verluste aussitzen oder Gewinne zu früh mitnehmen.', PSKEP: 'Prüft nach dem Prognose-Agenten jede Zahl doppelt: mindestens zwei Konsens-Quellen, die höchstens 10 % auseinanderliegen, Datum der Quellen, mindestens zwei unabhängige Analystenhäuser, Abgleich der neuesten Hausziele mit dem Konsens. Veto bei widersprüchlichen Quellen, warten bei veralteten oder nur einfach belegten Zahlen.' };
 $('#roster').innerHTML = ALL.map(a => `<div class="agent">${av(a.id, 44)}<div><b style="color:${a.c}">${a.name}</b><p>${RULES[a.id]}</p></div></div>`).join('');
