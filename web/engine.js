@@ -601,34 +601,40 @@
   // ---------- Sprungwahrscheinlichkeit für die nächsten Tage ----------
   // Im Backtest der einzige Vorlauf, der hielt: Wer in den letzten 60 Tagen oft gesprungen ist, springt mit hoher Wahrscheinlichkeit bald wieder.
   // Die Richtung lässt sich so nicht vorhersagen. Quoten werden bei jedem Laden aus allen Tageskerzen neu gemessen.
-  const JUMP = { thr: { Krypto: 0.08, other: 0.05 }, look: 60, fwd: 5, edges: [0, 1, 2, 5, 8, 12, 20], labels: ['0', '1', '2–4', '5–7', '8–11', '12–19', '20 oder mehr'], minN: 150 };
+  const JUMP = { thr: { Krypto: 0.08, other: 0.05 }, look: 60, recent: 10, cEdges: [0, 1, 2, 5, 8, 13, 18, 28], rEdges: [0, 2, 4, 6], fwd: 5, edges: [0, 1, 2, 5, 8, 12, 20], labels: ['0', '1', '2–4', '5–7', '8–11', '12–19', '20 oder mehr'], minN: 150 };
+  const eb = (E, n) => { let k = 0; E.forEach((e, q) => { if (n >= e) k = q; }); return k; };
   const jbucket = n => { let k = 0; JUMP.edges.forEach((e, q) => { if (n >= e) k = q; }); return k; };
   function jumps(prep) {
     const B = { stock: [], crypto: [] }; for (const k in B) for (let j = 0; j < JUMP.edges.length; j++) B[k].push({ lab: JUMP.labels[j], n: 0, any: 0, up: 0, dn: 0 });
+    // Für die Quote je Wert zusätzlich nach den Sprungtagen der letzten 10 Tage aufgeteilt: Gehäufte Sprünge in jüngster Zeit sagen viel mehr
+    // (gemessen: bei 18–27 Sprungtagen in 60 Tagen folgte ein weiterer Sprung in 62 % der Fälle, wenn davon höchstens einer in den letzten 10 Tagen lag, sonst bis 91 %)
+    const G = { stock: [], crypto: [] }; for (const k in G) for (let a = 0; a < JUMP.cEdges.length; a++) G[k].push(JUMP.rEdges.map(() => ({ n: 0, any: 0, up: 0, dn: 0 })));
     const cur = {}; let tMax = 0;
     for (const s in prep.per) {
       const a = prep.per[s].a, b = a.d; if (!b || b.length < JUMP.look + 2) continue;
       const cls = a.k === 'Krypto' ? 'crypto' : 'stock', thr = JUMP.thr[a.k] ?? JUMP.thr.other;
       const ch = b.map((x, i) => i ? x[4] / b[i - 1][4] - 1 : 0), J = ch.map(x => Math.abs(x) >= thr);
-      let cnt = 0;
+      let cnt = 0, c10 = 0;
       for (let i = 1; i < b.length; i++) {
-        if (J[i]) cnt++; if (i - JUMP.look >= 1 && J[i - JUMP.look]) cnt--;
+        if (J[i]) { cnt++; c10++; } if (i - JUMP.look >= 1 && J[i - JUMP.look]) cnt--; if (i - JUMP.recent >= 1 && J[i - JUMP.recent]) c10--;
         if (i < JUMP.look) continue;
         if (i + JUMP.fwd < b.length) {
-          const X = B[cls][jbucket(cnt)]; let u = false, d = false;
+          const X = B[cls][jbucket(cnt)], Y = G[cls][eb(JUMP.cEdges, cnt)][eb(JUMP.rEdges, c10)]; let u = false, d = false;
           for (let j = i + 1; j <= i + JUMP.fwd; j++) { if (ch[j] >= thr) u = true; else if (ch[j] <= -thr) d = true; }
-          X.n++; if (u || d) X.any++; if (u) X.up++; if (d) X.dn++;
+          for (const Z of [X, Y]) { Z.n++; if (u || d) Z.any++; if (u) Z.up++; if (d) Z.dn++; }
         }
       }
-      const i = b.length - 1; let lj = -1, nu = 0, nd = 0;
-      for (let j = i; j > i - JUMP.look; j--) if (J[j]) { if (lj < 0) lj = j; if (ch[j] > 0) nu++; else nd++; }
-      cur[s] = { s, cls, thr, cnt, k: jbucket(cnt), nu, nd, last: lj >= 0 ? { t: b[lj][0], chg: ch[lj], ago: i - lj } : null };
+      const i = b.length - 1; let lj = -1, nu = 0, nd = 0, r10 = 0;
+      for (let j = i; j > i - JUMP.look; j--) if (J[j]) { if (lj < 0) lj = j; if (ch[j] > 0) nu++; else nd++; if (j > i - JUMP.recent) r10++; }
+      cur[s] = { s, cls, thr, cnt, c10: r10, k: jbucket(cnt), nu, nd, last: lj >= 0 ? { t: b[lj][0], chg: ch[lj], ago: i - lj } : null };
       tMax = Math.max(tMax, b[i][0]);
     }
     for (const s in cur) if (prep.per[s].a.d[prep.per[s].a.d.length - 1][0] < tMax - 10 * 86400) delete cur[s]; // keine aktuellen Kurse mehr
-    // Zu dünn besetzte Stufen werden mit der Stufe darunter zusammengelegt
-    const odds = (cls, k) => { const X = { n: 0, any: 0, up: 0, dn: 0 }; for (let q = k; q >= 0; q--) { const Y = B[cls][q]; X.n += Y.n; X.any += Y.any; X.up += Y.up; X.dn += Y.dn; if (X.n >= JUMP.minN) break; } return X; };
-    for (const s in cur) { const z = cur[s], X = odds(z.cls, z.k); Object.assign(z, { p: X.n ? X.any / X.n : NaN, pu: X.n ? X.up / X.n : NaN, pd: X.n ? X.dn / X.n : NaN, n: X.n }); }
+    // Quote je Wert: Feld aus Sprungtagen (60 Tage) und Sprungtagen der letzten 10 Tage. Zu dünn besetzte Felder (unter minN Fällen)
+    // werden um die Nachbarn bei den letzten 10 Tagen erweitert, notfalls die ganze Zeile genommen.
+    const odds = (cls, c, r) => { const row = G[cls][eb(JUMP.cEdges, c)], ri = eb(JUMP.rEdges, r), X = { n: 0, any: 0, up: 0, dn: 0 }, add = Y => { X.n += Y.n; X.any += Y.any; X.up += Y.up; X.dn += Y.dn; };
+      add(row[ri]); for (let w = 1; X.n < JUMP.minN && w < row.length; w++) { if (row[ri - w]) add(row[ri - w]); if (row[ri + w]) add(row[ri + w]); } return X; };
+    for (const s in cur) { const z = cur[s], X = odds(z.cls, z.cnt, z.c10); Object.assign(z, { p: X.n ? X.any / X.n : NaN, pu: X.n ? X.up / X.n : NaN, pd: X.n ? X.dn / X.n : NaN, n: X.n }); }
     for (const cls in B) B[cls].forEach((X, k) => Object.assign(X, { p: X.n ? X.any / X.n : NaN, pu: X.n ? X.up / X.n : NaN, pd: X.n ? X.dn / X.n : NaN }));
     return { B, cur, P: JUMP, t: tMax };
   }

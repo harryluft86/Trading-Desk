@@ -146,7 +146,7 @@ public class MainActivity extends Activity {
             if (path.equals("/")) path = "/index.html";
             String name = path.substring(1);
             try {
-                if (name.equals("d.json") || name.equals("h.json") || name.equals("u.json")) return json(name);
+                if (name.equals("d.json") || name.equals("h.json") || name.equals("u.json")) return json(name, u.getQueryParameter("neu") != null);
                 if (name.equals(AlertJob.FILE)) return live();
                 if (name.equals("index.html")) return asset(name, "text/html");
                 if (name.equals("engine.js")) return asset(name, "text/javascript");
@@ -165,10 +165,13 @@ public class MainActivity extends Activity {
         return new WebResourceResponse(type, "utf-8", 200, "OK", noStore(), getAssets().open("www/" + name));
     }
 
-    /** Frische Daten holen, sonst Zwischenspeicher, sonst mitgelieferter Stand. Läuft im Hintergrund-Thread des WebView. */
-    private WebResourceResponse json(String name) throws IOException {
+    /**
+     * Frische Daten holen, sonst Zwischenspeicher, sonst mitgelieferter Stand. Läuft im Hintergrund-Thread des WebView.
+     * force (Knopf „Aktualisieren“, Adresse mit ?neu=…): immer neu laden, auch wenn der Zwischenspeicher jünger als 30 Minuten ist.
+     */
+    private WebResourceResponse json(String name, boolean force) throws IOException {
         File cache = new File(getFilesDir(), name);
-        boolean fresh = cache.exists() && System.currentTimeMillis() - cache.lastModified() < MAX_AGE_MS;
+        boolean fresh = !force && cache.exists() && System.currentTimeMillis() - cache.lastModified() < MAX_AGE_MS;
         if (!fresh && DATA_BASE.startsWith("https://")) {
             try { Net.download(DATA_BASE + name, cache, 1000); } catch (IOException e) { /* offline: alter Stand */ }
         }

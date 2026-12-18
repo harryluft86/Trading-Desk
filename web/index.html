@@ -534,7 +534,7 @@ a.tktx{text-decoration:underline;text-decoration-color:var(--line);text-underlin
 <body>
 <header class="wrap hdr" id="hdr">
   <div class="htop">
-    <div class="brand"><h1>Trading Desk <small class="ver" title="Version">v1.7.1</small></h1></div>
+    <div class="brand"><h1>Trading Desk <small class="ver" title="Version">v1.7.2</small></h1></div>
     <div class="hbtns">
       <button type="button" class="cbtn" id="findBtn" aria-label="Suchen" aria-expanded="false" aria-controls="srch"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/></svg></button>
       <button type="button" class="cbtn wide" id="reload" title="Neuesten Datenstand laden" aria-label="Aktualisieren"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/></svg><span>Aktualisieren</span></button>
@@ -699,7 +699,7 @@ const av = (id, s = 32) => { const a = AG[id], g = SH[a.shape]; let r = ''; g.fo
 let store = {}; try { store = JSON.parse(localStorage.getItem('desk2') || '{}'); } catch (e) { }
 const S = Object.assign({ tf: 'd', sym: null, amount: 1000, cur: 'EUR', mode: 'follow', set: 'all', range: 365, sizing: 'auto', fee: 0.1, trade: 0, own: '', filt: 'all', sort: 'score', q: '', sumF: 'all', pos: {}, theme: 'auto', cr: 'jahr', hide: [], watch: [], order: [], depV: 'bestand' }, store);
 const save = () => { try { localStorage.setItem('desk2', JSON.stringify({ tf: S.tf, sym: S.sym, amount: S.amount, cur: S.cur, mode: S.mode, set: S.set, range: S.range, sizing: S.sizing, fee: S.fee, filt: S.filt, sort: S.sort, sumF: S.sumF, pos: S.pos, theme: S.theme, cr: S.cr, hide: S.hide, watch: S.watch, order: S.order, depV: S.depV, progF: S.progF })); } catch (e) { } };
-let D = null; const T = {}; let MOMC = null, JUC = null, TKC = null, ERC = null; const momE = () => MOMC || (MOMC = Desk.momentum(T.d)), jumpE = () => JUC || (JUC = Desk.jumps(T.d)); let hLoading = null; let route = 'heute';
+let D = null; const T = {}, fresh = { h: 0, u: 0 }; let MOMC = null, JUC = null, TKC = null, ERC = null; const momE = () => MOMC || (MOMC = Desk.momentum(T.d)), jumpE = () => JUC || (JUC = Desk.jumps(T.d)); let hLoading = null; let route = 'heute';
 
 const nf = (v, d) => v.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const fp = v => { const a = Math.abs(v); return a >= 1000 ? nf(v, 0) : a >= 10 ? nf(v, 2) : a >= 1 ? nf(v, 3) : nf(v, 4); };
@@ -1192,7 +1192,7 @@ function renderFore(all) {
   const hs = vis.flatMap(a => Desk.hints(a).map(h => ({ h, a }))).sort((x, y) => (y.h.kind === 'after') - (x.h.kind === 'after') || J.cur[y.a.s].p - J.cur[x.a.s].p);
   const hot = vis.map(a => ({ a, z: J.cur[a.s] })).filter(r => r.z.cnt >= 5).sort((x, y) => y.z.p - x.z.p || y.z.cnt - x.z.cnt);
   const hinted = new Set(hs.map(r => r.a.s)), LIM = 8, open = S.foreAll;
-  const row = ({ a, z }) => `<button type="button" class="frow" data-s="${esc(a.s)}">${logo(a, 32)}<span class="fn"><b>${esc(disp(a))}</b>${hinted.has(a.s) ? '<span class="fwtag">Meldung</span>' : ''}</span><span class="fk">${z.cnt} von 60 Tagen mit Sprung${z.last ? ` · zuletzt ${wday(z.last.t)} ${pct(z.last.chg)}` : ''}</span><span class="fp"><b>${pI(z.p)}</b><span>▲ ${pI(z.pu)} · ▼ ${pI(z.pd)}</span></span><span class="fm" aria-hidden="true"><i style="--w:${Math.round(z.p * 100)}%"></i></span></button>`;
+  const row = ({ a, z }) => `<button type="button" class="frow" data-s="${esc(a.s)}">${logo(a, 32)}<span class="fn"><b>${esc(disp(a))}</b>${hinted.has(a.s) ? '<span class="fwtag">Meldung</span>' : ''}</span><span class="fk">${z.cnt} von 60 Tagen mit Sprung${z.c10 ? `, ${z.c10} in den letzten 10` : ''}${z.last ? ` · zuletzt ${wday(z.last.t)} ${pct(z.last.chg)}` : ''}</span><span class="fp"><b>${pI(z.p)}</b><span>▲ ${pI(z.pu)} · ▼ ${pI(z.pd)}</span></span><span class="fm" aria-hidden="true"><i style="--w:${Math.round(z.p * 100)}%"></i></span></button>`;
   const L = open ? hot : hot.slice(0, LIM), half = Math.ceil(L.length / 2);
   const since = Object.values(T.d.per).reduce((m, p) => Math.min(m, p.a.d?.[60]?.[0] || Infinity), Infinity);
   const F = Desk.FORM, f1 = F.up[1];
@@ -1200,7 +1200,7 @@ function renderFore(all) {
   ${hs.length ? `<div class="fhints">${hs.slice(0, 6).map(r => hintHtml(r.h, r.a, J.cur[r.a.s], true)).join('')}</div>` : ''}
   ${hot.length ? `<div><h4>Sprunghafte Phase (${hot.length})</h4><div class="fcols"><div>${L.slice(0, half).map(row).join('')}</div><div>${L.slice(half).map(row).join('')}</div></div></div>${hot.length > LIM ? `<button type="button" class="mvmore" data-foreall>${open ? 'Weniger zeigen' : `Alle ${hot.length} zeigen`}</button>` : ''}` : '<p class="mut" style="margin:0;padding:0 10px">Gerade ist kein Wert in einer sprunghaften Phase.</p>'}
   <div class="mvnote"><b>So entsteht die Vorschau:</b> Gezählt wird, an wie vielen der letzten 60 Handelstage ein Wert um 5 % oder mehr gesprungen ist, bei Krypto um 8 %. Wie oft danach innerhalb von 5 Tagen der nächste Sprung kam, misst der Desk bei jedem Laden neu an allen Tageskerzen${isFinite(since) ? ' seit ' + new Date(since * 1000).toLocaleDateString('de-DE', { month: 'long', year: 'numeric' }) : ''}:
-  ${jumpTab(J)}Die Richtung verrät das nicht: Nach oben und nach unten kam es etwa gleich oft. Chartmuster wie Ausbrüche, enge Kursspannen oder Nachzügler einer Branche hatten im Test keinen Vorlauf. Meldungen nach Handelsschluss stammen aus den Schlagzeilen und bewegen oft den nächsten Tag.
+  ${jumpTab(J)}Die Quote eines Werts kommt aus den Fällen mit ähnlich vielen Sprungtagen insgesamt <i>und</i> in den letzten 10 Tagen, denn gehäufte Sprünge in jüngster Zeit sagen viel mehr: Bei 18 bis 27 Sprungtagen folgte der nächste Sprung in 62 % der Fälle, wenn höchstens einer davon in den letzten 10 Tagen lag, bei sechs oder mehr in 91 %. Die Tabelle zeigt nur die Zahl der Sprungtage. Die Richtung verrät das nicht: Nach oben und nach unten kam es etwa gleich oft. Chartmuster wie Ausbrüche, enge Kursspannen oder Nachzügler einer Branche hatten im Test keinen Vorlauf. Meldungen nach Handelsschluss stammen aus den Schlagzeilen und bewegen oft den nächsten Tag.
   <br><b>Während des Handels</b> zeigt sich ein Sprung oft früh: Lag eine Aktie nach der ersten Handelsstunde 3 bis 4 % im Plus, schloss sie in ${pI(f1[0])} der Fälle mit 5 % oder mehr, bei 4 bis 5 % in ${pI(f1[1])}. Ohne so einen Vorlauf war das nur an ${pI(F.base)} der Tage so (${nf(F.n, 0)} Handelstage, ${F.from}). Nach unten verläuft es ähnlich.</div></div>`;
 }
 
@@ -1617,7 +1617,7 @@ function ordOf(s) { const i = S.order.indexOf(s); if (i >= 0) return i; const j 
 function syncSets() { DS = new Set(D.assets.map(a => a.s)); }
 async function loadU() {
   if (U) return U;
-  uLoading = uLoading || fetch('u.json').then(r => r.ok ? r.json() : Promise.reject(new Error(r.status)));
+  uLoading = uLoading || fetch(fresh.u ? 'u.json?neu=' + fresh.u : 'u.json').then(r => r.ok ? r.json() : Promise.reject(new Error(r.status)));
   try { U = await uLoading; U.assets.forEach(a => { a.uni = true; }); } catch (e) { uLoading = null; throw e; }
   return U;
 }
@@ -1695,7 +1695,7 @@ function chartView(a) {
 $('#crSeg').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b) return; S.cr = b.dataset.r; renderChart(); save(); });
 async function loadH() {
   if (D.assets.every(a => a.h)) return;
-  hLoading = hLoading || loadJson('h.json', 'Lade Stundenkerzen');
+  hLoading = hLoading || loadJson(fresh.h ? 'h.json?neu=' + fresh.h : 'h.json', 'Lade Stundenkerzen');
   try { const h = await hLoading; const m = Object.fromEntries(h.assets.map(x => [x.s, x.h])); D.assets.forEach(a => { a.h = m[a.s]; }); subline(); }
   catch (e) { hLoading = null; throw e; }
 }
@@ -1748,8 +1748,8 @@ document.addEventListener('click', e => { if (!e.target.closest('#srch') && !e.t
 $('#reload').addEventListener('click', async () => {
   const b = $('#reload'); if (b.disabled) return; b.disabled = true; b.classList.add('spin');
   try {
-    const old = D.generated, nd = await loadJson('d.json', 'Lade neuesten Datenstand', { cache: 'no-store' });
-    const hadH = !!T.h; D = nd; syncSets(); T.h = null; hLoading = null;
+    const old = D.generated, nd = await loadJson('d.json?neu=' + Date.now(), 'Lade neuesten Datenstand', { cache: 'no-store' }); // ?neu: die App lädt dann sicher frisch statt aus dem Zwischenspeicher
+    const hadH = !!T.h; D = nd; syncSets(); T.h = null; hLoading = null; fresh.h = fresh.u = Date.now(); // nach „Aktualisieren“ auch Stundenkerzen und Suchverzeichnis frisch
     if (U) { U = null; uLoading = null; Object.keys(XA).forEach(k => delete XA[k]); try { await loadU(); } catch (e) { } }
     await attachWatched(); Object.keys(XA).forEach(k => { const f = U?.assets.find(a => a.s === k); if (f) XA[k] = f; });
     rebuild(); if (hadH || S.tf === 'h') { try { await loadH(); if (S.tf === 'h') T.h = Desk.prepare(D.assets, 'h'); } catch (e) { S.tf = 'd'; } }
